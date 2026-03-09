@@ -37,7 +37,7 @@
 - APIs  
 - AIConfiguration    
 - AIInsightLog    
-- Report    
+- Report    --
 - ReportType    
 - ReportGenerationLog    
 - Documents    
