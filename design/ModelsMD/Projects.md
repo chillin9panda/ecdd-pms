@@ -62,6 +62,16 @@ isActive: boolean
 createdDate: DateTime  
 createdBy: uuid: fk->Users.id  
 deactivatedBy: uuid: fk->Users.id  
+
+### ProjectTypeAssignments  
+id: uuid: pk
+project: uuid: fk->Project.id
+projectType: uuid: fk->ProjectTypes.id
+assignedDate: DateTime
+assignedBy: uuid: fk->Users.id
+isRemoved: boolean
+removedDate: DateTime
+removedBy: uuid: fk->Users.id
   
 ### ProjectBudget    
 id: uuid: pk   
