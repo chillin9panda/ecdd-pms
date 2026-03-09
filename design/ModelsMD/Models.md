@@ -1,6 +1,7 @@
 - Users  
 - Roles  
 - AssignedRoles  
+- LoginAttempts  
 - Beneficiary  
 - BeneficiaryType  
 - BeneficiaryAttendance  
@@ -37,12 +38,13 @@
 - APIs  
 - AIConfiguration    
 - AIInsightLog    
-- Report    --
+- Report  
 - ReportType    
 - ReportGenerationLog    
-- Documents    
+- Documents  
 - DocumentTypes    
-- Notification    
-- UserNotification    
-- EmployeeAttendance           
-- LoginAttempts    
+- FilePaths  
+- Notification  
+- UserNotification  
+- NotificationCatagory  
+- EmployeeAttendance  
