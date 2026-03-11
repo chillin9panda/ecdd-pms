@@ -2,7 +2,7 @@
 - EmployeeStatus  
 - EmployeeStatusChangeLog  
 - EmploymentTypes  
-- EmployeeTypeChangeLog  
+- EmploymentTypeChangeLog  
 - EmployeeSupervisors  
 - EmployeeAssignedRoles
 - EmployeeRoles  

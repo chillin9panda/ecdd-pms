@@ -2,6 +2,7 @@
 id: uuid: pk   
 title: string  
 firstName: string    
+middleName: string    
 lastName: string    
 gender: enum(Male, Female)  
 phoneNumber: string    
@@ -39,13 +40,14 @@ name: string
 description: string  
 isActive: boolean  
 createdDate: DateTime  
+changedBy: uuid: fk->Users.id  
   
-### EmployeeTypeChangeLog  
+### EmploymentTypeChangeLog  
 id: uuid: pk  
 employee: uuid: fk->Employees.id  
 reason: string  
-changedFrom: fk->EmployeeStatus.id    
-changedTo: fk->EmployeeStatus.id  
+changedFrom: fk->EmploymentTypes.id    
+changedTo: fk->EmploymentTypes.id  
 changedBy: uuid: fk->Users.id   
 changedDate:DateTime  
   
@@ -55,6 +57,9 @@ from: DateTime
 to: DateTime  
 supervisor: uuid: fk->Employees.id  
 supervisee: uuid: fk->Employees.id  
+earlyTermination: DateTime  
+earlyTerminationReason: string  
+isActive: boolean  
 assignedDate: DateTime  
 assignedBy: uuid: fk->Users.id  
   

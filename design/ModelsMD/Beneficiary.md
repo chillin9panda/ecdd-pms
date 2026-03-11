@@ -1,6 +1,8 @@
 ### Beneficiary  
 id: uuid: pk    
+title: string  
 firstName: string    
+middleName: string    
 lastName: string    
 gender: enum(Male, Female)    
 dateOfBirth: date    
