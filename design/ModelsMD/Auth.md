@@ -22,7 +22,7 @@ createdDate: DateTime
 ### AssignedRoles    
 id: uuid: pk    
 user: uuid: fk->Users.id    
-role: uuid: fk->Roles.id    
+roleId: uuid: fk->Roles.id  
 assignedBy: uuid: fk->Users.id    
 assignedDate: DateTime    
 isDeleted: boolean    
