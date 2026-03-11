@@ -1,7 +1,10 @@
+- Employee  
+- EmployeeAttendance  
 - Users  
 - Roles  
 - AssignedRoles  
 - LoginAttempts  
+- Devices  
 - Beneficiary  
 - BeneficiaryType  
 - BeneficiaryAttendance  
@@ -47,4 +50,3 @@
 - Notification  
 - UserNotification  
 - NotificationCatagory  
-- EmployeeAttendance  

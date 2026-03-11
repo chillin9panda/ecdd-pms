@@ -1,7 +1,10 @@
-### Report  
+### Reports 
 id: uuid: pk  
 name: string  
 description: string  
+isApproved: boolean  
+approvedBy: uuid: fk -> Users.id  
+approvedDate: DateTime  
 isDeleted: boolean  
 createdDate: DateTime  
 createdBy: uuid: fk -> Users.id  

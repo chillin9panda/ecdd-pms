@@ -8,6 +8,8 @@ phoneNumber: string
 email: string    
 address: string    
 beneficiaryType: uuid: fk->BeneficiaryType.id    
+disabilityStatus: boolean  
+disabilityDescription: string  
 isActive: boolean    
 isDeleted: boolean    
 createdDate: DateTime    
@@ -30,5 +32,6 @@ project: uuid: fk->Projects.id
 task: uuid: fk->Tasks.id    
 date: Date    
 isPresent: boolean    
+absenceReason: string  
 recordedBy: uuid: fk->Users.id    
 createdDate: DateTime  
