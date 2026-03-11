@@ -7,10 +7,9 @@ remainingAmount: BigDecimal
 createdDate: DateTime  
 updatedDate: DateTime  
   
-### BudgetIncome  
+### FundIncome  
 id: uuid: pk    
-budgetSource: uuid: fk->BudgetSources.id    
-projectId: uuid: fk->Projects.id    
+source: uuid: fk->FundSources.id    
 amount: BigDecimal     
 currency: uuid: fk->Currency.id    
 receivedDate: Date    
@@ -21,7 +20,7 @@ isDeleted: boolean
 deletedBy: uuid: fk->Users.id    
 deletedDate: DateTime    
     
-### BudgetSources    
+### FundSources    
 id: uuid: pk    
 name: string    
 description: string    

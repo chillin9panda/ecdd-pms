@@ -46,7 +46,7 @@ removedBy: uuid: fk -> Users.id
 
 ### TaskAssignedTeams    
 id: uuid: pk  
-team: uuid: fk->Users.id  
+team: uuid: fk->Teams.id  
 task: uuid: fk->Tasks.id  
 user: uuid: fk->Users.id  
 isRemoved: boolean  
@@ -110,7 +110,7 @@ reason: string
 createdDate: DateTime  
 createdBy: uuid: fk -> Users.id  
   
-### TaskTimeLog    
+### TaskTimeChangeLog    
 id: uuid: pk  
 task: uuid: fk->Tasks.id  
 reason: string  
@@ -119,3 +119,9 @@ changedFrom: DateTime
 changedTo: DateTime  
 changedBy: uuid: fk->Users.id  
 changedDate:DateTime   
+  
+### TaskDependencies  
+id: uuid
+predecessorTask: uuid: fk->Tasks.id
+successorTask: uuid: fk->Tasks.id
+dependencyType: enum (Finish to Start, Start to Start, Finish to Finish, Start to Finish)  

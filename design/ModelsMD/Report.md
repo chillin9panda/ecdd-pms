@@ -1,22 +1,22 @@
 ### Reports 
 id: uuid: pk  
 name: string  
-description: string  
+remark: string  
+reportType: uuid: fk -> ReportType.id  
+filePath: string  
 isApproved: boolean  
 approvedBy: uuid: fk -> Users.id  
 approvedDate: DateTime  
-isDeleted: boolean  
 createdDate: DateTime  
 createdBy: uuid: fk -> Users.id  
-deletedDate: uuid: fk -> Users.id  
+isDeleted: boolean  
+deletedBy: uuid: fk -> Users.id  
+deletedDate: DateTime
   
 ### ReportType      
 id: uuid: pk  
 name: string  
 description: string  
-reportType: uuid: fk -> ReportType.id  
-generatedFilePath: string  
-generatedFormat: enum(PDF, CSV, XLSX)  
 createdDate: DateTime  
 createdBy: uuid: fk -> Users.id  
 updatedDate: DateTime  
@@ -27,6 +27,12 @@ id: uuid: pk
 report: uuid: fk -> Reports.id  
 generatedBy: uuid: fk -> Users.id  
 generatedDate: DateTime  
+generatedFormat: enum(PDF, CSV, XLSX)  
 parameters: string  
 status: enum(Success, Failed)  
-filePath: string  
+  
+### ReportViewLog  
+id: uuid: pk  
+viewedBy: uuid: fk->Users.id  
+viewedDate: DateTime  
+isDownloaded: boolean  

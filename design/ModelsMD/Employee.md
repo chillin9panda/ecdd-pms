@@ -7,8 +7,7 @@ gender: enum(Male, Female)
 phoneNumber: string    
 email: string   
 address: string  
-disabilityStatus: boolean  
-disabilityDescription: string  
+isDisabled: boolean  
 status: uuid: fk->EmployeeStatus.id  
 employmentType: uuid: fk->EmploymentTypes.id  
 isDeleted: boolean    
@@ -99,5 +98,6 @@ project: uuid: fk->Projects.id
 task: uuid: fk->Tasks.id    
 date: Date    
 isPresent: boolean    
+absenceReason: string  
 recordedBy: uuid: fk->Users.id    
 createdDate: DateTime  

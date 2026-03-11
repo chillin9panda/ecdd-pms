@@ -8,8 +8,7 @@ phoneNumber: string
 email: string    
 address: string    
 beneficiaryType: uuid: fk->BeneficiaryType.id    
-disabilityStatus: boolean  
-disabilityDescription: string  
+isDisabled: boolean  
 isActive: boolean    
 isDeleted: boolean    
 createdDate: DateTime    

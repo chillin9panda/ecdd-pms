@@ -45,7 +45,7 @@ removedBy: uuid: fk -> Users.id
   
 ### ProjectAssignedTeams      
 id: uuid: pk  
-team: uuid: fk->Users.id  
+team: uuid: fk->Teams.id  
 project: uuid: fk->Projects.id  
 user: uuid: fk->Users.id  
 isRemoved: boolean  
