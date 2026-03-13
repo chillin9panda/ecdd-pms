@@ -32,8 +32,8 @@ deletedDate: DateTime
 ### Devices  
 id: uuid: pk  
 user: uuid: fk->Users.id  
-deviceFingerprint: string       #MAC maybe  
-ipAddress: string  
+deviceFingerprint: string  
+MACAddress: string  
 isBlocked: boolean  
 lastUsed: DateTime  
   
@@ -42,7 +42,7 @@ id: uuid: pk
 device: fk->Devices.id  
 user: uuid: fk->Users.id  
 inputIdentity: string               #email/username  
-macAddress: string  
+ipAddress: string  
 isSuccess: boolean  
 attemptDate: DateTime  
   
