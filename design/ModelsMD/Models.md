@@ -18,8 +18,8 @@
 - BeneficiaryType  
 - BeneficiaryAttendance  
 - Funds  
-- Budget  
-- BudgetSource  
+- FundIncome  
+- FundSource  
 - Currency  
 - Teams  
 - TeamMembers  

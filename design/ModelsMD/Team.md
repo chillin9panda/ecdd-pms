@@ -6,14 +6,15 @@ createdDate: DateTime
 createdBy: fk->Users.id  
 isDeleted: boolean  
 deletedBy: fk->Users.id  
+deletedDate: DateTime
   
 ### TeamMembers    
 id: uuid: pk  
-userId: fk->Users.id  
-teamId: uuid: fk->Teams.id  
+user: fk->Users.id  
+team: uuid: fk->Teams.id  
 isLeader: boolean  
-isActive: boolean  
 joinedDate: DateTime  
 addedBy: fk->Users.id  
-leftDate: DateTime  
+isRemoved: boolean  
+removedDate: DateTime  
 removedBy: fk->Users.id  
