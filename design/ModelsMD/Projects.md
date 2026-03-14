@@ -2,19 +2,21 @@
 id: uuid: pk  
 name: string  
 description: string  
-isActive: boolean  
+isDeleted: boolean  
 createdDate: DateTime  
 createdBy: uuid: fk->Users.id  
-deactivatedBy: uuid: fk->Users.id  
+deletedDate: DateTime  
+deletedBy: uuid: fk->Users.id  
   
 ### ProjectStatus      
 id: uuid: pk  
 name: string  
 description: string  
-isActive: boolean  
+isDeleted: boolean  
 createdDate: DateTime  
 createdBy: uuid: fk->Users.id  
-deactivatedBy: uuid: fk->Users.id  
+deletedDate: DateTime  
+deletedBy: uuid: fk->Users.id  
   
 ### Project      
 id: uuid: pk  
@@ -58,10 +60,11 @@ removedDate: DateTime
 id: uuid: pk  
 name: string  
 description: string  
-isActive: boolean  
+isDeleted: boolean  
 createdDate: DateTime  
 createdBy: uuid: fk->Users.id  
-deactivatedBy: uuid: fk->Users.id  
+deletedDate: DateTime  
+deletedBy: uuid: fk->Users.id  
 
 ### ProjectTypeAssignments  
 id: uuid: pk
