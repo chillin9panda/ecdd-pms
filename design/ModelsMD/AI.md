@@ -6,6 +6,7 @@ model: string
 baseUrl: string  
 apiKey: string  
 isActive: boolean  
+isDeleted: boolean  
 createdDate: DateTime  
 createdBy: uuid: fk -> Users.id   
 updatedDate: DateTime  
