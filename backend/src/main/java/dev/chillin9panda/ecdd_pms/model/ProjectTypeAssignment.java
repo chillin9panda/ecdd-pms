@@ -52,6 +52,7 @@ public class ProjectTypeAssignment {
   @PrePersist
   protected void onCreate() {
     this.assignedDate = LocalDateTime.now();
+    this.isRemoved = false;
   }
 
   public UUID getId() {
