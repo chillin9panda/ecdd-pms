@@ -94,6 +94,9 @@ reason: string
 task: uuid: fk->Tasks.id  
 createdDate: DateTime  
 createdBy: uuid: fk -> Users.id  
+isDeleted: boolean
+deletedDate: DateTime  
+deletedBy: uuid: fk -> Users.id  
   
 ### ProjectStatusChangeLog    
 id: uuid: pk  
