@@ -3,6 +3,8 @@ id: uuid: pk
 name: string  
 remark: string  
 reportType: uuid: fk -> ReportType.id  
+from: Date  
+to: Date  
 filePath: string  
 isApproved: boolean  
 approvedBy: uuid: fk -> Users.id  

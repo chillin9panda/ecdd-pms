@@ -1,0 +1,196 @@
+package dev.chillin9panda.ecdd_pms.model;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
+/**
+ * Report
+ */
+@Entity
+@Table(name = "reports")
+public class Report {
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  @Column(name = "id")
+  private UUID id;
+
+  @Column(name = "name")
+  private String name;
+
+  @Column(name = "remark")
+  private String remark;
+
+  @Column(name = "from")
+  private LocalDate from;
+
+  @Column(name = "to")
+  private LocalDate to;
+
+  @ManyToOne
+  @JoinColumn(name = "report_type_id")
+  private ReportType reportType;
+
+  @Column(name = "file_path")
+  private String filePath;
+
+  @Column(name = "is_approved")
+  private boolean isApproved;
+
+  @Column(name = "approved_date")
+  private LocalDateTime approvedDate;
+
+  @ManyToOne
+  @JoinColumn(name = "approved_by_id")
+  private User approvedBy;
+
+  @Column(name = "created_date", updatable = false, nullable = false)
+  private LocalDateTime createdDate;
+
+  @ManyToOne
+  @JoinColumn(name = "created_by_id")
+  private User createdBy;
+
+  @Column(name = "is_deleted")
+  private boolean isDeleted;
+
+  @Column(name = "deleted_date")
+  private LocalDateTime deletedDate;
+
+  @ManyToOne
+  @JoinColumn(name = "deleted_by_id")
+  private User deletedBy;
+
+  @PrePersist
+  protected void onCreate() {
+    this.createdDate = LocalDateTime.now();
+    this.isDeleted = false;
+    this.isApproved = false;
+  }
+
+  public UUID getId() {
+    return id;
+  }
+
+  public void setId(UUID id) {
+    this.id = id;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public String getRemark() {
+    return remark;
+  }
+
+  public void setRemark(String remark) {
+    this.remark = remark;
+  }
+
+  public LocalDate getFrom() {
+    return from;
+  }
+
+  public void setFrom(LocalDate from) {
+    this.from = from;
+  }
+
+  public LocalDate getTo() {
+    return to;
+  }
+
+  public void setTo(LocalDate to) {
+    this.to = to;
+  }
+
+  public ReportType getReportType() {
+    return reportType;
+  }
+
+  public void setReportType(ReportType reportType) {
+    this.reportType = reportType;
+  }
+
+  public String getFilePath() {
+    return filePath;
+  }
+
+  public void setFilePath(String filePath) {
+    this.filePath = filePath;
+  }
+
+  public boolean isApproved() {
+    return isApproved;
+  }
+
+  public void setApproved(boolean isApproved) {
+    this.isApproved = isApproved;
+  }
+
+  public LocalDateTime getApprovedDate() {
+    return approvedDate;
+  }
+
+  public void setApprovedDate(LocalDateTime approvedDate) {
+    this.approvedDate = approvedDate;
+  }
+
+  public User getApprovedBy() {
+    return approvedBy;
+  }
+
+  public void setApprovedBy(User approvedBy) {
+    this.approvedBy = approvedBy;
+  }
+
+  public LocalDateTime getCreatedDate() {
+    return createdDate;
+  }
+
+  public User getCreatedBy() {
+    return createdBy;
+  }
+
+  public void setCreatedBy(User createdBy) {
+    this.createdBy = createdBy;
+  }
+
+  public boolean isDeleted() {
+    return isDeleted;
+  }
+
+  public void setDeleted(boolean isDeleted) {
+    this.isDeleted = isDeleted;
+  }
+
+  public LocalDateTime getDeletedDate() {
+    return deletedDate;
+  }
+
+  public void setDeletedDate(LocalDateTime deletedDate) {
+    this.deletedDate = deletedDate;
+  }
+
+  public User getDeletedBy() {
+    return deletedBy;
+  }
+
+  public void setDeletedBy(User deletedBy) {
+    this.deletedBy = deletedBy;
+  }
+}
