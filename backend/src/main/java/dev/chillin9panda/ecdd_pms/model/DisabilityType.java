@@ -29,8 +29,8 @@ public class DisabilityType {
 
   @Column(name = "description")
   private String description;
-  @ManyToOne
 
+  @ManyToOne
   @JoinColumn(name = "created_by_id")
   private User createdBy;
 
