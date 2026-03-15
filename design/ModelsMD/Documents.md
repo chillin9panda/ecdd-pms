@@ -12,11 +12,12 @@ updatedBy: uuid: fk -> Users.id
 id: uuid: pk  
 name: string  
 filePath: string  
-fileType: string  
-fileSize: integer  
+fileType: enum 
+fileSizeKB: integer  
 documentType: uuid: fk -> DocumentTypes.id  
 project: uuid: fk -> Projects.id  
 task: uuid: fk -> Tasks.id  
+user: uuid: fk -> Users.id  
 beneficiary: uuid: fk -> Beneficiary.id  
 uploadedBy: uuid: fk -> Users.id  
 uploadedDate: DateTime  
