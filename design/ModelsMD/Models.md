@@ -49,7 +49,6 @@
 - TaskTimeLog  
 - TaskDependencies  
 - APIs  
-- AIConfiguration    
 - AIInsightLog    
 - Report  
 - ReportType    
@@ -62,4 +61,4 @@
 - UserNotification  
 - NotificationCatagory  
 - IndividualDisability  
-- DisablitityTypes  
+- DisabilitityTypes  

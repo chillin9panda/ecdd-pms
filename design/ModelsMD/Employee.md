@@ -87,7 +87,7 @@ isDeleted: boolean
 createdDate: DateTime  
 createdBy: uuid: fk->Users.id  
 deletedDate: DateTime  
-deleledBy: uuid: fk->Users.id
+deleledBy: uuid: fk->Users.id  
   
 ### AssignedDepartments  
 id: uuid: pk    

@@ -1,4 +1,4 @@
-### DisablitityTypes  
+### DisabilitityTypes  
 id: uuid: pk  
 name: string  
 description: string  
