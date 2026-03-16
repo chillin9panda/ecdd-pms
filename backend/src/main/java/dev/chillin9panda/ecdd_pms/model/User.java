@@ -71,6 +71,16 @@ public class User {
     this.isBlocked = false;
   }
 
+  public User() {
+  }
+
+  public User(Employee employee, String username, String password, User createdBy) {
+    this.employee = employee;
+    this.username = username;
+    this.password = password;
+    this.createdBy = createdBy;
+  }
+
   public UUID getId() {
     return id;
   }

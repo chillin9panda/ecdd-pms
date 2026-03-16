@@ -49,6 +49,15 @@ public class AssignedRole {
   @Column(name = "deleted_date")
   private LocalDateTime deletedDate;
 
+  public AssignedRole() {
+  }
+
+  public AssignedRole(User user, Role role, User assignedBy) {
+    this.user = user;
+    this.role = role;
+    this.assignedBy = assignedBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.assignedDate = LocalDateTime.now();
