@@ -1,6 +1,5 @@
 package dev.chillin9panda.ecdd_pms.model;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 

@@ -76,6 +76,10 @@ public class Employee {
   @JoinColumn(name = "created_by_id")
   private User createdBy;
 
+  @ManyToOne
+  @JoinColumn(name = "deleted_by_id")
+  private User deletedBy;
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
