@@ -34,12 +34,10 @@ public class TaskTimeChangeLog {
   @Column(name = "changed")
   private String changed;
 
-  @ManyToOne
-  @JoinColumn(name = "from")
+  @Column(name = "changed_from")
   private LocalDateTime changedFrom;
 
-  @ManyToOne
-  @JoinColumn(name = "to")
+  @Column(name = "changed_to")
   private LocalDateTime changedTo;
 
   @Column(name = "changed_date", updatable = false, nullable = false)

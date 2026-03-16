@@ -34,12 +34,10 @@ public class ProjectTimeChangeLog {
   @Column(name = "changed")
   private String changed;
 
-  @ManyToOne
-  @JoinColumn(name = "from")
+  @Column(name = "change_from")
   private LocalDateTime changedFrom;
 
-  @ManyToOne
-  @JoinColumn(name = "to")
+  @Column(name = "change_to")
   private LocalDateTime changedTo;
 
   @Column(name = "changed_date", updatable = false, nullable = false)

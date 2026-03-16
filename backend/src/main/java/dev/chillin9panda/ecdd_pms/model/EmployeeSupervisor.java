@@ -24,11 +24,11 @@ public class EmployeeSupervisor {
   @Column(name = "id")
   private UUID id;
 
-  @Column(name = "from")
-  private LocalDateTime from;
+  @Column(name = "from_date")
+  private LocalDateTime fromDate;
 
-  @Column(name = "to")
-  private LocalDateTime to;
+  @Column(name = "to_date")
+  private LocalDateTime toDate;
 
   @Column(name = "early_termination")
   private LocalDateTime earlyTermination;
@@ -67,20 +67,20 @@ public class EmployeeSupervisor {
     this.id = id;
   }
 
-  public LocalDateTime getFrom() {
-    return from;
+  public LocalDateTime getFromDate() {
+    return fromDate;
   }
 
-  public void setFrom(LocalDateTime from) {
-    this.from = from;
+  public void setFromDate(LocalDateTime fromDate) {
+    this.fromDate = fromDate;
   }
 
-  public LocalDateTime getTo() {
-    return to;
+  public LocalDateTime getToDate() {
+    return toDate;
   }
 
-  public void setTo(LocalDateTime to) {
-    this.to = to;
+  public void setToDate(LocalDateTime toDate) {
+    this.toDate = toDate;
   }
 
   public LocalDateTime getEarlyTermination() {

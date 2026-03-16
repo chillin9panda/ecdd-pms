@@ -31,11 +31,11 @@ public class Report {
   @Column(name = "remark")
   private String remark;
 
-  @Column(name = "from")
-  private LocalDate from;
+  @Column(name = "from_date")
+  private LocalDate fromDate;
 
-  @Column(name = "to")
-  private LocalDate to;
+  @Column(name = "to_date")
+  private LocalDate toDate;
 
   @ManyToOne
   @JoinColumn(name = "report_type_id")
@@ -102,20 +102,20 @@ public class Report {
     this.remark = remark;
   }
 
-  public LocalDate getFrom() {
-    return from;
+  public LocalDate getFromDate() {
+    return fromDate;
   }
 
-  public void setFrom(LocalDate from) {
-    this.from = from;
+  public void setFromDate(LocalDate fromDate) {
+    this.fromDate = fromDate;
   }
 
-  public LocalDate getTo() {
-    return to;
+  public LocalDate getToDate() {
+    return toDate;
   }
 
-  public void setTo(LocalDate to) {
-    this.to = to;
+  public void setToDate(LocalDate toDate) {
+    this.toDate = toDate;
   }
 
   public ReportType getReportType() {
