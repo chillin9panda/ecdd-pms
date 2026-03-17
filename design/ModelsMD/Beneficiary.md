@@ -15,6 +15,7 @@ isActive: boolean
 isDeleted: boolean    
 createdDate: DateTime    
 createdBy: uuid: fk->Users.id     
+deletedBy: uuid: fk->Users.id     
 deletedDate: DateTime    
     
 ### BeneficiaryType    
