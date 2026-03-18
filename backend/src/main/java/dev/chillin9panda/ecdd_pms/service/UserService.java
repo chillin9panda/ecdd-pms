@@ -67,7 +67,7 @@ public class UserService {
     return Map.of("message", "Username changed");
   }
 
-  public Map<String, String> changePassword(UUID userId, UserRequest.ChangePassword request) {
+  public Map<String, String> changePassword(UserRequest.ChangePassword request) {
     if (!request.newPassword().equals(request.confirmPassword())) {
       throw new IllegalArgumentException("Passwords don't match");
     }
@@ -76,8 +76,10 @@ public class UserService {
       throw new IllegalArgumentException("Passwords can't be default password");
     }
 
-    var user = userRepository.findByIdAndIsDeleted(userId, false)
-        .orElseThrow(() -> new EntityNotFoundException("User not found"));
+    var user = securityUtil.getLoggedInUser();
+    if (null == user) {
+      throw new IllegalStateException("User not logged in");
+    }
 
     if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
       throw new IllegalArgumentException("Current password is incorrect");
