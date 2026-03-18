@@ -21,7 +21,7 @@ public class SecurityUtil {
     this.userRepository = userRepository;
   }
 
-  @Value("${app.config.default-user.username}")
+  @Value("app.security.default-username")
   private String defaultUsername;
 
   public User getLoggedInUser() {
