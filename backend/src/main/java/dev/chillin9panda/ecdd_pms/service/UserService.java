@@ -120,4 +120,40 @@ public class UserService {
 
     return Map.of("message", "User account blocked successfully");
   }
+
+  public Map<String, String> changeDefaultPassword(UserRequest.ChangePassword request) {
+
+    if (!request.newPassword().equals(request.confirmPassword())) {
+      throw new IllegalArgumentException("Passwords don't match.");
+    }
+
+    if (request.newPassword().equals(defaultPassword)) {
+      throw new IllegalArgumentException("Password must be diffrent from default password.");
+    }
+
+    var user = securityUtil.getLoggedInUser();
+
+    if (!passwordEncoder.matches(defaultPassword, user.getPassword())) {
+      throw new IllegalStateException("User password is not default.");
+    }
+
+    user.setPassword(passwordEncoder.encode(request.newPassword()));
+    userRepository.save(user);
+
+    return Map.of("message", "Password changed.");
+  }
+
+  public Map<String, String> resetPassword(UUID userId) {
+    var user = userRepository.findByIdAndIsDeleted(userId, false)
+        .orElseThrow(() -> new EntityNotFoundException("User not found."));
+
+    if (passwordEncoder.matches(defaultPassword, user.getPassword())) {
+      throw new IllegalStateException("Password already set to default.");
+    }
+
+    user.setPassword(passwordEncoder.encode(defaultPassword));
+    userRepository.save(user);
+
+    return Map.of("message", "Password reseted to default.");
+  }
 }
