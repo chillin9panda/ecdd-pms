@@ -1,16 +1,20 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.model.User;
+import dev.chillin9panda.ecdd_pms.repository.EmployeeRepository;
 import dev.chillin9panda.ecdd_pms.repository.UserRepository;
 import dev.chillin9panda.ecdd_pms.request.UserRequest;
+import dev.chillin9panda.ecdd_pms.response.UserResponse;
 import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
@@ -22,14 +26,17 @@ public class UserService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final SecurityUtil securityUtil;
+  private final EmployeeRepository employeeRepository;
 
   public UserService(
       UserRepository userRepository,
       PasswordEncoder passwordEncoder,
-      SecurityUtil securityUtil) {
+      SecurityUtil securityUtil,
+      EmployeeRepository employeeRepository) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.securityUtil = securityUtil;
+    this.employeeRepository = employeeRepository;
   }
 
   @Value("${app.security.default-password}")
@@ -40,9 +47,16 @@ public class UserService {
       throw new IllegalArgumentException("Username must be provided.");
     }
 
+    if (null == request.employeeId()) {
+      throw new IllegalArgumentException("Employee must be provided.");
+    }
+
+    var employee = employeeRepository.findByIdAndIsDeleted(request.employeeId(), false)
+        .orElseThrow(() -> new EntityNotFoundException("Employee not found"));
+
     userRepository.save(
         new User(
-            request.employee(),
+            employee,
             request.username(),
             passwordEncoder.encode(defaultPassword),
             securityUtil.getLoggedInUser()));
@@ -158,4 +172,51 @@ public class UserService {
 
     return Map.of("message", "Password reseted to default.");
   }
+
+  public UserResponse.Detail getUserDetails(UUID userId) {
+    var user = userRepository.findByIdAndIsDeleted(userId, false)
+        .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+    return new UserResponse.Detail(
+        user.getId(),
+        List.of(
+            Map.of("employeeId", user.getEmployee().getId().toString()),
+            Map.of("name",
+                user.getEmployee().getTitle() + " " +
+                    user.getEmployee().getFirstName() + " " +
+                    user.getEmployee().getMiddleName() + " " +
+                    user.getEmployee().getLastName())),
+        user.getUsername(),
+        user.isBlocked(),
+        user.getBlockReason(),
+        user.getCreatedDate(),
+        List.of(
+            Map.of("userId", user.getCreatedBy().getId().toString()),
+            Map.of("username", user.getCreatedBy().getUsername())),
+        user.getBlockedDate(),
+        List.of(
+            Map.of("userId", user.getBlockedBy().getId().toString()),
+            Map.of("username", user.getBlockedBy().getUsername())));
+
+  }
+
+  public UserResponse.GetUsers getUsers(Pageable pageable) {
+    var page = userRepository.findByIsDeleted(false, pageable);
+
+    var users = page.map(user -> new UserResponse.User(
+        user.getId(),
+        user.getEmployee().getTitle() + " " +
+            user.getEmployee().getFirstName() + " " +
+            user.getEmployee().getMiddleName() + " " +
+            user.getEmployee().getLastName(),
+        user.getUsername(),
+        user.isBlocked(),
+        user.getCreatedDate()));
+
+    return new UserResponse.GetUsers(
+        users.getContent(),
+        users.getTotalElements(),
+        users.getTotalPages());
+  }
+
 }
