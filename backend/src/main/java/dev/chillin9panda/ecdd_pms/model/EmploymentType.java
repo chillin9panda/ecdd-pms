@@ -31,7 +31,7 @@ public class EmploymentType {
   private String description;
 
   @Column(name = "is_active")
-  private String isActive;
+  private boolean isActive;
 
   @Column(name = "created_date", nullable = false, updatable = false)
   private LocalDateTime createdDate;
@@ -47,9 +47,19 @@ public class EmploymentType {
   @Column(name = "deactivated_date")
   private LocalDateTime deactivatedDate;
 
+  public EmploymentType() {
+  }
+
+  public EmploymentType(String name, String description, User createdBy) {
+    this.name = name;
+    this.description = description;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
+    this.isActive = true;
   }
 
   public UUID getId() {
@@ -76,11 +86,11 @@ public class EmploymentType {
     this.description = description;
   }
 
-  public String getIsActive() {
+  public boolean getIsActive() {
     return isActive;
   }
 
-  public void setIsActive(String isActive) {
+  public void setIsActive(boolean isActive) {
     this.isActive = isActive;
   }
 
