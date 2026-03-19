@@ -14,4 +14,5 @@ import dev.chillin9panda.ecdd_pms.model.EmploymentTypeChangeLog;
  */
 @Repository
 public interface EmploymentTypeChangeLogRepository extends JpaRepository<EmploymentTypeChangeLog, UUID> {
+  Page<EmploymentTypeChangeLog> findAllByEmployee_Id(UUID employeeId, Pageable pageable);
 }

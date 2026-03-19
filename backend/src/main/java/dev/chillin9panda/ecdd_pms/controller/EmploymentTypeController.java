@@ -41,7 +41,7 @@ public class EmploymentTypeController {
   }
 
   @GetMapping("/EmploymentTypes")
-  public EmploymentTypeResponse.EmplymentTypes getEmploymentTypes(
+  public EmploymentTypeResponse.EmploymentTypes getEmploymentTypes(
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return employmentTypeService.getEmploymentTypes(pageable);
   }

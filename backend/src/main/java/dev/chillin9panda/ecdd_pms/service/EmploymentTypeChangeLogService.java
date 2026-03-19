@@ -39,7 +39,7 @@ public class EmploymentTypeChangeLogService {
   }
 
   public EmploymentTypeChangeLogResponse.Logs getLogsByEmployeeId(UUID employeeId, Pageable pageable) {
-    var page = employmentTypeChangeLogRepository.findAll(pageable);
+    var page = employmentTypeChangeLogRepository.findAllByEmployee_Id(employeeId, pageable);
     var logs = page.map(log -> new EmploymentTypeChangeLogResponse.Log(
         log.getId(),
         log.getEmployee().getTitle() + " " +

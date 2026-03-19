@@ -57,18 +57,19 @@ public class EmploymentTypeService {
     return Map.of("message", "Employment type removed.");
   }
 
-  public EmploymentTypeResponse.EmplymentTypes getEmploymentTypes(Pageable pageable) {
+  public EmploymentTypeResponse.EmploymentTypes getEmploymentTypes(Pageable pageable) {
     var page = employmentTypeRepository.findByIsActive(true, pageable);
     var empTypes = page.map(
         empType -> new EmploymentTypeResponse.EmploymentType(
             empType.getId(),
             empType.getName(),
             empType.getDescription(),
+            empType.getCreatedDate(),
             List.of(
                 Map.of("userId", empType.getCreatedBy().getId().toString()),
                 Map.of("username", empType.getCreatedBy().getUsername()))));
 
-    return new EmploymentTypeResponse.EmplymentTypes(
+    return new EmploymentTypeResponse.EmploymentTypes(
         empTypes.getContent(),
         empTypes.getTotalElements(),
         empTypes.getTotalPages());

@@ -47,6 +47,15 @@ public class EmployeeStatus {
   @Column(name = "deactivated_date")
   private LocalDateTime deactivatedDate;
 
+  public EmployeeStatus(String name, String description, User createdBy) {
+    this.name = name;
+    this.description = description;
+    this.createdBy = createdBy;
+  }
+
+  public EmployeeStatus() {
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();

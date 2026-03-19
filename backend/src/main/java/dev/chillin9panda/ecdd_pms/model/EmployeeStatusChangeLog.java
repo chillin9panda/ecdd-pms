@@ -46,6 +46,22 @@ public class EmployeeStatusChangeLog {
   @JoinColumn(name = "changed_by_id")
   private User changedBy;
 
+  public EmployeeStatusChangeLog() {
+  }
+
+  public EmployeeStatusChangeLog(
+      Employee employee,
+      String reason,
+      EmployeeStatus changedFrom,
+      EmployeeStatus changedTo,
+      User changedBy) {
+    this.employee = employee;
+    this.reason = reason;
+    this.changedFrom = changedFrom;
+    this.changedTo = changedTo;
+    this.changedBy = changedBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.changedDate = LocalDateTime.now();
