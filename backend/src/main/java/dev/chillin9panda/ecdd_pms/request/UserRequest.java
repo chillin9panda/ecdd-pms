@@ -6,7 +6,7 @@ import java.util.UUID;
  * UserRequest
  */
 public class UserRequest {
-  public static record Create(UUID employeeId, String username) {
+  public static record Create(UUID employeeId) {
   }
 
   public static record ChangeUsername(String username) {

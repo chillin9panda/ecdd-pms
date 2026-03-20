@@ -42,24 +42,27 @@ public class UserService {
   @Value("${app.security.default-password}")
   private String defaultPassword;
 
-  public Map<String, String> createUser(UserRequest.Create request) {
-    if (null == request.username()) {
-      throw new IllegalArgumentException("Username must be provided.");
-    }
-
-    if (null == request.employeeId()) {
-      throw new IllegalArgumentException("Employee must be provided.");
-    }
-
-    var employee = employeeRepository.findByIdAndIsDeleted(request.employeeId(), false)
+  public void newUser(UUID employeeId) {
+    var employee = employeeRepository.findByIdAndIsDeleted(employeeId, false)
         .orElseThrow(() -> new EntityNotFoundException("Employee not found"));
+
+    // TODO: Generate username
+    String username = "";
 
     userRepository.save(
         new User(
             employee,
-            request.username(),
+            username,
             passwordEncoder.encode(defaultPassword),
             securityUtil.getLoggedInUser()));
+  }
+
+  public Map<String, String> createUser(UUID employeeId) {
+    if (null == employeeId) {
+      throw new IllegalArgumentException("Employee must be provided.");
+    }
+
+    newUser(employeeId);
 
     return Map.of("message", "User created succussfully");
   }
@@ -109,13 +112,17 @@ public class UserService {
     return Map.of("message", "Password changed successfully.");
   }
 
-  public Map<String, String> deleteUser(UUID userId) {
-    var user = userRepository.findByIdAndIsDeleted(userId, false)
-        .orElseThrow(() -> new EntityNotFoundException("User not found"));
-
+  public void deleteUser(User user) {
     user.setDeleted(true);
     user.setDeletedDate(LocalDateTime.now());
+    user.setDeletedBy(securityUtil.getLoggedInUser());
     userRepository.save(user);
+  }
+
+  public Map<String, String> deleteUserById(UUID userId) {
+    var user = userRepository.findByIdAndIsDeleted(userId, false)
+        .orElseThrow(() -> new EntityNotFoundException("User not found"));
+    deleteUser(user);
 
     return Map.of("message", "User account deleted successfully");
   }

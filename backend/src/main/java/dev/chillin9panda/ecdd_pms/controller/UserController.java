@@ -30,9 +30,9 @@ public class UserController {
     this.userService = userService;
   }
 
-  @PostMapping("/create")
-  public Map<String, String> createUser(@RequestBody UserRequest.Create request) {
-    return userService.createUser(request);
+  @PostMapping("/create/{employeeId}")
+  public Map<String, String> createUser(@PathVariable UUID employeeId) {
+    return userService.createUser(employeeId);
   }
 
   @PatchMapping("/ChangeUsername/{userId}")
@@ -49,7 +49,7 @@ public class UserController {
 
   @DeleteMapping("/delete/{userId}")
   public Map<String, String> deleteUser(@PathVariable UUID userId) {
-    return userService.deleteUser(userId);
+    return userService.deleteUserById(userId);
   }
 
   @PatchMapping("/block")

@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import dev.chillin9panda.ecdd_pms.model.Employee;
 import dev.chillin9panda.ecdd_pms.model.User;
 
 /**
@@ -22,4 +23,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
   Optional<User> findByIdAndIsDeleted(UUID id, boolean isDeleted);
 
   Page<User> findByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  Optional<User> findByEmployeeAndIsDeleted(Employee employee, boolean isDeleted);
 }

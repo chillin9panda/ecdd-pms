@@ -80,6 +80,26 @@ public class Employee {
   @JoinColumn(name = "deleted_by_id")
   private User deletedBy;
 
+  public Employee() {
+  }
+
+  public Employee(String title, String firstName, String middleName, String lastName, Gender gender,
+      String phoneNumber, String email, String address, boolean isDisabled, EmployeeStatus employeeStatus,
+      EmploymentType employmentType, User createdBy) {
+    this.title = title;
+    this.firstName = firstName;
+    this.middleName = middleName;
+    this.lastName = lastName;
+    this.gender = gender;
+    this.phoneNumber = phoneNumber;
+    this.email = email;
+    this.address = address;
+    this.isDisabled = isDisabled;
+    this.employmentType = employmentType;
+    this.employeeStatus = employeeStatus;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
@@ -209,4 +229,13 @@ public class Employee {
   public void setCreatedBy(User createdBy) {
     this.createdBy = createdBy;
   }
+
+  public User getDeletedBy() {
+    return deletedBy;
+  }
+
+  public void setDeletedBy(User deletedBy) {
+    this.deletedBy = deletedBy;
+  }
+
 }
