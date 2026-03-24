@@ -51,18 +51,6 @@ changedTo: fk->EmploymentTypes.id
 changedBy: uuid: fk->Users.id   
 changedDate:DateTime  
   
-### EmployeeSupervisors  
-id: uuid: pk  
-from: DateTime  
-to: DateTime  
-supervisor: uuid: fk->Employees.id  
-supervisee: uuid: fk->Employees.id  
-earlyTermination: DateTime  
-earlyTerminationReason: string  
-isActive: boolean  
-assignedDate: DateTime  
-assignedBy: uuid: fk->Users.id  
-  
 ### EmployeeAssignedRoles  
 id: uuid: pk    
 employee: uuid: fk->Employees.id    

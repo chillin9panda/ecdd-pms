@@ -3,7 +3,6 @@
 - EmployeeStatusChangeLog  
 - EmploymentTypes  
 - EmploymentTypeChangeLog  
-- EmployeeSupervisors  
 - EmployeeAssignedRoles
 - EmployeeRoles  
 - Departments  
