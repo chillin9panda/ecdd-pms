@@ -5,7 +5,6 @@
 - EmploymentTypeChangeLog  
 - EmployeeAssignedRoles
 - EmployeeRoles  
-- EmployeeAttendance  
 - Users  
 - Roles  
 - AssignedRoles  

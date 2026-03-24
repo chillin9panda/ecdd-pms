@@ -66,14 +66,3 @@ id: uuid: pk
 name: string    
 isActive: boolean     
 createdDate: DateTime  
-  
- ### EmployeeAttendance  
-id: uuid: pk    
-employee: uuid: fk->Employees.id    
-project: uuid: fk->Projects.id    
-task: uuid: fk->Tasks.id    
-date: Date    
-isPresent: boolean    
-absenceReason: string  
-recordedBy: uuid: fk->Users.id    
-createdDate: DateTime  
