@@ -67,27 +67,7 @@ name: string
 isActive: boolean     
 createdDate: DateTime  
   
-### Departments  
-id: uuid: pk  
-name: string  
-description: string  
-isDeleted: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deletedDate: DateTime  
-deleledBy: uuid: fk->Users.id  
-  
-### AssignedDepartments  
-id: uuid: pk    
-employee: uuid: fk->Employees.id    
-department: uuid: fk->Departments.id    
-assignedBy: uuid: fk->Users.id    
-assignedDate: DateTime    
-isDeleted: boolean    
-deletedBy: uuid: fk->Users.id    
-deletedDate: DateTime  
-
-### EmployeeAttendance  
+ ### EmployeeAttendance  
 id: uuid: pk    
 employee: uuid: fk->Employees.id    
 project: uuid: fk->Projects.id    
