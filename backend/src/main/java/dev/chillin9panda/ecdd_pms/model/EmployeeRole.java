@@ -31,6 +31,13 @@ public class EmployeeRole {
   @Column(name = "created_date", nullable = false, updatable = false)
   private LocalDateTime createdDate;
 
+  public EmployeeRole() {
+  }
+
+  public EmployeeRole(String name) {
+    this.name = name;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();

@@ -34,7 +34,7 @@ public class EmployeeAssignedRole {
 
   @ManyToOne
   @JoinColumn(name = "assigned_by_id")
-  private Employee assignedBy;
+  private User assignedBy;
 
   @Column(name = "assigned_date", updatable = false, nullable = false)
   private LocalDateTime assignedDate;
@@ -44,14 +44,24 @@ public class EmployeeAssignedRole {
 
   @ManyToOne
   @JoinColumn(name = "deleted_by_id")
-  private Employee deletedBy;
+  private User deletedBy;
 
-  @Column(name = "deleted_date", updatable = false, nullable = false)
+  @Column(name = "deleted_date")
   private LocalDateTime deletedDate;
+
+  public EmployeeAssignedRole() {
+  }
+
+  public EmployeeAssignedRole(Employee employee, EmployeeRole employeeRole, User assignedBy) {
+    this.employee = employee;
+    this.employeeRole = employeeRole;
+    this.assignedBy = assignedBy;
+  }
 
   @PrePersist
   protected void onCreate() {
     this.assignedDate = LocalDateTime.now();
+    this.isDeleted = false;
   }
 
   public UUID getId() {
@@ -78,11 +88,11 @@ public class EmployeeAssignedRole {
     this.employeeRole = employeeRole;
   }
 
-  public Employee getAssignedBy() {
+  public User getAssignedBy() {
     return assignedBy;
   }
 
-  public void setAssignedBy(Employee assignedBy) {
+  public void setAssignedBy(User assignedBy) {
     this.assignedBy = assignedBy;
   }
 
@@ -98,11 +108,11 @@ public class EmployeeAssignedRole {
     this.isDeleted = isDeleted;
   }
 
-  public Employee getDeletedBy() {
+  public User getDeletedBy() {
     return deletedBy;
   }
 
-  public void setDeletedBy(Employee deletedBy) {
+  public void setDeletedBy(User deletedBy) {
     this.deletedBy = deletedBy;
   }
 
