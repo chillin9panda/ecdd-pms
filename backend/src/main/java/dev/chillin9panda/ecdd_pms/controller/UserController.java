@@ -59,7 +59,7 @@ public class UserController {
     return userService.blockUser(request, userId);
   }
 
-  @PatchMapping("/ChangeDefaultPassword")
+  @PostMapping("/ChangeDefaultPassword")
   public Map<String, String> changeDefaultPassword(@RequestBody UserRequest.ChangePassword request) {
     return userService.changeDefaultPassword(request);
   }
