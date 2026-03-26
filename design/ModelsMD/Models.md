@@ -12,7 +12,6 @@
 - Devices  
 - Beneficiary  
 - BeneficiaryType  
-- BeneficiaryAttendance  
 - Funds  
 - FundIncome  
 - FundSource  
