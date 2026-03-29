@@ -50,6 +50,16 @@ public class BeneficiaryType {
   @Column(name = "deleted_date")
   private LocalDateTime deletedDate;
 
+  public BeneficiaryType() {
+  }
+
+  public BeneficiaryType(String name, String category, String description, User createdBy) {
+    this.name = name;
+    this.category = category;
+    this.description = description;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
