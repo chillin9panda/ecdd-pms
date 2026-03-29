@@ -30,6 +30,9 @@ public class DisabilityType {
   @Column(name = "description")
   private String description;
 
+  @Column(name = "is_deleted")
+  private boolean isDeleted;
+
   @ManyToOne
   @JoinColumn(name = "created_by_id")
   private User createdBy;
@@ -37,9 +40,19 @@ public class DisabilityType {
   @Column(name = "created_date", nullable = false, updatable = false)
   private LocalDateTime createdDate;
 
+  public DisabilityType() {
+  }
+
+  public DisabilityType(String name, String description, User createdBy) {
+    this.name = name;
+    this.description = description;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
+    this.isDeleted = false;
   }
 
   public UUID getId() {
@@ -64,6 +77,14 @@ public class DisabilityType {
 
   public void setDescription(String description) {
     this.description = description;
+  }
+
+  public boolean isDeleted() {
+    return isDeleted;
+  }
+
+  public void setDeleted(boolean isDeleted) {
+    this.isDeleted = isDeleted;
   }
 
   public User getCreatedBy() {
