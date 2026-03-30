@@ -1,0 +1,166 @@
+package dev.chillin9panda.ecdd_pms.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import dev.chillin9panda.ecdd_pms.enums.Gender;
+import dev.chillin9panda.ecdd_pms.model.Beneficiary;
+import dev.chillin9panda.ecdd_pms.repository.BeneficiaryRepository;
+import dev.chillin9panda.ecdd_pms.repository.BeneficiaryTypeRepository;
+import dev.chillin9panda.ecdd_pms.request.BeneficiaryRequest;
+import dev.chillin9panda.ecdd_pms.response.BeneficiaryResponse;
+import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+
+/**
+ * BeneficiaryService
+ */
+@Service
+public class BeneficiaryService {
+  private final BeneficiaryRepository beneficiaryRepository;
+  private final BeneficiaryTypeRepository beneficiaryTypeRepository;
+  private final SecurityUtil securityUtil;
+
+  public BeneficiaryService(
+      BeneficiaryRepository beneficiaryRepository,
+      SecurityUtil securityUtil,
+      BeneficiaryTypeRepository beneficiaryTypeRepository) {
+    this.beneficiaryRepository = beneficiaryRepository;
+    this.beneficiaryTypeRepository = beneficiaryTypeRepository;
+    this.securityUtil = securityUtil;
+  }
+
+  @Transactional
+  public Map<String, String> createBeneficiary(BeneficiaryRequest.Create request) {
+    if (null != request.email()) {
+      if (beneficiaryRepository.existsByEmailAndIsDeleted(request.email(), false)) {
+        throw new IllegalArgumentException("Beneficiary with this email already exists.");
+      }
+    }
+
+    if (beneficiaryRepository.existsByPhoneNumberAndIsDeleted(request.phoneNumber(), false)) {
+      throw new IllegalArgumentException("Beneficiary with this phone number already exists.");
+    }
+
+    var beneficiaryType = null == request.beneficiaryTypeId() ? null
+        : beneficiaryTypeRepository.findByIdAndIsDeleted(request.beneficiaryTypeId(), false)
+            .orElseThrow(() -> new EntityNotFoundException("Beneficiary type not found"));
+
+    String title = request.title();
+
+    if (null == title || title.isBlank()) {
+      title = request.gender().equals(Gender.Male) ? "Mr." : "Ms.";
+    }
+
+    beneficiaryRepository.save(
+        new Beneficiary(
+            title,
+            request.firstName(),
+            request.middleName(),
+            request.lastName(),
+            request.gender(),
+            request.phoneNumber(),
+            request.email(),
+            request.dateOfBirth(),
+            request.address(),
+            request.isDisabled(),
+            beneficiaryType,
+            securityUtil.getLoggedInUser()));
+
+    // TODO: save disablity Types on create
+
+    return Map.of("message", "Beneficiary created successfully");
+  }
+
+  public Map<String, String> deleteEmployee(UUID beneficiaryId) {
+    var beneficiary = beneficiaryRepository.findByIdAndIsDeleted(beneficiaryId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Beneficiary not found"));
+
+    beneficiary.setDeleted(true);
+    beneficiary.setDeletedBy(securityUtil.getLoggedInUser());
+    beneficiary.setDeletedDate(LocalDateTime.now());
+    beneficiaryRepository.save(beneficiary);
+
+    return Map.of("message", "Beneficiary deleted");
+  }
+
+  public BeneficiaryResponse.Beneficairies getBeneficiaries(Pageable pageable) {
+    var page = beneficiaryRepository.findAllByIsDeleted(false, pageable);
+
+    var beneficairies = page.map(
+        bn -> new BeneficiaryResponse.Beneficiary(
+            bn.getId(),
+            bn.getTitle() + " " +
+                bn.getFirstName() + " " +
+                bn.getMiddleName() + " " +
+                bn.getLastName(),
+            bn.getPhoneNumber(),
+            bn.getEmail(),
+            bn.getCreatedDate()));
+
+    return new BeneficiaryResponse.Beneficairies(
+        beneficairies.getContent(),
+        beneficairies.getTotalElements(),
+        beneficairies.getTotalPages());
+  }
+
+  public BeneficiaryResponse.Detail getBeneficiaryById(UUID beneficiaryId) {
+    var beneficiary = beneficiaryRepository.findByIdAndIsDeleted(beneficiaryId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Beneficiary not found"));
+
+    return new BeneficiaryResponse.Detail(
+        beneficiary.getId(),
+        beneficiary.getTitle(),
+        beneficiary.getFirstName(),
+        beneficiary.getMiddleName(),
+        beneficiary.getLastName(),
+        beneficiary.getGender().toString(),
+        beneficiary.getPhoneNumber(),
+        beneficiary.getEmail(),
+        beneficiary.getAddress(),
+        beneficiary.isDisabled(),
+        beneficiary.getDateOfBirth(),
+        beneficiary.getCreatedDate(),
+        List.of(
+            Map.of("id", beneficiary.getBeneficiaryType().getId().toString()),
+            Map.of("name", beneficiary.getBeneficiaryType().getName())),
+        List.of(
+            Map.of("id", beneficiary.getCreatedBy().getId().toString()),
+            Map.of("username", beneficiary.getCreatedBy().getUsername())));
+  }
+
+  public Map<String, String> updateBeneficiary(BeneficiaryRequest.Update request) {
+    var beneficiary = beneficiaryRepository.findByIdAndIsDeleted(request.id(), false)
+        .orElseThrow(() -> new EntityNotFoundException("Beneficiary not found"));
+
+    beneficiary.setTitle(request.title());
+    beneficiary.setFirstName(request.firstName());
+    beneficiary.setMiddleName(request.middleName());
+    beneficiary.setLastName(request.lastName());
+    beneficiary.setGender(request.gender());
+    beneficiary.setPhoneNumber(request.phoneNumber());
+    beneficiary.setEmail(request.email());
+    beneficiary.setAddress(request.address());
+    beneficiary.setDateOfBirth(request.dateOfBirth());
+    beneficiary.setDisabled(request.isDisabled());
+
+    var bType = beneficiaryTypeRepository.findByIdAndIsDeleted(request.beneficiaryTypeId(), false)
+        .orElseThrow(() -> new EntityNotFoundException("Beneficiary type not found"));
+
+    if (!bType.equals(beneficiary.getBeneficiaryType())) {
+      beneficiary.setBeneficiaryType(bType);
+    }
+
+    beneficiaryRepository.save(beneficiary);
+
+    // TODO: update disability
+
+    return Map.of("message", "Beneficairy info updated.");
+  }
+}

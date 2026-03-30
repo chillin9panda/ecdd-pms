@@ -43,10 +43,10 @@ public class Beneficiary {
   @Column(name = "gender", length = 6)
   private Gender gender;
 
-  @Column(name = "phone_number", unique = true)
+  @Column(name = "phone_number")
   private String phoneNumber;
 
-  @Column(name = "email", unique = true)
+  @Column(name = "email")
   private String email;
 
   @Column(name = "date_of_birth")
@@ -82,11 +82,41 @@ public class Beneficiary {
   @JoinColumn(name = "deleted_by_id")
   private User deletedBy;
 
+  public Beneficiary() {
+  }
+
+  public Beneficiary(
+      String title,
+      String firstName,
+      String middleName,
+      String lastName,
+      Gender gender,
+      String phoneNumber,
+      String email,
+      LocalDateTime dateOfBirth,
+      String address,
+      boolean isDisabled,
+      BeneficiaryType beneficiaryType,
+      User createdBy) {
+    this.title = title;
+    this.firstName = firstName;
+    this.middleName = middleName;
+    this.lastName = lastName;
+    this.gender = gender;
+    this.phoneNumber = phoneNumber;
+    this.email = email;
+    this.dateOfBirth = dateOfBirth;
+    this.address = address;
+    this.isDisabled = isDisabled;
+    this.beneficiaryType = beneficiaryType;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
     this.isDeleted = false;
-    this.isActive = false;
+    this.isActive = true;
   }
 
   public UUID getId() {
