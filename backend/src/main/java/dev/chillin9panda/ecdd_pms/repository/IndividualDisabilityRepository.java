@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import dev.chillin9panda.ecdd_pms.model.Beneficiary;
+import dev.chillin9panda.ecdd_pms.model.DisabilityType;
 import dev.chillin9panda.ecdd_pms.model.Employee;
 import dev.chillin9panda.ecdd_pms.model.IndividualDisability;
 
@@ -21,4 +22,14 @@ public interface IndividualDisabilityRepository extends JpaRepository<Individual
   List<IndividualDisability> findAllByBeneficiaryAndIsDeleted(Beneficiary beneficiary, boolean isDeleted);
 
   List<IndividualDisability> findAllByEmployeeAndIsDeleted(Employee employee, boolean isDeleted);
+
+  Optional<IndividualDisability> findByBeneficiaryAndIsDeleted(Beneficiary beneficiary, boolean isDeleted);
+
+  Optional<IndividualDisability> findByEmployeeAndIsDeleted(Employee employee, boolean isDeleted);
+
+  boolean existsByDisabilityTypeAndEmployeeAndIsDeleted(
+      DisabilityType disabilityType, Employee employee, boolean isDeleted);
+
+  boolean existsByDisabilityTypeAndBeneficiaryAndIsDeleted(
+      DisabilityType disabilityType, Beneficiary beneficiary, boolean isDeleted);
 }

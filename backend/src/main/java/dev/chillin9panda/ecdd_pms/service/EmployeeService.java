@@ -1,6 +1,7 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -9,16 +10,20 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.enums.Gender;
+import dev.chillin9panda.ecdd_pms.model.DisabilityType;
 import dev.chillin9panda.ecdd_pms.model.Employee;
 import dev.chillin9panda.ecdd_pms.model.EmployeeStatus;
 import dev.chillin9panda.ecdd_pms.model.EmploymentType;
+import dev.chillin9panda.ecdd_pms.repository.DisabilityTypeRepository;
 import dev.chillin9panda.ecdd_pms.repository.EmployeeRepository;
 import dev.chillin9panda.ecdd_pms.repository.EmployeeStatusRepository;
 import dev.chillin9panda.ecdd_pms.repository.EmploymentTypeRepository;
+import dev.chillin9panda.ecdd_pms.repository.IndividualDisabilityRepository;
 import dev.chillin9panda.ecdd_pms.repository.UserRepository;
 import dev.chillin9panda.ecdd_pms.request.EmployeeRequest;
 import dev.chillin9panda.ecdd_pms.request.EmployeeStatusChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.request.EmploymentTypeChangeLogRequest;
+import dev.chillin9panda.ecdd_pms.request.IndividualDisabilityRequest;
 import dev.chillin9panda.ecdd_pms.response.EmployeeResponse;
 import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
@@ -37,6 +42,9 @@ public class EmployeeService {
   private final EmployeeStatusChangeLogService employeeStatusChangeLogService;
   private final UserService userService;
   private final UserRepository userRepository;
+  private final IndividualDisabilityService individualDisabilityService;
+  private final DisabilityTypeRepository disabilityTypeRepository;
+  private final IndividualDisabilityRepository individualDisabilityRepository;
 
   public EmployeeService(
       EmployeeRepository employeeRepository,
@@ -46,7 +54,10 @@ public class EmployeeService {
       EmployeeStatusChangeLogService employeeStatusChangeLogService,
       EmploymentTypeChangeLogService employmentTypeChangeLogService,
       UserService userService,
-      UserRepository userRepository) {
+      UserRepository userRepository,
+      IndividualDisabilityService individualDisabilityService,
+      DisabilityTypeRepository disabilityTypeRepository,
+      IndividualDisabilityRepository individualDisabilityRepository) {
     this.employeeRepository = employeeRepository;
     this.employeeStatusRepository = employeeStatusRepository;
     this.employmentTypeRepository = employmentTypeRepository;
@@ -55,6 +66,9 @@ public class EmployeeService {
     this.employeeStatusChangeLogService = employeeStatusChangeLogService;
     this.userService = userService;
     this.userRepository = userRepository;
+    this.individualDisabilityService = individualDisabilityService;
+    this.disabilityTypeRepository = disabilityTypeRepository;
+    this.individualDisabilityRepository = individualDisabilityRepository;
   }
 
   @Transactional
@@ -115,6 +129,38 @@ public class EmployeeService {
 
     if (request.isUser()) {
       userService.createUser(employee.getId());
+    }
+
+    if (request.isDisabled()) {
+      var disabilityTypeIds = request.disabilityTypeIds();
+      if (1 == disabilityTypeIds.size()) {
+        var disabilityType = disabilityTypeRepository
+            .findByIdAndIsDeleted(disabilityTypeIds.getFirst(), false)
+            .orElseThrow(() -> new EntityNotFoundException("Disability type not found."));
+
+        if (!individualDisabilityRepository
+            .existsByDisabilityTypeAndEmployeeAndIsDeleted(disabilityType, employee, false)) {
+
+          individualDisabilityService.assignDisability(
+              new IndividualDisabilityRequest.Assign(
+                  employee,
+                  null,
+                  disabilityType,
+                  null));
+        }
+      } else if (disabilityTypeIds.size() > 1) {
+        List<DisabilityType> disabilityTypes = new ArrayList<>();
+
+        for (var disabilityTypeId : disabilityTypeIds) {
+          var disabilityTypeOpt = disabilityTypeRepository.findByIdAndIsDeleted(disabilityTypeId, false);
+          if (disabilityTypeOpt.isPresent()
+              && !individualDisabilityRepository
+                  .existsByDisabilityTypeAndEmployeeAndIsDeleted(
+                      disabilityTypeOpt.get(), employee, false)) {
+            disabilityTypes.add(disabilityTypeOpt.get());
+          }
+        }
+      }
     }
 
     return Map.of("message", "New employee created");
@@ -184,7 +230,8 @@ public class EmployeeService {
             Map.of("employmentTypeName", employee.getEmploymentType().getName())),
         List.of(
             Map.of("createdById", employee.getCreatedBy().getId().toString()),
-            Map.of("username", employee.getCreatedBy().getUsername())));
+            Map.of("username", employee.getCreatedBy().getUsername())),
+        individualDisabilityService.getDisabilities(employee, null));
   }
 
   @Transactional

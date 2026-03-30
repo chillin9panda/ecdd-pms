@@ -13,7 +13,7 @@ public class BeneficiaryResponse {
       UUID id, String title, String firstName, String middleName, String lastName, String gender,
       String phoneNumber, String email, String address, boolean isDisabled, LocalDateTime dateOfBirth,
       LocalDateTime createdDate, List<Map<String, String>> beneficiaryType,
-      List<Map<String, String>> createdBy) {
+      List<Map<String, String>> createdBy, IndividualDisabilityResponse.GetDisabilities disabilities) {
   }
 
   public record Beneficiary(

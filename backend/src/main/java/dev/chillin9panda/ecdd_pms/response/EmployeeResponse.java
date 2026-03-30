@@ -13,7 +13,7 @@ public class EmployeeResponse {
       UUID id, String title, String firstName, String middleName, String lastName, String gender,
       String phoneNumber, String email, String address, boolean isDisabled, LocalDateTime createdDate,
       List<Map<String, String>> employeeStatus, List<Map<String, String>> employmentType,
-      List<Map<String, String>> createdBy) {
+      List<Map<String, String>> createdBy, IndividualDisabilityResponse.GetDisabilities disabilities) {
   }
 
   public record Employee(
