@@ -12,7 +12,6 @@
 - Devices  
 - Beneficiary  
 - BeneficiaryType  
-- Funds  
 - FundIncome  
 - FundSource  
 - Currency  
