@@ -15,10 +15,12 @@ import jakarta.persistence.EntityNotFoundException;
 /**
  * SecurityUtil
  */
+@Deprecated(forRemoval = true)
 @Component
 public class SecurityUtil {
   private final UserRepository userRepository;
 
+  @Deprecated(forRemoval = true)
   public SecurityUtil(UserRepository userRepository) {
     this.userRepository = userRepository;
   }
@@ -26,6 +28,7 @@ public class SecurityUtil {
   @Value("app.security.default-username")
   private String defaultUsername;
 
+  @Deprecated(forRemoval = true)
   public User getLoggedInUser() {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (null == auth || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
@@ -36,6 +39,7 @@ public class SecurityUtil {
         .orElseThrow(() -> new EntityNotFoundException("User not found."));
   }
 
+  @Deprecated(forRemoval = true)
   public Optional<User> getLoggedInUserOpt() {
     Authentication auth = SecurityContextHolder.getContext().getAuthentication();
     if (null == auth || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
@@ -45,6 +49,7 @@ public class SecurityUtil {
     return userRepository.findByUsernameAndIsDeleted(auth.getName(), false);
   }
 
+  @Deprecated(forRemoval = true)
   public User getDefaultUser() {
     return userRepository.findByUsernameAndIsDeleted(defaultUsername, false)
         .orElseThrow(() -> new EntityNotFoundException("User not found."));
