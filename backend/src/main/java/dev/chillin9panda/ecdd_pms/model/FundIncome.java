@@ -42,6 +42,16 @@ public class FundIncome {
   @Column(name = "received_date")
   private LocalDateTime recievedDate;
 
+  @Column(name = "is_refunded")
+  private boolean isRefunded;
+
+  @ManyToOne
+  @JoinColumn(name = "refund_processed_by_id")
+  private User refundProcessedBy;
+
+  @Column(name = "refund_date")
+  private LocalDateTime refundDate;
+
   @Column(name = "created_date", updatable = false, nullable = false)
   private LocalDateTime createdDate;
 
@@ -59,10 +69,29 @@ public class FundIncome {
   @Column(name = "deleted_date")
   private LocalDateTime deletedDate;
 
+  public FundIncome() {
+  }
+
+  public FundIncome(
+      FundSource fundSource,
+      BigDecimal amount,
+      Currency currency,
+      String remark,
+      LocalDateTime recievedDate,
+      User createdBy) {
+    this.fundSource = fundSource;
+    this.amount = amount;
+    this.currency = currency;
+    this.remark = remark;
+    this.recievedDate = recievedDate;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
     this.isDeleted = false;
+    this.isRefunded = false;
   }
 
   public UUID getId() {
@@ -111,6 +140,30 @@ public class FundIncome {
 
   public void setRecievedDate(LocalDateTime recievedDate) {
     this.recievedDate = recievedDate;
+  }
+
+  public boolean isRefunded() {
+    return isRefunded;
+  }
+
+  public void setRefunded(boolean isRefunded) {
+    this.isRefunded = isRefunded;
+  }
+
+  public User getRefundProcessedBy() {
+    return refundProcessedBy;
+  }
+
+  public void setRefundProcessedBy(User refundProcessedBy) {
+    this.refundProcessedBy = refundProcessedBy;
+  }
+
+  public LocalDateTime getRefundDate() {
+    return refundDate;
+  }
+
+  public void setRefundDate(LocalDateTime refundDate) {
+    this.refundDate = refundDate;
   }
 
   public LocalDateTime getCreatedDate() {
