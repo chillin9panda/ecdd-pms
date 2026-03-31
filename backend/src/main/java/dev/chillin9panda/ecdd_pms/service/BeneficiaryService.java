@@ -1,6 +1,7 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -10,9 +11,13 @@ import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.enums.Gender;
 import dev.chillin9panda.ecdd_pms.model.Beneficiary;
+import dev.chillin9panda.ecdd_pms.model.DisabilityType;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryRepository;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryTypeRepository;
+import dev.chillin9panda.ecdd_pms.repository.DisabilityTypeRepository;
+import dev.chillin9panda.ecdd_pms.repository.IndividualDisabilityRepository;
 import dev.chillin9panda.ecdd_pms.request.BeneficiaryRequest;
+import dev.chillin9panda.ecdd_pms.request.IndividualDisabilityRequest;
 import dev.chillin9panda.ecdd_pms.response.BeneficiaryResponse;
 import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
@@ -26,14 +31,23 @@ public class BeneficiaryService {
   private final BeneficiaryRepository beneficiaryRepository;
   private final BeneficiaryTypeRepository beneficiaryTypeRepository;
   private final SecurityUtil securityUtil;
+  private final IndividualDisabilityService individualDisabilityService;
+  private final DisabilityTypeRepository disabilityTypeRepository;
+  private final IndividualDisabilityRepository individualDisabilityRepository;
 
   public BeneficiaryService(
       BeneficiaryRepository beneficiaryRepository,
       SecurityUtil securityUtil,
-      BeneficiaryTypeRepository beneficiaryTypeRepository) {
+      BeneficiaryTypeRepository beneficiaryTypeRepository,
+      DisabilityTypeRepository disabilityTypeRepository,
+      IndividualDisabilityRepository individualDisabilityRepository,
+      IndividualDisabilityService individualDisabilityService) {
     this.beneficiaryRepository = beneficiaryRepository;
     this.beneficiaryTypeRepository = beneficiaryTypeRepository;
     this.securityUtil = securityUtil;
+    this.individualDisabilityService = individualDisabilityService;
+    this.disabilityTypeRepository = disabilityTypeRepository;
+    this.individualDisabilityRepository = individualDisabilityRepository;
   }
 
   @Transactional
@@ -58,7 +72,7 @@ public class BeneficiaryService {
       title = request.gender().equals(Gender.Male) ? "Mr." : "Ms.";
     }
 
-    beneficiaryRepository.save(
+    var beneficiary = beneficiaryRepository.save(
         new Beneficiary(
             title,
             request.firstName(),
@@ -72,8 +86,38 @@ public class BeneficiaryService {
             request.isDisabled(),
             beneficiaryType,
             securityUtil.getLoggedInUser()));
+    if (request.isDisabled()) {
+      var disabilityTypeIds = request.disabilityTypeIds();
+      if (1 == disabilityTypeIds.size()) {
+        var disabilityType = disabilityTypeRepository
+            .findByIdAndIsDeleted(disabilityTypeIds.getFirst(), false)
+            .orElseThrow(() -> new EntityNotFoundException("Disability type not found."));
 
-    // TODO: save disablity Types on create
+        if (!individualDisabilityRepository
+            .existsByDisabilityTypeAndBeneficiaryAndIsDeleted(
+                disabilityType, beneficiary, false)) {
+
+          individualDisabilityService.assignDisability(
+              new IndividualDisabilityRequest.Assign(
+                  null,
+                  beneficiary,
+                  disabilityType,
+                  null));
+        }
+      } else if (disabilityTypeIds.size() > 1) {
+        List<DisabilityType> disabilityTypes = new ArrayList<>();
+
+        for (var disabilityTypeId : disabilityTypeIds) {
+          var disabilityTypeOpt = disabilityTypeRepository.findByIdAndIsDeleted(disabilityTypeId, false);
+          if (disabilityTypeOpt.isPresent()
+              && !individualDisabilityRepository
+                  .existsByDisabilityTypeAndBeneficiaryAndIsDeleted(
+                      disabilityTypeOpt.get(), beneficiary, false)) {
+            disabilityTypes.add(disabilityTypeOpt.get());
+          }
+        }
+      }
+    }
 
     return Map.of("message", "Beneficiary created successfully");
   }
@@ -132,7 +176,8 @@ public class BeneficiaryService {
             Map.of("name", beneficiary.getBeneficiaryType().getName())),
         List.of(
             Map.of("id", beneficiary.getCreatedBy().getId().toString()),
-            Map.of("username", beneficiary.getCreatedBy().getUsername())));
+            Map.of("username", beneficiary.getCreatedBy().getUsername())),
+        individualDisabilityService.getDisabilities(null, beneficiary));
   }
 
   public Map<String, String> updateBeneficiary(BeneficiaryRequest.Update request) {
@@ -158,8 +203,6 @@ public class BeneficiaryService {
     }
 
     beneficiaryRepository.save(beneficiary);
-
-    // TODO: update disability
 
     return Map.of("message", "Beneficairy info updated.");
   }

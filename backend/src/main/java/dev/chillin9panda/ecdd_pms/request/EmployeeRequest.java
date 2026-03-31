@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.request;
 
+import java.util.List;
 import java.util.UUID;
 
 import dev.chillin9panda.ecdd_pms.enums.Gender;
@@ -20,9 +21,10 @@ public class EmployeeRequest {
       @NotNull(message = "Phone number is required") String phoneNumber,
       String email,
       String address,
-      @NotNull(message = "Disability status is required") boolean isDisabled,
       UUID employeeStatusId,
       UUID employmentTypeId,
+      @NotNull(message = "Disability status is required") boolean isDisabled,
+      List<UUID> disabilityTypeIds,
       boolean isUser) {
   }
 

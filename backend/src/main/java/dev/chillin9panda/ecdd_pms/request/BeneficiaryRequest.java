@@ -1,6 +1,7 @@
 package dev.chillin9panda.ecdd_pms.request;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import dev.chillin9panda.ecdd_pms.enums.Gender;
@@ -23,7 +24,8 @@ public class BeneficiaryRequest {
       String address,
       LocalDateTime dateOfBirth,
       UUID beneficiaryTypeId,
-      @NotNull(message = "Disability status is required") boolean isDisabled) {
+      @NotNull(message = "Disability status is required") boolean isDisabled,
+      List<UUID> disabilityTypeIds) {
   }
 
   public record Update(

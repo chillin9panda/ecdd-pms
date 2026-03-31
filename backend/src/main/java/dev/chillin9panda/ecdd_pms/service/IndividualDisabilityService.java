@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.model.Beneficiary;
 import dev.chillin9panda.ecdd_pms.model.Employee;
+import dev.chillin9panda.ecdd_pms.model.IndividualDisability;
 import dev.chillin9panda.ecdd_pms.repository.IndividualDisabilityRepository;
+import dev.chillin9panda.ecdd_pms.request.IndividualDisabilityRequest;
 import dev.chillin9panda.ecdd_pms.response.IndividualDisabilityResponse;
 import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
@@ -28,7 +30,28 @@ public class IndividualDisabilityService {
     this.securityUtil = securityUtil;
   }
 
-  public void assignDisability() {
+  protected void assignDisability(IndividualDisabilityRequest.Assign request) {
+    if ((request.disabilityTypes().isEmpty() || null == request.disabilityTypes())
+        && null != request.disabilityType()) {
+
+      individualDisabilityRepository.save(
+          new IndividualDisability(
+              request.disabilityType(),
+              request.employee(),
+              request.beneficiary(),
+              securityUtil.getLoggedInUser()));
+    } else if (null != request.disabilityTypes() && null == request.disabilityType()) {
+      for (var disabilityType : request.disabilityTypes()) {
+        individualDisabilityRepository.save(
+            new IndividualDisability(
+                disabilityType,
+                request.employee(),
+                request.beneficiary(),
+                securityUtil.getLoggedInUser()));
+      }
+    } else {
+      return;
+    }
   }
 
   public Map<String, String> removeDisability(UUID individualDisabilityId) {
@@ -42,7 +65,7 @@ public class IndividualDisabilityService {
     return Map.of("message", "Individual disability deleted");
   }
 
-  public IndividualDisabilityResponse.GetDisabilities getDisabilities(
+  protected IndividualDisabilityResponse.GetDisabilities getDisabilities(
       Employee employee, Beneficiary beneficiary) {
     if (null == employee && null == beneficiary) {
       throw new IllegalStateException("Employee or Beneficiary is required");
