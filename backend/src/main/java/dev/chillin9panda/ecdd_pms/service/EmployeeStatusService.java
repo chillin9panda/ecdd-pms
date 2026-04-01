@@ -13,7 +13,7 @@ import dev.chillin9panda.ecdd_pms.model.EmployeeStatus;
 import dev.chillin9panda.ecdd_pms.repository.EmployeeStatusRepository;
 import dev.chillin9panda.ecdd_pms.request.EmployeeStatusRequest;
 import dev.chillin9panda.ecdd_pms.response.EmployeeStatusResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**

@@ -12,7 +12,7 @@ import dev.chillin9panda.ecdd_pms.model.IndividualDisability;
 import dev.chillin9panda.ecdd_pms.repository.IndividualDisabilityRepository;
 import dev.chillin9panda.ecdd_pms.request.IndividualDisabilityRequest;
 import dev.chillin9panda.ecdd_pms.response.IndividualDisabilityResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**

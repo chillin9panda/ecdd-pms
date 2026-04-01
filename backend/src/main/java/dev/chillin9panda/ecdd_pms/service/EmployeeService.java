@@ -25,7 +25,7 @@ import dev.chillin9panda.ecdd_pms.request.EmployeeStatusChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.request.EmploymentTypeChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.request.IndividualDisabilityRequest;
 import dev.chillin9panda.ecdd_pms.response.EmployeeResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 

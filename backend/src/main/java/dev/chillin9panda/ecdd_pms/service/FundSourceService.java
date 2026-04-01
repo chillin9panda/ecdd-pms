@@ -12,7 +12,7 @@ import dev.chillin9panda.ecdd_pms.model.FundSource;
 import dev.chillin9panda.ecdd_pms.repository.FundSourceRepository;
 import dev.chillin9panda.ecdd_pms.request.FundSourceRequest;
 import dev.chillin9panda.ecdd_pms.response.FundSourceResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**

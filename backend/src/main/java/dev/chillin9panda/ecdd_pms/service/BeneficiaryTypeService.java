@@ -9,11 +9,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.model.BeneficiaryType;
-import dev.chillin9panda.ecdd_pms.repository.BeneficiaryRepository;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryTypeRepository;
 import dev.chillin9panda.ecdd_pms.request.BeneficiaryTypeRequest;
 import dev.chillin9panda.ecdd_pms.response.BeneficiaryTypeResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**

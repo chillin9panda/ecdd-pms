@@ -12,7 +12,7 @@ import dev.chillin9panda.ecdd_pms.model.EmploymentType;
 import dev.chillin9panda.ecdd_pms.repository.EmploymentTypeRepository;
 import dev.chillin9panda.ecdd_pms.request.EmploymentTypeRequest;
 import dev.chillin9panda.ecdd_pms.response.EmploymentTypeResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**

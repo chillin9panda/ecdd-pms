@@ -11,7 +11,7 @@ import dev.chillin9panda.ecdd_pms.model.EmploymentTypeChangeLog;
 import dev.chillin9panda.ecdd_pms.repository.EmploymentTypeChangeLogRepository;
 import dev.chillin9panda.ecdd_pms.request.EmploymentTypeChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.response.EmploymentTypeChangeLogResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 
 /**
  * EmploymentTypeChangeLogService

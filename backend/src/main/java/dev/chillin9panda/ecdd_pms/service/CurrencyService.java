@@ -12,7 +12,7 @@ import dev.chillin9panda.ecdd_pms.model.Currency;
 import dev.chillin9panda.ecdd_pms.repository.CurrencyRepository;
 import dev.chillin9panda.ecdd_pms.request.CurrencyRequest;
 import dev.chillin9panda.ecdd_pms.response.CurrencyResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**

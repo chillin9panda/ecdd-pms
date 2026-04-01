@@ -11,7 +11,7 @@ import dev.chillin9panda.ecdd_pms.model.EmployeeStatusChangeLog;
 import dev.chillin9panda.ecdd_pms.repository.EmployeeStatusChangeLogRepository;
 import dev.chillin9panda.ecdd_pms.request.EmployeeStatusChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.response.EmployeeStatusChangeLogResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 
 /**
  * EmployeeStatusChangeLog
