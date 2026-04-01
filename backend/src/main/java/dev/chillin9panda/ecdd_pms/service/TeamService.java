@@ -69,11 +69,11 @@ public class TeamService {
         .findAllByIsLeaderAndIsRemoved(true, false)
         .stream()
         .map(tl -> Map.of(
-            "id", tl.getUser().getId().toString(),
-            "name", tl.getUser().getEmployee().getTitle() + " " +
-                tl.getUser().getEmployee().getFirstName() + " " +
-                tl.getUser().getEmployee().getMiddleName() + " " +
-                tl.getUser().getEmployee().getLastName()))
+            "id", tl.getEmployee().getId().toString(),
+            "name", tl.getEmployee().getTitle() + " " +
+                tl.getEmployee().getFirstName() + " " +
+                tl.getEmployee().getMiddleName() + " " +
+                tl.getEmployee().getLastName()))
         .toList();
 
     return new TeamResponse.Detail(
