@@ -11,9 +11,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import dev.chillin9panda.ecdd_pms.response.EmployeeStatusChangeLogResponse;
 import dev.chillin9panda.ecdd_pms.response.EmploymentTypeChangeLogResponse;
+import dev.chillin9panda.ecdd_pms.response.ProjectPriorityChangeLogResponse;
 import dev.chillin9panda.ecdd_pms.response.ProjectStatusChangeLogResponse;
 import dev.chillin9panda.ecdd_pms.service.EmployeeStatusChangeLogService;
 import dev.chillin9panda.ecdd_pms.service.EmploymentTypeChangeLogService;
+import dev.chillin9panda.ecdd_pms.service.ProjectPriorityChangeLogService;
 import dev.chillin9panda.ecdd_pms.service.ProjectStatusChangeLogService;
 
 /**
@@ -25,14 +27,17 @@ public class LogController {
   private final EmploymentTypeChangeLogService employmentTypeChangeLogService;
   private final EmployeeStatusChangeLogService employeeStatusChangeLogService;
   private final ProjectStatusChangeLogService projectStatusChangeLogService;
+  private final ProjectPriorityChangeLogService projectPriorityChangeLogService;
 
   public LogController(
       EmploymentTypeChangeLogService employmentTypeChangeLogService,
       EmployeeStatusChangeLogService employeeStatusChangeLogService,
-      ProjectStatusChangeLogService projectStatusChangeLogService) {
+      ProjectStatusChangeLogService projectStatusChangeLogService,
+      ProjectPriorityChangeLogService projectPriorityChangeLogService) {
     this.employmentTypeChangeLogService = employmentTypeChangeLogService;
     this.employeeStatusChangeLogService = employeeStatusChangeLogService;
     this.projectStatusChangeLogService = projectStatusChangeLogService;
+    this.projectPriorityChangeLogService = projectPriorityChangeLogService;
   }
 
   @GetMapping("/EmploymentTypes/{employeeId}")
@@ -54,5 +59,12 @@ public class LogController {
       @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return projectStatusChangeLogService.getChangeLogs(projectId, pageable);
+  }
+
+  @GetMapping("/ProjectPriority/{projectId}")
+  public ProjectPriorityChangeLogResponse.Logs getLogs(
+      @PathVariable UUID projectId,
+      @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
+    return projectPriorityChangeLogService.getLogs(projectId, pageable);
   }
 }
