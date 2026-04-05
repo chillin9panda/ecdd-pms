@@ -46,6 +46,13 @@ public class ProjectPriorityChangeLog {
   @JoinColumn(name = "changed_by_id")
   private User changedBy;
 
+  public ProjectPriorityChangeLog() {
+  }
+
+  public ProjectPriorityChangeLog(Project project, String reason, ProjectPriority changedFrom,
+      ProjectPriority changedTo, User changedBy) {
+  }
+
   @PrePersist
   protected void onCreate() {
     this.changedDate = LocalDateTime.now();
