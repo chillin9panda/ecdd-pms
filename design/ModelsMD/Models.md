@@ -51,8 +51,5 @@
 - Documents  
 - DocumentTypes    
 - FilePaths  
-- Notification  
-- UserNotification  
-- NotificationCatagory  
 - IndividualDisability  
 - DisabilitityTypes  
