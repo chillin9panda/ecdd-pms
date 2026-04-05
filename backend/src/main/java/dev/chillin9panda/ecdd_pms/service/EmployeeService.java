@@ -107,6 +107,16 @@ public class EmployeeService {
             disabilityTypes.add(disabilityTypeOpt.get());
           }
         }
+
+        if (!disabilityTypes.isEmpty()) {
+          individualDisabilityService.assignDisability(
+              new IndividualDisabilityRequest.Assign(
+                  employee,
+                  null,
+                  null,
+                  disabilityTypes));
+        }
+
       }
     }
 

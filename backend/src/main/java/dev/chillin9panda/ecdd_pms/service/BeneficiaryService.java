@@ -116,6 +116,16 @@ public class BeneficiaryService {
             disabilityTypes.add(disabilityTypeOpt.get());
           }
         }
+
+        if (!disabilityTypes.isEmpty()) {
+          individualDisabilityService.assignDisability(
+              new IndividualDisabilityRequest.Assign(
+                  null,
+                  beneficiary,
+                  null,
+                  disabilityTypes));
+        }
+
       }
     }
 
