@@ -47,6 +47,15 @@ public class ProjectPriority {
   @JoinColumn(name = "deleted_by_id")
   private User deletedBy;
 
+  public ProjectPriority() {
+  }
+
+  public ProjectPriority(String name, String description, User createdBy) {
+    this.name = name;
+    this.description = description;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
