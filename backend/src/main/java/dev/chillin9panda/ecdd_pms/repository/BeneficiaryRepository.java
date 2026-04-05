@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import dev.chillin9panda.ecdd_pms.model.Beneficiary;
-import dev.chillin9panda.ecdd_pms.model.BeneficiaryType;
 
 /**
  * BeneficiaryRepository

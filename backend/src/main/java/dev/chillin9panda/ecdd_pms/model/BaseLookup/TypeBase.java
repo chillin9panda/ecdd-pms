@@ -1,22 +1,23 @@
-package dev.chillin9panda.ecdd_pms.model;
+package dev.chillin9panda.ecdd_pms.model.BaseLookup;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import dev.chillin9panda.ecdd_pms.model.User;
 import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
 
 /**
- * NotificationCatagory
+ * TypeBase
  */
-@Entity
-@Table(name = "notification_category")
-public class NotificationCategory {
+@MappedSuperclass
+public class TypeBase {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
@@ -29,15 +30,26 @@ public class NotificationCategory {
   private String description;
 
   @Column(name = "is_deleted")
-  private boolean isActive;
+  private boolean isDeleted;
+
+  @ManyToOne
+  @JoinColumn(name = "created_by_id")
+  private User createdBy;
 
   @Column(name = "created_date", nullable = false, updatable = false)
   private LocalDateTime createdDate;
 
+  @ManyToOne
+  @JoinColumn(name = "deleted_by_id")
+  private User deletedBy;
+
+  @Column(name = "deleted_date")
+  private LocalDateTime deletedDate;
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
-    this.isActive = true;
+    this.isDeleted = false;
   }
 
   public UUID getId() {
@@ -64,15 +76,39 @@ public class NotificationCategory {
     this.description = description;
   }
 
-  public boolean isActive() {
-    return isActive;
+  public boolean isDeleted() {
+    return isDeleted;
   }
 
-  public void setActive(boolean isActive) {
-    this.isActive = isActive;
+  public void setDeleted(boolean isDeleted) {
+    this.isDeleted = isDeleted;
+  }
+
+  public User getCreatedBy() {
+    return createdBy;
+  }
+
+  public void setCreatedBy(User createdBy) {
+    this.createdBy = createdBy;
   }
 
   public LocalDateTime getCreatedDate() {
     return createdDate;
+  }
+
+  public User getDeletedBy() {
+    return deletedBy;
+  }
+
+  public void setDeletedBy(User deletedBy) {
+    this.deletedBy = deletedBy;
+  }
+
+  public LocalDateTime getDeletedDate() {
+    return deletedDate;
+  }
+
+  public void setDeletedDate(LocalDateTime deletedDate) {
+    this.deletedDate = deletedDate;
   }
 }

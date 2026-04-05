@@ -21,7 +21,6 @@ deletedDate: DateTime
 ### BeneficiaryType    
 id: uuid: pk    
 name: string    
-category: string    
 description: string    
 createdBy: uuid: fk->Users.id     
 createdDate: DateTime    

@@ -1,36 +1,37 @@
-package dev.chillin9panda.ecdd_pms.model;
+package dev.chillin9panda.ecdd_pms.model.BaseLookup;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import dev.chillin9panda.ecdd_pms.model.Employee;
+import dev.chillin9panda.ecdd_pms.model.Team;
+import dev.chillin9panda.ecdd_pms.model.User;
 import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
 
 /**
- * TaskTypeAssignment
+ * AssignedTeam
  */
-@Entity
-@Table(name = "task_type_assignments")
-public class TaskTypeAssignment {
+@MappedSuperclass
+public class AssignedTeam {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
   private UUID id;
 
   @ManyToOne
-  @JoinColumn(name = "task_id")
-  private Task task;
+  @JoinColumn(name = "team_id")
+  private Team team;
 
   @ManyToOne
-  @JoinColumn(name = "task_type_id")
-  private TaskType taskType;
+  @JoinColumn(name = "employee_id")
+  private Employee employee;
 
   @Column(name = "is_removed")
   private boolean isRemoved;
@@ -63,20 +64,20 @@ public class TaskTypeAssignment {
     this.id = id;
   }
 
-  public Task getTask() {
-    return task;
+  public Team getTeam() {
+    return team;
   }
 
-  public void setTask(Task task) {
-    this.task = task;
+  public void setTeam(Team team) {
+    this.team = team;
   }
 
-  public TaskType getTaskType() {
-    return taskType;
+  public Employee getEmployee() {
+    return employee;
   }
 
-  public void setTaskType(TaskType taskType) {
-    this.taskType = taskType;
+  public void setEmployee(Employee employee) {
+    this.employee = employee;
   }
 
   public boolean isRemoved() {
@@ -114,4 +115,5 @@ public class TaskTypeAssignment {
   public void setAssignedBy(User assignedBy) {
     this.assignedBy = assignedBy;
   }
+
 }

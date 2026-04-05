@@ -1,8 +1,4 @@
 - Employee  
-- EmployeeStatus  
-- EmployeeStatusChangeLog  
-- EmploymentTypes  
-- EmploymentTypeChangeLog  
 - EmployeeAssignedRoles
 - EmployeeRoles  
 - Users  
@@ -24,7 +20,6 @@
 - ProjectAssignedTeams    
 - ProjectTypes    
 - ProjectTypeAssignments  
-- ProjectBudget
 - ProjectBudgetEntry  
 - ProjectStatusChangeLog    
 - ProjectPriorityChangeLog    
@@ -34,11 +29,8 @@
 - Task    
 - TaskBeneficiaries    
 - TaskAssignedTeams    
-- TaskTypes    
-- TaskTypeAssignments  
 - TaskStatusChangeLog    
 - TaskPriorityChangeLog    
-- TaskBudget  
 - TaskBudgetEntry  
 - TaskTimeLog  
 - TaskDependencies  
@@ -51,8 +43,5 @@
 - Documents  
 - DocumentTypes    
 - FilePaths  
-- Notification  
-- UserNotification  
-- NotificationCatagory  
 - IndividualDisability  
 - DisabilitityTypes  

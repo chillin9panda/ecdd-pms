@@ -9,7 +9,7 @@ import java.util.UUID;
  * BeneficiaryTypeResponse
  */
 public class BeneficiaryTypeResponse {
-  public record BeneficiaryType(UUID id, String name, String category, String description,
+  public record BeneficiaryType(UUID id, String name, String description,
       List<Map<String, String>> createdBy, LocalDateTime createdDate) {
   }
 
