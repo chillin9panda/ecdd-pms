@@ -1,44 +1,37 @@
-package dev.chillin9panda.ecdd_pms.model;
+package dev.chillin9panda.ecdd_pms.model.BaseLookup;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import dev.chillin9panda.ecdd_pms.model.User;
 import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
 
 /**
- * TaskType
+ * SuperAssignedRole
  */
-@Entity
-@Table(name = "task_types")
-public class TaskType {
+@MappedSuperclass
+public class SuperAssignedRole {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
   private UUID id;
 
-  @Column(name = "name")
-  private String name;
+  @ManyToOne
+  @JoinColumn(name = "assigned_by_id")
+  private User assignedBy;
 
-  @Column(name = "description")
-  private String description;
+  @Column(name = "assigned_date", nullable = false, updatable = false)
+  private LocalDateTime assignedDate;
 
   @Column(name = "is_deleted")
   private boolean isDeleted;
-
-  @ManyToOne
-  @JoinColumn(name = "created_by_id")
-  private User createdBy;
-
-  @Column(name = "created_date", nullable = false, updatable = false)
-  private LocalDateTime createdDate;
 
   @ManyToOne
   @JoinColumn(name = "deleted_by_id")
@@ -49,7 +42,7 @@ public class TaskType {
 
   @PrePersist
   protected void onCreate() {
-    this.createdDate = LocalDateTime.now();
+    this.assignedDate = LocalDateTime.now();
     this.isDeleted = false;
   }
 
@@ -61,20 +54,16 @@ public class TaskType {
     this.id = id;
   }
 
-  public String getName() {
-    return name;
+  public User getAssignedBy() {
+    return assignedBy;
   }
 
-  public void setName(String name) {
-    this.name = name;
+  public void setAssignedBy(User assignedBy) {
+    this.assignedBy = assignedBy;
   }
 
-  public String getDescription() {
-    return description;
-  }
-
-  public void setDescription(String description) {
-    this.description = description;
+  public LocalDateTime getAssignedDate() {
+    return assignedDate;
   }
 
   public boolean isDeleted() {
@@ -83,18 +72,6 @@ public class TaskType {
 
   public void setDeleted(boolean isDeleted) {
     this.isDeleted = isDeleted;
-  }
-
-  public User getCreatedBy() {
-    return createdBy;
-  }
-
-  public void setCreatedBy(User createdBy) {
-    this.createdBy = createdBy;
-  }
-
-  public LocalDateTime getCreatedDate() {
-    return createdDate;
   }
 
   public User getDeletedBy() {
@@ -112,4 +89,5 @@ public class TaskType {
   public void setDeletedDate(LocalDateTime deletedDate) {
     this.deletedDate = deletedDate;
   }
+
 }

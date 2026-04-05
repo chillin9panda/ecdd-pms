@@ -1,66 +1,46 @@
-package dev.chillin9panda.ecdd_pms.model;
+package dev.chillin9panda.ecdd_pms.model.BaseLookup;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import dev.chillin9panda.ecdd_pms.model.User;
 import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
 
 /**
- * EmployeeTypeChangeLog
+ * TimeChangeLogBase
  */
-@Entity
-@Table(name = "employment_type_change_logs")
-public class EmploymentTypeChangeLog {
+@MappedSuperclass
+public class TimeChangeLogBase {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
   private UUID id;
 
-  @ManyToOne
-  @JoinColumn(name = "employee_id")
-  private Employee employee;
-
   @Column(name = "reason")
   private String reason;
 
-  @ManyToOne
-  @JoinColumn(name = "changed_from_id")
-  private EmploymentType changedFrom;
+  @Column(name = "changed")
+  private String changed;
 
-  @ManyToOne
-  @JoinColumn(name = "changed_to_id")
-  private EmploymentType changedTo;
+  @Column(name = "changed_from")
+  private LocalDateTime changedFrom;
 
-  @Column(name = "changed_date", nullable = false, updatable = false)
+  @Column(name = "changed_to")
+  private LocalDateTime changedTo;
+
+  @Column(name = "changed_date", updatable = false, nullable = false)
   private LocalDateTime changedDate;
 
   @ManyToOne
   @JoinColumn(name = "changed_by_id")
   private User changedBy;
-
-  public EmploymentTypeChangeLog() {
-  }
-
-  public EmploymentTypeChangeLog(
-      Employee employee,
-      String reason,
-      EmploymentType changedFrom,
-      EmploymentType changedTo,
-      User changedBy) {
-    this.employee = employee;
-    this.reason = reason;
-    this.changedFrom = changedFrom;
-    this.changedTo = changedTo;
-    this.changedBy = changedBy;
-  }
 
   @PrePersist
   protected void onCreate() {
@@ -75,12 +55,12 @@ public class EmploymentTypeChangeLog {
     this.id = id;
   }
 
-  public Employee getEmployee() {
-    return employee;
+  public String getChanged() {
+    return changed;
   }
 
-  public void setEmployee(Employee employee) {
-    this.employee = employee;
+  public void setChanged(String changed) {
+    this.changed = changed;
   }
 
   public String getReason() {
@@ -91,19 +71,19 @@ public class EmploymentTypeChangeLog {
     this.reason = reason;
   }
 
-  public EmploymentType getChangedFrom() {
+  public LocalDateTime getChangedFrom() {
     return changedFrom;
   }
 
-  public void setChangedFrom(EmploymentType changedFrom) {
+  public void setChangedFrom(LocalDateTime changedFrom) {
     this.changedFrom = changedFrom;
   }
 
-  public EmploymentType getChangedTo() {
+  public LocalDateTime getChangedTo() {
     return changedTo;
   }
 
-  public void setChangedTo(EmploymentType changedTo) {
+  public void setChangedTo(LocalDateTime changedTo) {
     this.changedTo = changedTo;
   }
 
@@ -118,4 +98,5 @@ public class EmploymentTypeChangeLog {
   public void setChangedBy(User changedBy) {
     this.changedBy = changedBy;
   }
+
 }

@@ -38,7 +38,7 @@ public class Document {
   private FileFormat fileType;
 
   @Column(name = "file_size")
-  private int fileSizeKB;
+  private double fileSizeKB;
 
   @ManyToOne
   @JoinColumn(name = "document_type_id")
@@ -115,11 +115,11 @@ public class Document {
     this.fileType = fileType;
   }
 
-  public int getFileSizeKB() {
+  public double getFileSizeKB() {
     return fileSizeKB;
   }
 
-  public void setFileSizeKB(int fileSizeKB) {
+  public void setFileSizeKB(double fileSizeKB) {
     this.fileSizeKB = fileSizeKB;
   }
 

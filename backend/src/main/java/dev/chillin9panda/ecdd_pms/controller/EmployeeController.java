@@ -51,20 +51,6 @@ public class EmployeeController {
     return employeeService.getEmployeeById(employeeId);
   }
 
-  @PostMapping("/ChangeEmploymentType/{employeeId}")
-  public Map<String, String> changeEmploymentType(
-      @PathVariable UUID employeeId,
-      @RequestBody EmployeeRequest.ChangeEmploymentType request) {
-    return employeeService.changeEmploymentType(employeeId, request);
-  }
-
-  @PostMapping("/ChangeEmployeeStatus/{employeeId}")
-  public Map<String, String> changeEmployeeStatus(
-      @PathVariable UUID employeeId,
-      @RequestBody EmployeeRequest.ChangeEmployeeStatus request) {
-    return employeeService.changeEmployeeStatus(employeeId, request);
-  }
-
   @PutMapping("/update")
   public Map<String, String> updateEmployee(@RequestBody EmployeeRequest.Update request) {
     return employeeService.updateEmployee(request);

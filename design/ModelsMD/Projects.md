@@ -76,15 +76,6 @@ isRemoved: boolean
 removedDate: DateTime
 removedBy: uuid: fk->Users.id
   
-### ProjectBudget    
-id: uuid: pk   
-project: uuid: fk->Projects.id  
-totalAmount: BigDecimal  
-usedAmount: BigDecimal  
-remainingAmount: BigDecimal  
-createdDate: DateTime  
-updatedDate: DateTime  
-  
 ### ProjectBudgetEntry  
 id: uuid: pk   
 projectBudget: uuid: fk->ProjectBudget.id  

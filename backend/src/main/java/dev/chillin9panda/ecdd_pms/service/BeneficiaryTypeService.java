@@ -38,7 +38,6 @@ public class BeneficiaryTypeService {
     beneficiaryTypeRepository.save(
         new BeneficiaryType(
             request.name(),
-            request.category(),
             request.description(),
             securityUtil.getLoggedInUser()));
 
@@ -64,7 +63,6 @@ public class BeneficiaryTypeService {
         bt -> new BeneficiaryTypeResponse.BeneficiaryType(
             bt.getId(),
             bt.getName(),
-            bt.getCategory(),
             bt.getDescription(),
             List.of(
                 Map.of("id", bt.getCreatedBy().getId().toString()),
