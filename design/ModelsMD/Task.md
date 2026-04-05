@@ -55,25 +55,6 @@ assignedBy: uuid: fk->Users.id
 removedBy: uuid: fk->Users.id  
 removedDate: DateTime  
   
-### TaskTypes    
-id: uuid: pk  
-name: string  
-description: string  
-isActive: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deactivatedBy: uuid: fk->Users.id  
-  
-### TaskTypeAssignments  
-id: uuid: pk  
-task: uuid: fk->Tasks.id  
-taskType: uuid: fk->TaskTypes.id  
-assignedDate: DateTime  
-assignedBy: uuid: fk->Users.id  
-isRemoved: boolean  
-removedDate: DateTime  
-removedBy: uuid: fk->Users.id  
-  
 ### TaskStatusChangeLog    
 id: uuid: pk  
 task: uuid: fk->Tasks.id  
@@ -91,15 +72,6 @@ changedFrom: fk->TaskPriority.id
 changedTo: fk->TaskPriority.id  
 changedBy: uuid: fk->Users.id  
 changedDate: DateTime  
-  
-### TaskBudget  
-id: uuid: pk   
-task: uuid: fk->Tasks.id  
-totalAmount: BigDecimal  
-usedAmount: BigDecimal  
-remainingAmount: BigDecimal  
-createdDate: DateTime  
-updatedDate: DateTime  
   
 ### TaskBudgetEntry  
 id: uuid: pk   
