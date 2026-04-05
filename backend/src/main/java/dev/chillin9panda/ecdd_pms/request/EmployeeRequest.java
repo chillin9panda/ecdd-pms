@@ -28,12 +28,6 @@ public class EmployeeRequest {
       boolean isUser) {
   }
 
-  public record ChangeEmploymentType(UUID employmentTypeId, String reason) {
-  }
-
-  public record ChangeEmployeeStatus(UUID employeeStatusId, String reason) {
-  }
-
   public record Update(
       UUID id,
       String title,

@@ -31,7 +31,7 @@ public class EmployeeController {
   }
 
   @PostMapping("/create")
-  public Map<String, String> create(EmployeeRequest.Create request) {
+  public Map<String, String> create(@RequestBody EmployeeRequest.Create request) {
     return employeeService.create(request);
   }
 
@@ -47,7 +47,7 @@ public class EmployeeController {
   }
 
   @GetMapping("/{employeeId}")
-  public EmployeeResponse.Detail getEmployeeById(UUID employeeId) {
+  public EmployeeResponse.Detail getEmployeeById(@PathVariable UUID employeeId) {
     return employeeService.getEmployeeById(employeeId);
   }
 
