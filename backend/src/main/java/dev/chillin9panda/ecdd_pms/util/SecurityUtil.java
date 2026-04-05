@@ -33,7 +33,7 @@ public class SecurityUtil {
     }
 
     return userRepository.findByUsernameAndIsDeleted(auth.getName(), false)
-        .orElseThrow(() -> new EntityNotFoundException("User not found."));
+        .orElseThrow(() -> new EntityNotFoundException("Logged in user not found."));
   }
 
   public Optional<User> getLoggedInUserOpt() {
@@ -47,6 +47,6 @@ public class SecurityUtil {
 
   public User getDefaultUser() {
     return userRepository.findByUsernameAndIsDeleted(defaultUsername, false)
-        .orElseThrow(() -> new EntityNotFoundException("User not found."));
+        .orElseThrow(() -> new EntityNotFoundException("No default user not found."));
   }
 }
