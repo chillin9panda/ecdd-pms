@@ -46,6 +46,18 @@ public class ProjectStatusChangeLog {
   @JoinColumn(name = "changed_by_id")
   private User changedBy;
 
+  public ProjectStatusChangeLog() {
+  }
+
+  public ProjectStatusChangeLog(Project project, String reason, ProjectStatus changedFrom,
+      ProjectStatus changedTo, User changedBy) {
+    this.project = project;
+    this.reason = reason;
+    this.changedFrom = changedFrom;
+    this.changedTo = changedTo;
+    this.changedBy = changedBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.changedDate = LocalDateTime.now();
