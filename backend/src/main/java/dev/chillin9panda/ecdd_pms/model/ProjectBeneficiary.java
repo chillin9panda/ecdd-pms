@@ -23,4 +23,13 @@ public class ProjectBeneficiary extends BeneficiariesBase {
   public void setProject(Project project) {
     this.project = project;
   }
+
+  public ProjectBeneficiary() {
+  }
+
+  public ProjectBeneficiary(Beneficiary beneficiary, User assignedBy, Project project) {
+    this.project = project;
+    this.setBeneficiary(beneficiary);
+    this.setAssignedBy(assignedBy);
+  }
 }

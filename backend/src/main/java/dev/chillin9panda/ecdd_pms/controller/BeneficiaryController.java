@@ -37,7 +37,7 @@ public class BeneficiaryController {
 
   @DeleteMapping("/delete/{beneficiaryId}")
   public Map<String, String> deleteEmployee(@PathVariable UUID beneficiaryId) {
-    return beneficiaryService.deleteEmployee(beneficiaryId);
+    return beneficiaryService.deleteBeneficiary(beneficiaryId);
   }
 
   @GetMapping("/all")
