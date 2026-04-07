@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.exception.DuplicateEntryException;
 import dev.chillin9panda.ecdd_pms.model.Team;
+import dev.chillin9panda.ecdd_pms.repository.ProjectAssignedTeamRepository;
 import dev.chillin9panda.ecdd_pms.repository.TeamMemberRepository;
 import dev.chillin9panda.ecdd_pms.repository.TeamRepository;
 import dev.chillin9panda.ecdd_pms.request.TeamRequest;
@@ -25,14 +26,17 @@ public class TeamService {
   private final TeamRepository teamRepository;
   private final SecurityUtil securityUtil;
   private final TeamMemberRepository teamMemberRepository;
+  private final ProjectAssignedTeamService projectAssignedTeamService;
 
   public TeamService(
       TeamRepository teamRepository,
       SecurityUtil securityUtil,
-      TeamMemberRepository teamMemberRepository) {
+      TeamMemberRepository teamMemberRepository,
+      ProjectAssignedTeamService projectAssignedTeamService) {
     this.teamRepository = teamRepository;
     this.securityUtil = securityUtil;
     this.teamMemberRepository = teamMemberRepository;
+    this.projectAssignedTeamService = projectAssignedTeamService;
   }
 
   public Map<String, String> createTeam(TeamRequest.Create request) {
@@ -55,8 +59,9 @@ public class TeamService {
     team.setDeletedDate(LocalDateTime.now());
     team.setDeleted(true);
     team.setDeletedBy(securityUtil.getLoggedInUser());
-
     teamRepository.save(team);
+
+    projectAssignedTeamService.onTeamDelete(team);
 
     return Map.of("message", "Team deletion successfull");
   }
