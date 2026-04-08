@@ -1,5 +1,8 @@
 package dev.chillin9panda.ecdd_pms.model;
 
+import java.math.BigDecimal;
+
+import dev.chillin9panda.ecdd_pms.enums.BudgetEntryType;
 import dev.chillin9panda.ecdd_pms.model.BaseLookup.BudgetEntryBase;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -15,6 +18,18 @@ public class ProjectBudgetEntry extends BudgetEntryBase {
   @ManyToOne
   @JoinColumn(name = "project_id")
   private Project project;
+
+  public ProjectBudgetEntry() {
+  }
+
+  public ProjectBudgetEntry(BigDecimal amount, String reason, BudgetEntryType entryType,
+      User createdBy, Project project) {
+    this.setAmount(amount);
+    this.setReason(reason);
+    this.setEntryType(entryType);
+    this.setCreatedBy(createdBy);
+    this.project = project;
+  }
 
   public Project getProject() {
     return project;

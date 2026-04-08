@@ -64,7 +64,6 @@ changedDate: DateTime
   
 ### TaskBudgetEntry  
 id: uuid: pk   
-taskBudget: uuid: fk->TaskBudget.id  
 entryType: enum(Addition, Deduction)  
 amount: BigDecimal  
 reason: string   
