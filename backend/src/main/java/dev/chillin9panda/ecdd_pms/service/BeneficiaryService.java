@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import dev.chillin9panda.ecdd_pms.enums.Gender;
 import dev.chillin9panda.ecdd_pms.model.Beneficiary;
 import dev.chillin9panda.ecdd_pms.model.DisabilityType;
+import dev.chillin9panda.ecdd_pms.model.ProjectBeneficiary;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryRepository;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryTypeRepository;
 import dev.chillin9panda.ecdd_pms.repository.DisabilityTypeRepository;
@@ -34,6 +35,7 @@ public class BeneficiaryService {
   private final IndividualDisabilityService individualDisabilityService;
   private final DisabilityTypeRepository disabilityTypeRepository;
   private final IndividualDisabilityRepository individualDisabilityRepository;
+  private final ProjectBeneficiaryService projectBeneficiaryService;
 
   public BeneficiaryService(
       BeneficiaryRepository beneficiaryRepository,
@@ -41,13 +43,15 @@ public class BeneficiaryService {
       BeneficiaryTypeRepository beneficiaryTypeRepository,
       DisabilityTypeRepository disabilityTypeRepository,
       IndividualDisabilityRepository individualDisabilityRepository,
-      IndividualDisabilityService individualDisabilityService) {
+      IndividualDisabilityService individualDisabilityService,
+      ProjectBeneficiaryService projectBeneficiaryService) {
     this.beneficiaryRepository = beneficiaryRepository;
     this.beneficiaryTypeRepository = beneficiaryTypeRepository;
     this.securityUtil = securityUtil;
     this.individualDisabilityService = individualDisabilityService;
     this.disabilityTypeRepository = disabilityTypeRepository;
     this.individualDisabilityRepository = individualDisabilityRepository;
+    this.projectBeneficiaryService = projectBeneficiaryService;
   }
 
   @Transactional
@@ -132,7 +136,8 @@ public class BeneficiaryService {
     return Map.of("message", "Beneficiary created successfully");
   }
 
-  public Map<String, String> deleteEmployee(UUID beneficiaryId) {
+  @Transactional
+  public Map<String, String> deleteBeneficiary(UUID beneficiaryId) {
     var beneficiary = beneficiaryRepository.findByIdAndIsDeleted(beneficiaryId, false)
         .orElseThrow(() -> new EntityNotFoundException("Beneficiary not found"));
 
@@ -140,6 +145,8 @@ public class BeneficiaryService {
     beneficiary.setDeletedBy(securityUtil.getLoggedInUser());
     beneficiary.setDeletedDate(LocalDateTime.now());
     beneficiaryRepository.save(beneficiary);
+
+    projectBeneficiaryService.onBeneficiaryDelete(beneficiary);
 
     return Map.of("message", "Beneficiary deleted");
   }

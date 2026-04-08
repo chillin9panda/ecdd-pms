@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,4 +19,6 @@ public interface FundIncomeRepository extends JpaRepository<FundIncome, UUID> {
   Optional<FundIncome> findByIdAndIsDeleted(UUID id, boolean isDeleted);
 
   Page<FundIncome> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  List<FundIncome> findAllByIsDeleted(boolean isDeleted);
 }

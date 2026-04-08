@@ -1,37 +1,36 @@
-package dev.chillin9panda.ecdd_pms.model.BaseLookup;
+package dev.chillin9panda.ecdd_pms.model;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import dev.chillin9panda.ecdd_pms.model.Employee;
-import dev.chillin9panda.ecdd_pms.model.Team;
-import dev.chillin9panda.ecdd_pms.model.User;
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
 /**
- * AssignedTeam
+ * ProjectTypeAssignment
  */
-@MappedSuperclass
-public class AssignedTeam {
+@Entity
+@Table(name = "project_assigned_types")
+public class ProjectAssignedType {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
   private UUID id;
 
   @ManyToOne
-  @JoinColumn(name = "team_id")
-  private Team team;
+  @JoinColumn(name = "project_id")
+  private Project project;
 
   @ManyToOne
-  @JoinColumn(name = "employee_id")
-  private Employee employee;
+  @JoinColumn(name = "project_type_id")
+  private ProjectType projectType;
 
   @Column(name = "is_removed")
   private boolean isRemoved;
@@ -43,12 +42,21 @@ public class AssignedTeam {
   @JoinColumn(name = "removed_by_id")
   private User removedBy;
 
-  @Column(name = "assigned_date")
+  @Column(name = "assigned_date", nullable = false, updatable = false)
   private LocalDateTime assignedDate;
 
   @ManyToOne
   @JoinColumn(name = "assigned_by_id")
   private User assignedBy;
+
+  public ProjectAssignedType() {
+  }
+
+  public ProjectAssignedType(Project project, ProjectType projectType, User assignedBy) {
+    this.project = project;
+    this.projectType = projectType;
+    this.assignedBy = assignedBy;
+  }
 
   @PrePersist
   protected void onCreate() {
@@ -64,20 +72,20 @@ public class AssignedTeam {
     this.id = id;
   }
 
-  public Team getTeam() {
-    return team;
+  public Project getProject() {
+    return project;
   }
 
-  public void setTeam(Team team) {
-    this.team = team;
+  public void setProject(Project project) {
+    this.project = project;
   }
 
-  public Employee getEmployee() {
-    return employee;
+  public ProjectType getProjectType() {
+    return projectType;
   }
 
-  public void setEmployee(Employee employee) {
-    this.employee = employee;
+  public void setProjectType(ProjectType projectType) {
+    this.projectType = projectType;
   }
 
   public boolean isRemoved() {
@@ -115,5 +123,4 @@ public class AssignedTeam {
   public void setAssignedBy(User assignedBy) {
     this.assignedBy = assignedBy;
   }
-
 }

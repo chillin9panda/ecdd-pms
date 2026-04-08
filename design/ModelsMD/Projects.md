@@ -78,7 +78,6 @@ removedBy: uuid: fk->Users.id
   
 ### ProjectBudgetEntry  
 id: uuid: pk   
-projectBudget: uuid: fk->ProjectBudget.id  
 entryType: enum(Addition, Deduction)  
 amount: BigDecimal  
 reason: string   

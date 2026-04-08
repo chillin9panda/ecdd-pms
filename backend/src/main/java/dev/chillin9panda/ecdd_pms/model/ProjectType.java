@@ -10,4 +10,13 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "project_types")
 public class ProjectType extends TypeBase {
+
+  public ProjectType() {
+  }
+
+  public ProjectType(String name, String description, User createdBy) {
+    this.setName(name);
+    this.setDescription(description);
+    this.setCreatedBy(createdBy);
+  }
 }

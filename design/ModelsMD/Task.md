@@ -44,17 +44,6 @@ isActive: boolean
 removedDate: DateTime  
 removedBy: uuid: fk -> Users.id  
 
-### TaskAssignedTeams    
-id: uuid: pk  
-team: uuid: fk->Teams.id  
-task: uuid: fk->Tasks.id  
-user: uuid: fk->Users.id  
-isRemoved: boolean  
-assignedDate: DateTime  
-assignedBy: uuid: fk->Users.id  
-removedBy: uuid: fk->Users.id  
-removedDate: DateTime  
-  
 ### TaskStatusChangeLog    
 id: uuid: pk  
 task: uuid: fk->Tasks.id  
@@ -75,7 +64,6 @@ changedDate: DateTime
   
 ### TaskBudgetEntry  
 id: uuid: pk   
-taskBudget: uuid: fk->TaskBudget.id  
 entryType: enum(Addition, Deduction)  
 amount: BigDecimal  
 reason: string   

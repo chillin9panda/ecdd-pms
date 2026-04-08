@@ -19,7 +19,7 @@
 - ProjectBeneficiaries    
 - ProjectAssignedTeams    
 - ProjectTypes    
-- ProjectTypeAssignments  
+- ProjectAssignedType
 - ProjectBudgetEntry  
 - ProjectStatusChangeLog    
 - ProjectPriorityChangeLog    
