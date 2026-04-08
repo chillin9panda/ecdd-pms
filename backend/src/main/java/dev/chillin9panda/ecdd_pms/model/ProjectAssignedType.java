@@ -17,8 +17,8 @@ import jakarta.persistence.Table;
  * ProjectTypeAssignment
  */
 @Entity
-@Table(name = "project_type_assignments")
-public class ProjectTypeAssignment {
+@Table(name = "project_assigned_types")
+public class ProjectAssignedType {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
@@ -42,12 +42,21 @@ public class ProjectTypeAssignment {
   @JoinColumn(name = "removed_by_id")
   private User removedBy;
 
-  @Column(name = "assigned_date")
+  @Column(name = "assigned_date", nullable = false, updatable = false)
   private LocalDateTime assignedDate;
 
   @ManyToOne
   @JoinColumn(name = "assigned_by_id")
   private User assignedBy;
+
+  public ProjectAssignedType() {
+  }
+
+  public ProjectAssignedType(Project project, ProjectType projectType, User assignedBy) {
+    this.project = project;
+    this.projectType = projectType;
+    this.assignedBy = assignedBy;
+  }
 
   @PrePersist
   protected void onCreate() {

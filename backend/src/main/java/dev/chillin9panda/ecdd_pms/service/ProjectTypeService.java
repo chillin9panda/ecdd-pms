@@ -23,12 +23,15 @@ import jakarta.persistence.EntityNotFoundException;
 public class ProjectTypeService {
   private final ProjectTypeRepository projectTypeRepository;
   private final SecurityUtil securityUtil;
+  private final ProjectAssignedTypeService projectAssignedTypeService;
 
   public ProjectTypeService(
       ProjectTypeRepository projectTypeRepository,
-      SecurityUtil securityUtil) {
+      SecurityUtil securityUtil,
+      ProjectAssignedTypeService projectAssignedTypeService) {
     this.projectTypeRepository = projectTypeRepository;
     this.securityUtil = securityUtil;
+    this.projectAssignedTypeService = projectAssignedTypeService;
   }
 
   public Map<String, String> createType(ProjectTypeRequest.Create request) {
@@ -53,6 +56,8 @@ public class ProjectTypeService {
     projectType.setDeletedBy(securityUtil.getLoggedInUser());
     projectType.setDeletedDate(LocalDateTime.now());
     projectTypeRepository.save(projectType);
+
+    projectAssignedTypeService.onTypeDelete(projectType);
 
     return Map.of("message", "Project type deleted");
   }
