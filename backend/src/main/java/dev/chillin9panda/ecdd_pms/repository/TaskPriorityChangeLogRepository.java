@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import dev.chillin9panda.ecdd_pms.model.Task;
-import dev.chillin9panda.ecdd_pms.model.TaskPriority;
 import dev.chillin9panda.ecdd_pms.model.TaskPriorityChangeLog;
 
 /**
