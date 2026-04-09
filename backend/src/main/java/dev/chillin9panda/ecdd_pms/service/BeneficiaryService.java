@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import dev.chillin9panda.ecdd_pms.enums.Gender;
 import dev.chillin9panda.ecdd_pms.model.Beneficiary;
 import dev.chillin9panda.ecdd_pms.model.DisabilityType;
-import dev.chillin9panda.ecdd_pms.model.ProjectBeneficiary;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryRepository;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryTypeRepository;
 import dev.chillin9panda.ecdd_pms.repository.DisabilityTypeRepository;
@@ -36,6 +35,7 @@ public class BeneficiaryService {
   private final DisabilityTypeRepository disabilityTypeRepository;
   private final IndividualDisabilityRepository individualDisabilityRepository;
   private final ProjectBeneficiaryService projectBeneficiaryService;
+  private final TaskBeneficiaryService taskBeneficiaryService;
 
   public BeneficiaryService(
       BeneficiaryRepository beneficiaryRepository,
@@ -44,7 +44,8 @@ public class BeneficiaryService {
       DisabilityTypeRepository disabilityTypeRepository,
       IndividualDisabilityRepository individualDisabilityRepository,
       IndividualDisabilityService individualDisabilityService,
-      ProjectBeneficiaryService projectBeneficiaryService) {
+      ProjectBeneficiaryService projectBeneficiaryService,
+      TaskBeneficiaryService taskBeneficiaryService) {
     this.beneficiaryRepository = beneficiaryRepository;
     this.beneficiaryTypeRepository = beneficiaryTypeRepository;
     this.securityUtil = securityUtil;
@@ -52,6 +53,7 @@ public class BeneficiaryService {
     this.disabilityTypeRepository = disabilityTypeRepository;
     this.individualDisabilityRepository = individualDisabilityRepository;
     this.projectBeneficiaryService = projectBeneficiaryService;
+    this.taskBeneficiaryService = taskBeneficiaryService;
   }
 
   @Transactional
@@ -147,6 +149,7 @@ public class BeneficiaryService {
     beneficiaryRepository.save(beneficiary);
 
     projectBeneficiaryService.onBeneficiaryDelete(beneficiary);
+    taskBeneficiaryService.onBeneficiaryDelete(beneficiary);
 
     return Map.of("message", "Beneficiary deleted");
   }

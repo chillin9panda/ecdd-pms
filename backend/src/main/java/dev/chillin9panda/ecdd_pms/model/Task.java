@@ -16,6 +16,7 @@ public class Task extends ProjectAndTaskBase {
   @ManyToOne
   @JoinColumn(name = "project_id")
   private Project project;
+
   @ManyToOne
   @JoinColumn(name = "task_status_id")
   private TaskStatus status;
@@ -23,6 +24,10 @@ public class Task extends ProjectAndTaskBase {
   @ManyToOne
   @JoinColumn(name = "task_priority_id")
   private TaskPriority priority;
+
+  public Project getProject() {
+    return project;
+  }
 
   public void setProject(Project project) {
     this.project = project;

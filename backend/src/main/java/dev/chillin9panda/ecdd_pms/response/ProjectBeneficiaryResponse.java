@@ -17,4 +17,11 @@ public class ProjectBeneficiaryResponse {
   public record ProjectBeneficiaries(List<ProjectBeneficiary> projectBeneficiaries, long totalElements,
       int totalPages) {
   }
+
+  public record ProjectBeneficiaryMinimal(UUID id, UUID beneficiaryId, String name, String phoneNumber) {
+  }
+
+  public record ProjectBeneficiariesMinimal(List<ProjectBeneficiaryMinimal> projectBeneficiaries) {
+  }
+
 }

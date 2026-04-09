@@ -30,4 +30,6 @@ public interface ProjectBeneficiaryRepository extends JpaRepository<ProjectBenef
   List<ProjectBeneficiary> findAllByBeneficiaryAndIsRemoved(Beneficiary beneficiary, boolean isRemoved);
 
   Page<ProjectBeneficiary> findAllByProject(Project project, Pageable pageable);
+
+  List<ProjectBeneficiary> findAllByProjectAndIsRemoved(Project project, boolean isRemoved);
 }

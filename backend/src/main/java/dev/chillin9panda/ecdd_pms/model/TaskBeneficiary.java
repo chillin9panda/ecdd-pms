@@ -16,6 +16,15 @@ public class TaskBeneficiary extends BeneficiariesBase {
   @JoinColumn(name = "task_id")
   private Task task;
 
+  public TaskBeneficiary() {
+  }
+
+  public TaskBeneficiary(Task task, Beneficiary beneficiary, User assignedBy) {
+    this.task = task;
+    this.setBeneficiary(beneficiary);
+    this.setAssignedBy(assignedBy);
+  }
+
   public Task getTask() {
     return task;
   }

@@ -142,4 +142,18 @@ public class ProjectBeneficiaryService {
         beneficiaries.getTotalPages());
   }
 
+  public ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal getProjectBeneficiaries(UUID projectId) {
+    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+
+    return new ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal(
+        projectBeneficiaryRepository.findAllByProjectAndIsRemoved(project, false)
+            .stream()
+            .map(b -> new ProjectBeneficiaryResponse.ProjectBeneficiaryMinimal(
+                b.getId(),
+                b.getBeneficiary().getId(),
+                stringOperations.contructNameFromObject(b.getBeneficiary()),
+                b.getBeneficiary().getPhoneNumber()))
+            .toList());
+  }
 }
