@@ -18,8 +18,14 @@ import dev.chillin9panda.ecdd_pms.model.ProjectBeneficiary;
 public interface ProjectBeneficiaryRepository extends JpaRepository<ProjectBeneficiary, UUID> {
   boolean existsByBeneficiaryAndIsRemoved(Beneficiary beneficiary, boolean isRemoved);
 
+  /**
+   * @deprecated should use findByIdAndIsRemoved(UUID id, boolean isRemoved)
+   */
+  @Deprecated(forRemoval = true)
   Optional<ProjectBeneficiary> findByProject_IdAndBeneficiary_IdAndIsRemoved(
       UUID projectId, UUID beneficiaryId, boolean isRemoved);
+
+  Optional<ProjectBeneficiary> findByIdAndIsRemoved(UUID id, boolean isRemoved);
 
   List<ProjectBeneficiary> findAllByBeneficiaryAndIsRemoved(Beneficiary beneficiary, boolean isRemoved);
 

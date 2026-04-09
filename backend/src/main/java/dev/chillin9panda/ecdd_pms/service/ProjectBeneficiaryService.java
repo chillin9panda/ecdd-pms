@@ -101,9 +101,9 @@ public class ProjectBeneficiaryService {
     }
   }
 
-  public Map<String, String> removeBeneficiary(ProjectBeneficiaryRequest.Remove request) {
+  public Map<String, String> removeBeneficiary(UUID projectBeneficiaryId) {
     var projectBeneficiary = projectBeneficiaryRepository
-        .findByProject_IdAndBeneficiary_IdAndIsRemoved(request.projectId(), request.beneficiaryId(), false)
+        .findByIdAndIsRemoved(projectBeneficiaryId, false)
         .orElseThrow(() -> new EntityNotFoundException("Beneficiary not found in project"));
 
     projectBeneficiary.setRemoved(true);
@@ -120,7 +120,7 @@ public class ProjectBeneficiaryService {
 
     var beneficiaries = projectBeneficiaryRepository.findAllByProject(project, pageable)
         .map(b -> new ProjectBeneficiaryResponse.ProjectBeneficiary(
-            project.getId(),
+            b.getId(),
             List.of(
                 Map.of("id", b.getBeneficiary().getId().toString()),
                 Map.of(
