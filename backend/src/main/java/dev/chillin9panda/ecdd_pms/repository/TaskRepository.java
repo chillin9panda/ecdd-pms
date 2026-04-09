@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.repository;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,4 +16,6 @@ import dev.chillin9panda.ecdd_pms.model.Task;
 public interface TaskRepository extends JpaRepository<Task, UUID> {
   boolean existsByProjectAndIsCompleteAndIsDeleted(
       Project project, boolean isComplete, boolean isDeleted);
+
+  Optional<Task> findByIdAndIsDeleted(UUID id, boolean isDeleted);
 }
