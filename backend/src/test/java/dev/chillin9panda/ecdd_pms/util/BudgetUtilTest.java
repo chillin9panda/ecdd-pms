@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 import dev.chillin9panda.ecdd_pms.enums.BudgetEntryType;
 import dev.chillin9panda.ecdd_pms.model.FundIncome;
@@ -28,6 +29,8 @@ import dev.chillin9panda.ecdd_pms.repository.ProjectBudgetEntryRepository;
 import dev.chillin9panda.ecdd_pms.repository.TaskBudgetEntryRepository;
 
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
+@DisplayName("Budget utils Tests")
 class BudgetUtilTest {
 
   @Mock
