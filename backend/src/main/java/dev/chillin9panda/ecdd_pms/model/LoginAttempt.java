@@ -33,7 +33,7 @@ public class LoginAttempt {
   private User user;
 
   @Column(name = "input_identity")
-  private String inputIdentity;
+  private String inputIdentity;// Username / email input
 
   @Column(name = "ip_address")
   private String ipAddress;
@@ -43,6 +43,22 @@ public class LoginAttempt {
 
   @Column(name = "attemptDate", nullable = false, updatable = false)
   private LocalDateTime attemptDate;
+
+  public LoginAttempt() {
+  }
+
+  public LoginAttempt(
+      Device device,
+      User user,
+      String inputIdentity,
+      String ipAddress,
+      boolean isSuccess) {
+    this.device = device;
+    this.user = user;
+    this.inputIdentity = inputIdentity;
+    this.ipAddress = ipAddress;
+    this.isSuccess = isSuccess;
+  }
 
   @PrePersist
   protected void onCreate() {

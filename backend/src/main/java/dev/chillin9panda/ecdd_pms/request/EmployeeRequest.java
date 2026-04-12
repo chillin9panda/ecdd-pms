@@ -1,5 +1,7 @@
 package dev.chillin9panda.ecdd_pms.request;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import dev.chillin9panda.ecdd_pms.enums.Gender;
@@ -18,18 +20,12 @@ public class EmployeeRequest {
       @NotNull(message = "Last name is required") String lastName,
       @NotNull(message = "Gender is required") @Enumerated(EnumType.STRING) Gender gender,
       @NotNull(message = "Phone number is required") String phoneNumber,
+      @NotNull(message = "Date of birth is required") LocalDateTime dateOfBirth,
       String email,
       String address,
       @NotNull(message = "Disability status is required") boolean isDisabled,
-      UUID employeeStatusId,
-      UUID employmentTypeId,
+      List<UUID> disabilityTypeIds,
       boolean isUser) {
-  }
-
-  public record ChangeEmploymentType(UUID employmentTypeId, String reason) {
-  }
-
-  public record ChangeEmployeeStatus(UUID employeeStatusId, String reason) {
   }
 
   public record Update(
@@ -42,9 +38,7 @@ public class EmployeeRequest {
       String phoneNumber,
       String email,
       String address,
-      boolean isDisabled,
-      UUID employeeStatusId,
-      UUID employmentTypeId) {
+      boolean isDisabled) {
   }
 
 }

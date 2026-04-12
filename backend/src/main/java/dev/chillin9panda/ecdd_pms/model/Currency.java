@@ -30,24 +30,38 @@ public class Currency {
   @Column(name = "code")
   private String code;
 
+  @Column(name = "country")
+  private String country;
+
   @Column(name = "symbol")
   private String symbol;
 
   @Column(name = "is_active")
   private boolean isActive;
 
+  @ManyToOne
+  @JoinColumn(name = "created_by_id")
+  private User createdBy;
+
   @Column(name = "createdDate", updatable = false, nullable = false)
   private LocalDateTime createdDate;
+
+  public Currency() {
+  }
+
+  public Currency(String name, String code, String symbol, String country, User createdBy) {
+    this.name = name;
+    this.code = code;
+    this.country = country;
+    this.symbol = symbol;
+    this.createdBy = createdBy;
+  }
 
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
     this.isActive = true;
   }
-
-  @ManyToOne
-  @JoinColumn(name = "created_by_id")
-  private User createdBy;
 
   public UUID getId() {
     return id;
@@ -71,6 +85,14 @@ public class Currency {
 
   public void setCode(String code) {
     this.code = code;
+  }
+
+  public String getCountry() {
+    return country;
+  }
+
+  public void setCountry(String country) {
+    this.country = country;
   }
 
   public String getSymbol() {

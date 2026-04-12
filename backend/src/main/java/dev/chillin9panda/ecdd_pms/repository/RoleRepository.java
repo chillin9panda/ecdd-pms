@@ -16,4 +16,6 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
   boolean existsByName(String name);
 
   Optional<Role> findByNameAndIsActive(String name, boolean isActive);
+
+  Optional<Role> findByIdAndIsActive(UUID id, boolean isActive);
 }

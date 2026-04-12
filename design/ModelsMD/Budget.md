@@ -1,12 +1,3 @@
-### Funds  
-id: uuid: pk  
-currency: uuid: fk->Currency.id  
-totalAmount: BigDecimal  
-allocatedAmount: BigDecimal  
-remainingAmount: BigDecimal  
-createdDate: DateTime  
-updatedDate: DateTime  
-  
 ### FundIncome  
 id: uuid: pk    
 source: uuid: fk->FundSources.id    

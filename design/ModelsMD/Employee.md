@@ -16,41 +16,6 @@ createdDate: DateTime
 createdBy: uuid: fk->Users.id    
 deletedDate: DateTime    
   
-### EmployeeStatus  
-id: uuid: pk  
-name: string  
-description: string  
-isActive: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deactivatedBy: uuid: fk->Users.id  
-  
-### EmployeeStatusChangeLog  
-id: uuid: pk  
-employee: uuid: fk->Employees.id  
-reason: string  
-changedFrom: fk->EmployeeStatus.id  
-changedTo: fk->EmployeeStatus.id  
-changedBy: uuid: fk->Users.id  
-changedDate:DateTime  
-  
-### EmploymentTypes    
-id: uuid: pk  
-name: string  
-description: string  
-isActive: boolean  
-createdDate: DateTime  
-changedBy: uuid: fk->Users.id  
-  
-### EmploymentTypeChangeLog  
-id: uuid: pk  
-employee: uuid: fk->Employees.id  
-reason: string  
-changedFrom: fk->EmploymentTypes.id    
-changedTo: fk->EmploymentTypes.id  
-changedBy: uuid: fk->Users.id   
-changedDate:DateTime  
-  
 ### EmployeeAssignedRoles  
 id: uuid: pk    
 employee: uuid: fk->Employees.id    

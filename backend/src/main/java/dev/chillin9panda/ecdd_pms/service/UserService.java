@@ -15,7 +15,7 @@ import dev.chillin9panda.ecdd_pms.repository.EmployeeRepository;
 import dev.chillin9panda.ecdd_pms.repository.UserRepository;
 import dev.chillin9panda.ecdd_pms.request.UserRequest;
 import dev.chillin9panda.ecdd_pms.response.UserResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**

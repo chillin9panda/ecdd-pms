@@ -25,8 +25,8 @@ public class TeamMember {
   private UUID id;
 
   @ManyToOne
-  @JoinColumn(name = "user_id")
-  private User user;
+  @JoinColumn(name = "employee_id")
+  private Employee employee;
 
   @ManyToOne
   @JoinColumn(name = "team_id")
@@ -52,6 +52,16 @@ public class TeamMember {
   @JoinColumn(name = "removed_by_id")
   private User removedBy;
 
+  public TeamMember() {
+  }
+
+  public TeamMember(Employee employee, Team team, boolean isLeader, User addedBy) {
+    this.employee = employee;
+    this.team = team;
+    this.isLeader = isLeader;
+    this.addedBy = addedBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.joinedDate = LocalDateTime.now();
@@ -66,12 +76,12 @@ public class TeamMember {
     this.id = id;
   }
 
-  public User getUser() {
-    return user;
+  public Employee getEmployee() {
+    return employee;
   }
 
-  public void setUser(User user) {
-    this.user = user;
+  public void setEmployee(Employee employee) {
+    this.employee = employee;
   }
 
   public Team getTeam() {
