@@ -34,9 +34,9 @@ public class ProjectBeneficiaryController {
     return projectBeneficiaryService.assignBeneficiaries(request);
   }
 
-  @DeleteMapping("/remove")
-  public Map<String, String> removeBeneficiary(@RequestBody ProjectBeneficiaryRequest.Remove request) {
-    return projectBeneficiaryService.removeBeneficiary(request);
+  @DeleteMapping("/remove/{projectBeneficiaryId}")
+  public Map<String, String> removeBeneficiary(@PathVariable UUID projectBeneficiaryId) {
+    return projectBeneficiaryService.removeBeneficiary(projectBeneficiaryId);
   }
 
   @GetMapping("/get/{projectId}")
@@ -44,5 +44,10 @@ public class ProjectBeneficiaryController {
       @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return projectBeneficiaryService.getProjectBeneficiaries(projectId, pageable);
+  }
+
+  @GetMapping("/minimal/{projectId}")
+  public ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal getProjectBeneficiaries(UUID projectId) {
+    return projectBeneficiaryService.getProjectBeneficiaries(projectId);
   }
 }

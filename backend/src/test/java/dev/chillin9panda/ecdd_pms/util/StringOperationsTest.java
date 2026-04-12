@@ -2,12 +2,17 @@ package dev.chillin9panda.ecdd_pms.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import dev.chillin9panda.ecdd_pms.model.Beneficiary;
+import dev.chillin9panda.ecdd_pms.model.Employee;
 
 /**
  * StringOperationsTest
@@ -68,5 +73,49 @@ class StringOperationsTest {
     String result = stringOperations.constructName("Dr.", "John", "Michael David", "Van Der Doe");
 
     assertEquals("Dr. John Michael David Van Der Doe", result);
+  }
+
+  @Test
+  @DisplayName("Should construct name correctly from Employee object")
+  void contructNameFromObject_WithEmployee_ShouldReturnFormattedName() {
+    var emp = mock(Employee.class);
+    when(emp.getTitle()).thenReturn("Mr.");
+    when(emp.getFirstName()).thenReturn("John");
+    when(emp.getMiddleName()).thenReturn(null);
+    when(emp.getLastName()).thenReturn("M.");
+
+    String result = stringOperations.contructNameFromObject(emp);
+
+    assertEquals("Mr. John M.", result);
+  }
+
+  @Test
+  @DisplayName("Should construct name correctly from Beneficiary object")
+  void contructNameFromObject_WithBeneficiary_ShouldReturnFormattedName() {
+    var ben = mock(Beneficiary.class);
+    when(ben.getTitle()).thenReturn(null);
+    when(ben.getFirstName()).thenReturn("Jane");
+    when(ben.getMiddleName()).thenReturn("Ann");
+    when(ben.getLastName()).thenReturn("Doe");
+
+    String result = stringOperations.contructNameFromObject(ben);
+
+    assertEquals("Jane Ann Doe", result);
+  }
+
+  @Test
+  @DisplayName("Should return hyphen when object is null")
+  void contructNameFromObject_WithNull_ShouldReturnHyphen() {
+    String result = stringOperations.contructNameFromObject(null);
+
+    assertEquals("-", result);
+  }
+
+  @Test
+  @DisplayName("Should return empty string for unsupported object types")
+  void contructNameFromObject_WithUnsupportedType_ShouldReturnEmptyString() {
+    String result = stringOperations.contructNameFromObject("Some Random String");
+
+    assertEquals("", result);
   }
 }

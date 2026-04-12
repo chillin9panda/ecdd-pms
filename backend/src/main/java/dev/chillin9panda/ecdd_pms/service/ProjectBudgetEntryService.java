@@ -94,10 +94,10 @@ public class ProjectBudgetEntryService {
     addEntry(
         request.amount(),
         request.reason(),
-        BudgetEntryType.Addition,
+        BudgetEntryType.Deduction,
         project);
 
-    return Map.of("message", "Budget added to project");
+    return Map.of("message", "Budget deducted from project");
   }
 
   public Map<String, String> returnToFund(ProjectBudgetEntryRequest.Entry request) {
