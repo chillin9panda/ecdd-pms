@@ -35,7 +35,7 @@ public class TaskStatusChangeLogService {
     this.taskRepository = taskRepository;
   }
 
-  public void AddEntry(TaskStatusChangeLogRequest.AddEntry request) {
+  public void addEntry(TaskStatusChangeLogRequest.AddEntry request) {
     taskStatusChangeLogRepository.save(
         new TaskStatusChangeLog(
             request.task(),
