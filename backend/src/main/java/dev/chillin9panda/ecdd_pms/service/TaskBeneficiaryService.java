@@ -112,8 +112,9 @@ public class TaskBeneficiaryService {
       taskBeneficiary.setRemoved(true);
       taskBeneficiary.setRemovedBy(securityUtil.getLoggedInUser());
       taskBeneficiary.setRemovedDate(LocalDateTime.now());
-      taskBeneficiaryRepository.save(taskBeneficiary);
     }
+
+    taskBeneficiaryRepository.saveAll(taskBeneficiaries);
   }
 
   public Map<String, String> removeBeneficiary(UUID taskBeneficiaryId) {

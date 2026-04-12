@@ -13,6 +13,7 @@ public class ProjectRequest {
       @NotNull(message = "Name is required") String name,
       @NotNull(message = "Description is required") String description,
       @NotNull(message = "Scope is required") String scope,
+      LocalDateTime startDate,
       LocalDateTime deadline,
       @NotNull(message = "Priority is required") UUID projectPriorityId,
       @NotNull(message = "Status is required") UUID projectStatusId) {

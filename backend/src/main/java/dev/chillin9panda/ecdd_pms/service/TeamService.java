@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.exception.DuplicateEntryException;
 import dev.chillin9panda.ecdd_pms.model.Team;
-import dev.chillin9panda.ecdd_pms.repository.ProjectAssignedTeamRepository;
 import dev.chillin9panda.ecdd_pms.repository.TeamMemberRepository;
 import dev.chillin9panda.ecdd_pms.repository.TeamRepository;
 import dev.chillin9panda.ecdd_pms.request.TeamRequest;

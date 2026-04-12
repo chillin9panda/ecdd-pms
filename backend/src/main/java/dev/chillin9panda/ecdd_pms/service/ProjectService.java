@@ -93,6 +93,26 @@ public class ProjectService {
             null,
             projectStatus));
 
+    if (null != request.startDate()) {
+      projectTimeChangeLogService.addEntry(
+          new ProjectTimeChangeLogRequest.AddEntry(
+              project,
+              "New Project",
+              TimeChanged.START_TIME.toString(),
+              null,
+              request.startDate()));
+    }
+
+    if (null != request.deadline()) {
+      projectTimeChangeLogService.addEntry(
+          new ProjectTimeChangeLogRequest.AddEntry(
+              project,
+              "New Project",
+              TimeChanged.START_TIME.toString(),
+              null,
+              request.startDate()));
+    }
+
     return Map.of("message", "Project created");
   }
 

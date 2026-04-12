@@ -97,8 +97,9 @@ public class ProjectBeneficiaryService {
       projectBeneficiary.setRemoved(true);
       projectBeneficiary.setRemovedBy(securityUtil.getLoggedInUser());
       projectBeneficiary.setRemovedDate(LocalDateTime.now());
-      projectBeneficiaryRepository.save(projectBeneficiary);
     }
+
+    projectBeneficiaryRepository.saveAll(projectBeneficiaries);
   }
 
   public Map<String, String> removeBeneficiary(UUID projectBeneficiaryId) {

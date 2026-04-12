@@ -3,7 +3,6 @@ package dev.chillin9panda.ecdd_pms.model;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import dev.chillin9panda.ecdd_pms.response.ProjectAssignedTeamResponse.AssignedTeam;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
