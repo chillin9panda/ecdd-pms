@@ -17,7 +17,7 @@ import dev.chillin9panda.ecdd_pms.repository.RoleRepository;
 import dev.chillin9panda.ecdd_pms.repository.UserRepository;
 import dev.chillin9panda.ecdd_pms.request.AssignedRoleRequest;
 import dev.chillin9panda.ecdd_pms.response.AssignedRoleResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 

@@ -1,16 +1,7 @@
 package dev.chillin9panda.ecdd_pms.model;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
-import jakarta.persistence.Column;
+import dev.chillin9panda.ecdd_pms.model.BaseLookup.TypeBase;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 /**
@@ -18,63 +9,13 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "disability_types")
-public class DisabilityType {
-  @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
-  @Column(name = "id")
-  private UUID id;
-
-  @Column(name = "name")
-  private String name;
-
-  @Column(name = "description")
-  private String description;
-
-  @ManyToOne
-  @JoinColumn(name = "created_by_id")
-  private User createdBy;
-
-  @Column(name = "created_date", nullable = false, updatable = false)
-  private LocalDateTime createdDate;
-
-  @PrePersist
-  protected void onCreate() {
-    this.createdDate = LocalDateTime.now();
+public class DisabilityType extends TypeBase {
+  public DisabilityType() {
   }
 
-  public UUID getId() {
-    return id;
-  }
-
-  public void setId(UUID id) {
-    this.id = id;
-  }
-
-  public String getName() {
-    return name;
-  }
-
-  public void setName(String name) {
-    this.name = name;
-  }
-
-  public String getDescription() {
-    return description;
-  }
-
-  public void setDescription(String description) {
-    this.description = description;
-  }
-
-  public User getCreatedBy() {
-    return createdBy;
-  }
-
-  public void setCreatedBy(User createdBy) {
-    this.createdBy = createdBy;
-  }
-
-  public LocalDateTime getCreatedDate() {
-    return createdDate;
+  public DisabilityType(String name, String description, User createdBy) {
+    this.setName(name);
+    this.setDescription(description);
+    this.setCreatedBy(createdBy);
   }
 }

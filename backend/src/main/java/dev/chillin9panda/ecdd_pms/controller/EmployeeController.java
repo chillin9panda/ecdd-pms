@@ -31,7 +31,7 @@ public class EmployeeController {
   }
 
   @PostMapping("/create")
-  public Map<String, String> create(EmployeeRequest.Create request) {
+  public Map<String, String> create(@RequestBody EmployeeRequest.Create request) {
     return employeeService.create(request);
   }
 
@@ -47,22 +47,8 @@ public class EmployeeController {
   }
 
   @GetMapping("/{employeeId}")
-  public EmployeeResponse.Detail getEmployeeById(UUID employeeId) {
+  public EmployeeResponse.Detail getEmployeeById(@PathVariable UUID employeeId) {
     return employeeService.getEmployeeById(employeeId);
-  }
-
-  @PostMapping("/ChangeEmploymentType/{employeeId}")
-  public Map<String, String> changeEmploymentType(
-      @PathVariable UUID employeeId,
-      @RequestBody EmployeeRequest.ChangeEmploymentType request) {
-    return employeeService.changeEmploymentType(employeeId, request);
-  }
-
-  @PostMapping("/ChangeEmployeeStatus/{employeeId}")
-  public Map<String, String> changeEmployeeStatus(
-      @PathVariable UUID employeeId,
-      @RequestBody EmployeeRequest.ChangeEmployeeStatus request) {
-    return employeeService.changeEmployeeStatus(employeeId, request);
   }
 
   @PutMapping("/update")

@@ -47,6 +47,14 @@ public class Team {
   @Column(name = "deleted_date")
   private LocalDateTime deletedDate;
 
+  public Team() {
+  }
+
+  public Team(String name, User createdBy) {
+    this.name = name;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
