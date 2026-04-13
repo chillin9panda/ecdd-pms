@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useState, useRef, useEffect } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { User, Bell, LogOut, RefreshCcw, ChevronRight } from "lucide-react"
 import { handleLogout } from "../components/auth/Logout"
@@ -30,13 +30,38 @@ const SideBar: React.FC<SideBarProps> = ({
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [isSwitchMenuOpen, setIsSwitchMenuOpen] = useState(false)
 
+  // Ref for click-outside detection on the switch role flyout
+  const switchRoleRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        switchRoleRef.current &&
+        !switchRoleRef.current.contains(event.target as Node)
+      ) {
+        setIsSwitchMenuOpen(false)
+      }
+    }
+    if (isSwitchMenuOpen) {
+      document.addEventListener("mousedown", handleClickOutside)
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isSwitchMenuOpen])
+
   const handleLogoutClick = async () => {
     setIsLoggingOut(true)
     await handleLogout()
   }
-  const role = (localStorage.getItem("role") ?? "")
-  const filterRoles = roles.filter((item) => item !== role)
-  const rolePath = role.toLowerCase()
+
+  // Use roleName prop directly instead of reading from localStorage
+  const rolePath = roleName.toLowerCase()
+
+  // Filter out the currently active role from the switcher list
+  const otherRoles = roles.filter(
+    (r) => r.toLowerCase() !== roleName.toLowerCase()
+  )
 
   return (
     <>
@@ -53,7 +78,7 @@ const SideBar: React.FC<SideBarProps> = ({
           </p>
         </div>
 
-        {/* Dynamic Links (Middle) */}
+        {/* Dynamic Nav Links */}
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {items.map((item) => {
             const isActive = location.pathname.startsWith(item.href)
@@ -67,7 +92,8 @@ const SideBar: React.FC<SideBarProps> = ({
                   }`}
               >
                 <span
-                  className={`shrink-0 ${isActive ? "text-green-800" : "text-gray-400"}`}
+                  className={`shrink-0 ${isActive ? "text-green-800" : "text-gray-400"
+                    }`}
                 >
                   {item.icon}
                 </span>
@@ -77,12 +103,13 @@ const SideBar: React.FC<SideBarProps> = ({
           })}
         </nav>
 
-        {/* Permanent Links (Bottom) */}
+        {/* Bottom Utility Links */}
         <div className="p-4 border-t border-gray-100 space-y-1 bg-gray-50/50 relative">
+          {/* Switch Role Flyout */}
           {showSwitchRole && (
-            <div className="relative">
+            <div className="relative" ref={switchRoleRef}>
               <button
-                onClick={() => setIsSwitchMenuOpen(!isSwitchMenuOpen)}
+                onClick={() => setIsSwitchMenuOpen((prev) => !prev)}
                 className={`w-full flex items-center gap-3 p-3 rounded-lg transition-all ${isSwitchMenuOpen
                   ? "bg-white shadow-sm text-green-800 ring-1 ring-black/5"
                   : "text-gray-600 hover:bg-white"
@@ -97,32 +124,30 @@ const SideBar: React.FC<SideBarProps> = ({
                 <span className="text-sm">Switch Role</span>
                 <ChevronRight
                   size={14}
-                  className={`ml-auto transition-transform ${isSwitchMenuOpen ? "rotate-180" : ""}`}
+                  className={`ml-auto transition-transform duration-200 ${isSwitchMenuOpen ? "rotate-90" : ""
+                    }`}
                 />
               </button>
 
-              {/* FLYOUT MENU - Opens to the right */}
+              {/* Flyout Menu — opens to the right */}
               {isSwitchMenuOpen && (
-                <div className="absolute left-full bottom-0 ml-3 w-48 bg-white border border-gray-100 shadow-2xl rounded-xl overflow-hidden z-100 animate-in fade-in slide-in-from-left-2 duration-200">
+                <div className="absolute left-full bottom-0 ml-3 w-48 bg-white border border-gray-100 shadow-2xl rounded-xl overflow-hidden z-[100] animate-in fade-in slide-in-from-left-2 duration-200">
                   <div className="p-3 bg-gray-50/50 border-b border-gray-100">
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                      Select Access
+                      Switch To
                     </p>
                   </div>
                   <div className="p-1">
-                    {filterRoles.map((role) => (
+                    {otherRoles.map((r) => (
                       <button
-                        key={role}
+                        key={r}
                         onClick={() => {
-                          onRoleSelected(role)
+                          onRoleSelected(r)
                           setIsSwitchMenuOpen(false)
                         }}
-                        className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-colors ${roleName.toLowerCase() === role.toLowerCase()
-                          ? "bg-green-50 text-green-800 font-bold"
-                          : "text-gray-600 hover:bg-gray-50"
-                          }`}
+                        className="w-full text-left px-3 py-2.5 rounded-lg text-sm text-gray-600 hover:bg-green-50 hover:text-green-800 transition-colors"
                       >
-                        {role}
+                        {r}
                       </button>
                     ))}
                   </div>
@@ -138,11 +163,6 @@ const SideBar: React.FC<SideBarProps> = ({
             <User size={18} className="text-gray-400" />
             <span className="text-sm">Profile</span>
           </Link>
-
-          <button className="w-full flex items-center gap-3 p-3 text-gray-600 hover:bg-white hover:shadow-sm rounded-lg transition-all">
-            <Bell size={18} className="text-gray-400" />
-            <span className="text-sm">Notifications</span>
-          </button>
 
           <button
             className="w-full flex items-center gap-3 p-3 text-red-600 hover:bg-red-50 rounded-lg mt-2 transition-colors"

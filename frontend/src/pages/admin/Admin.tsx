@@ -1,8 +1,15 @@
+import React, { useEffect } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
-import MainLayout from "../../layout/MainLayout"
+import ResponsiveLayout from "../../layout/ResponsiveLayout"
 import Dashboard from "./Dashboard"
 import UserManagement from "./UserManagement"
+import UserDetailsPage from "./UserDetailsPage"
 import SystemLogs from "./SystemLogs"
+import Projects from "./Projects"
+import ProjectDetails from "./ProjectDetails"
+import NewProject from "./NewProject"
+import Reports from "./Reports"
+import Settings from "./Settings"
 import { organizationName } from "../../config/Constants"
 import { History, LayoutDashboard, UserCog } from "lucide-react"
 
@@ -31,23 +38,35 @@ const Admin: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
     },
   ]
 
-  document.title = `${organizationName} | Admin`
+  useEffect(() => {
+    document.title = `${organizationName} | Admin`
+  }, [])
 
   return (
-    <MainLayout
-      navItems={navItems}
-      roleName="Administrator"
-      hasManyRoles={hasManyRoles}
-      roles={roles}
-      onRoleSelect={onRoleSelect}
-    >
-      <Routes>
+    <Routes>
+      <Route
+        element={
+          <ResponsiveLayout
+            navItems={navItems}
+            roleName="Administrator"
+            hasManyRoles={hasManyRoles}
+            roles={roles}
+            onRoleSelect={onRoleSelect}
+          />
+        }
+      >
         <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/users" element={<UserManagement />} />
-        <Route path="/logs/*" element={<SystemLogs />} />
-      </Routes>
-    </MainLayout>
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="projects" element={<Projects />} />
+        <Route path="projects/new" element={<NewProject />} />
+        <Route path="projects/:projectId" element={<ProjectDetails />} />
+        <Route path="users" element={<UserManagement />} />
+        <Route path="users/:userId" element={<UserDetailsPage />} />
+        <Route path="logs/*" element={<SystemLogs />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="settings" element={<Settings />} />
+      </Route>
+    </Routes>
   )
 }
 
