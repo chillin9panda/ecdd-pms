@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom"
 import { User, Bell, LogOut, RefreshCcw, ChevronRight } from "lucide-react"
 import { handleLogout } from "../components/auth/Logout"
 import LoadingScreen from "../components/common/LoadingScreen"
-import NotificationsPanel from "./NotificationsPanel"
 import { organizationName } from "../config/Constants"
 
 interface NavItem {
@@ -30,7 +29,6 @@ const SideBar: React.FC<SideBarProps> = ({
   const location = useLocation()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [isSwitchMenuOpen, setIsSwitchMenuOpen] = useState(false)
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
 
   // Ref for click-outside detection on the switch role flyout
   const switchRoleRef = useRef<HTMLDivElement>(null)
@@ -69,12 +67,6 @@ const SideBar: React.FC<SideBarProps> = ({
     <>
       {isLoggingOut && <LoadingScreen message="Signing out..." />}
 
-      {/* Notifications Panel */}
-      <NotificationsPanel
-        isOpen={isNotificationsOpen}
-        onClose={() => setIsNotificationsOpen(false)}
-      />
-
       <div className="h-full flex flex-col bg-white border-r border-gray-200 relative">
         {/* Logo Section */}
         <div className="p-6 border-b border-gray-100">
@@ -94,16 +86,14 @@ const SideBar: React.FC<SideBarProps> = ({
               <Link
                 key={item.href}
                 to={item.href}
-                className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-200 ${
-                  isActive
-                    ? "bg-green-50 text-green-800 font-semibold shadow-sm"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-green-700"
-                }`}
+                className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-200 ${isActive
+                  ? "bg-green-50 text-green-800 font-semibold shadow-sm"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-green-700"
+                  }`}
               >
                 <span
-                  className={`shrink-0 ${
-                    isActive ? "text-green-800" : "text-gray-400"
-                  }`}
+                  className={`shrink-0 ${isActive ? "text-green-800" : "text-gray-400"
+                    }`}
                 >
                   {item.icon}
                 </span>
@@ -120,11 +110,10 @@ const SideBar: React.FC<SideBarProps> = ({
             <div className="relative" ref={switchRoleRef}>
               <button
                 onClick={() => setIsSwitchMenuOpen((prev) => !prev)}
-                className={`w-full flex items-center gap-3 p-3 rounded-lg transition-all ${
-                  isSwitchMenuOpen
-                    ? "bg-white shadow-sm text-green-800 ring-1 ring-black/5"
-                    : "text-gray-600 hover:bg-white"
-                }`}
+                className={`w-full flex items-center gap-3 p-3 rounded-lg transition-all ${isSwitchMenuOpen
+                  ? "bg-white shadow-sm text-green-800 ring-1 ring-black/5"
+                  : "text-gray-600 hover:bg-white"
+                  }`}
               >
                 <RefreshCcw
                   size={18}
@@ -135,9 +124,8 @@ const SideBar: React.FC<SideBarProps> = ({
                 <span className="text-sm">Switch Role</span>
                 <ChevronRight
                   size={14}
-                  className={`ml-auto transition-transform duration-200 ${
-                    isSwitchMenuOpen ? "rotate-90" : ""
-                  }`}
+                  className={`ml-auto transition-transform duration-200 ${isSwitchMenuOpen ? "rotate-90" : ""
+                    }`}
                 />
               </button>
 
@@ -175,14 +163,6 @@ const SideBar: React.FC<SideBarProps> = ({
             <User size={18} className="text-gray-400" />
             <span className="text-sm">Profile</span>
           </Link>
-
-          <button
-            onClick={() => setIsNotificationsOpen(true)}
-            className="w-full flex items-center gap-3 p-3 text-gray-600 hover:bg-white hover:shadow-sm rounded-lg transition-all"
-          >
-            <Bell size={18} className="text-gray-400" />
-            <span className="text-sm">Notifications</span>
-          </button>
 
           <button
             className="w-full flex items-center gap-3 p-3 text-red-600 hover:bg-red-50 rounded-lg mt-2 transition-colors"
