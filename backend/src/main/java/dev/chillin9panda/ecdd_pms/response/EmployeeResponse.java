@@ -21,4 +21,11 @@ public class EmployeeResponse {
 
   public record Employees(List<Employee> employees, long totalElements, int totalPages) {
   }
+
+  public record EmployeeMinimal(
+      UUID id, String name, String phoneNumber) {
+  }
+
+  public record EmployeesMinimal(List<EmployeeMinimal> employees) {
+  }
 }

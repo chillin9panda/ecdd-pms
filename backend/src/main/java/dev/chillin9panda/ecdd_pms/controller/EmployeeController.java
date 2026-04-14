@@ -55,4 +55,9 @@ public class EmployeeController {
   public Map<String, String> updateEmployee(@RequestBody EmployeeRequest.Update request) {
     return employeeService.updateEmployee(request);
   }
+
+  @GetMapping("/minimal")
+  public EmployeeResponse.EmployeesMinimal getEmployeesMinimal() {
+    return employeeService.getEmployeesMinimal();
+  }
 }
