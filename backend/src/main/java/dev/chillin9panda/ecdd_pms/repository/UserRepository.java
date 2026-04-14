@@ -18,6 +18,8 @@ import dev.chillin9panda.ecdd_pms.model.User;
 public interface UserRepository extends JpaRepository<User, UUID> {
   boolean existsByUsername(String username);
 
+  boolean existsByEmployee(Employee employee);
+
   Optional<User> findByUsernameAndIsDeleted(String username, boolean isDeleted);
 
   Optional<User> findByIdAndIsDeleted(UUID id, boolean isDeleted);

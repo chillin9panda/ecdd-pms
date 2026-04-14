@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,6 +17,8 @@ import dev.chillin9panda.ecdd_pms.model.Employee;
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
   Optional<Employee> findByIdAndIsDeleted(UUID employeeId, boolean isDeleted);
+
+  List<Employee> findAllByIsDeleted(boolean isDeleted);
 
   Page<Employee> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
 }

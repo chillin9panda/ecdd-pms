@@ -20,6 +20,8 @@ import dev.chillin9panda.ecdd_pms.request.EmployeeRequest;
 import dev.chillin9panda.ecdd_pms.request.IndividualDisabilityRequest;
 import dev.chillin9panda.ecdd_pms.response.EmployeeResponse;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.StringOperations;
+import dev.chillin9panda.ecdd_pms.util.UserUtils;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 
@@ -35,6 +37,7 @@ public class EmployeeService {
   private final IndividualDisabilityService individualDisabilityService;
   private final DisabilityTypeRepository disabilityTypeRepository;
   private final IndividualDisabilityRepository individualDisabilityRepository;
+  private final StringOperations stringOperations;
 
   public EmployeeService(
       EmployeeRepository employeeRepository,
@@ -43,7 +46,8 @@ public class EmployeeService {
       UserRepository userRepository,
       IndividualDisabilityService individualDisabilityService,
       DisabilityTypeRepository disabilityTypeRepository,
-      IndividualDisabilityRepository individualDisabilityRepository) {
+      IndividualDisabilityRepository individualDisabilityRepository,
+      StringOperations stringOperations) {
     this.employeeRepository = employeeRepository;
     this.securityUtil = securityUtil;
     this.userService = userService;
@@ -51,6 +55,7 @@ public class EmployeeService {
     this.individualDisabilityService = individualDisabilityService;
     this.disabilityTypeRepository = disabilityTypeRepository;
     this.individualDisabilityRepository = individualDisabilityRepository;
+    this.stringOperations = stringOperations;
   }
 
   @Transactional
@@ -199,6 +204,36 @@ public class EmployeeService {
     employee.setDisabled(request.isDisabled());
 
     return Map.of("message", "Employee update successfull");
+  }
+
+  public EmployeeResponse.EmployeesMinimal getEmployeesMinimal() {
+    return new EmployeeResponse.EmployeesMinimal(
+        employeeRepository.findAllByIsDeleted(false)
+            .stream()
+            .map(e -> new EmployeeResponse.EmployeeMinimal(
+                e.getId(),
+                stringOperations.contructNameFromObject(e),
+                e.getPhoneNumber()))
+            .toList());
+  }
+
+  public EmployeeResponse.EmployeesMinimal getNonUsers() {
+    var employees = employeeRepository.findAllByIsDeleted(false);
+    List<Employee> nonUsers = new ArrayList<>();
+    for (var employee : employees) {
+      if (!userRepository.existsByEmployee(employee)) {
+        nonUsers.add(employee);
+      }
+    }
+
+    return new EmployeeResponse.EmployeesMinimal(
+        nonUsers
+            .stream()
+            .map(e -> new EmployeeResponse.EmployeeMinimal(
+                e.getId(),
+                stringOperations.contructNameFromObject(e),
+                e.getPhoneNumber()))
+            .toList());
   }
 
 }
