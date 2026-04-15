@@ -221,7 +221,7 @@ public class EmployeeService {
     var employees = employeeRepository.findAllByIsDeleted(false);
     List<Employee> nonUsers = new ArrayList<>();
     for (var employee : employees) {
-      if (!userRepository.existsByEmployee(employee)) {
+      if (!userRepository.existsByEmployeeAndIsDeleted(employee, false)) {
         nonUsers.add(employee);
       }
     }

@@ -1,13 +1,3 @@
-### ProjectPriority  
-id: uuid: pk  
-name: string  
-description: string  
-isDeleted: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deletedDate: DateTime  
-deletedBy: uuid: fk->Users.id  
-  
 ### ProjectStatus      
 id: uuid: pk  
 name: string  
@@ -33,7 +23,6 @@ deletedDate: DateTime
 createdBy: uuid: fk->Users.id  
 deletedBy: uuid: fk->Users.id  
 status: uuid: fk->ProjectStatus.id  
-priority: uuid: fk->ProjectPriority.id  
   
 ### ProjectBeneficiaries      
 id: uuid: pk  
@@ -94,15 +83,6 @@ project: uuid: fk->Projects.id
 reason: string  
 changedFrom: fk->ProjectStatus.id  
 changedTo: fk->ProjectStatus.id  
-changedBy: uuid: fk->Users.id  
-changedDate:DateTime  
-  
-### ProjectPriorityChangeLog      
-id: uuid: pk  
-project: uuid: fk->Projects.id  
-reason: string  
-changedFrom: fk->ProjectPriority.id  
-changedTo: fk->ProjectPriority.id  
 changedBy: uuid: fk->Users.id  
 changedDate:DateTime  
   

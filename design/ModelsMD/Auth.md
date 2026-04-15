@@ -29,14 +29,6 @@ isDeleted: boolean
 deletedBy: uuid: fk->Users.id    
 deletedDate: DateTime  
   
-### Devices  
-id: uuid: pk  
-user: uuid: fk->Users.id  
-deviceFingerprint: string  
-MACAddress: string  
-isBlocked: boolean  
-lastUsed: DateTime  
-  
 ### LoginAttempts  
 id: uuid: pk  
 device: fk->Devices.id  

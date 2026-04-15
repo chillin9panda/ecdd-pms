@@ -72,27 +72,28 @@ const UserManagement: React.FC = () => {
   })
 
   const handleToggleStatus = async (user: User) => {
-    const reason = user.isBlocked ? "Restoring access" : "Administrative block"
+    const reason = user.isBlocked ? "Restoring access" : "Administrative block";
+
     try {
       const res = await fetch(`${API_BASE_URL}/user/block/${user.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          blockedBy: "Admin",
           blockReason: reason
-        }),
-      })
+        })
+      });
+
       if (res.ok) {
-        toast.success(`User ${user.isBlocked ? "unblocked" : "blocked"} successfully`)
-        fetchUsers()
+        toast.success(`User ${user.isBlocked ? "unblocked" : "blocked"} successfully`);
+        fetchUsers();
       } else {
-        toast.error("Failed to update user status")
+        toast.error("Failed to update user status");
       }
-    } catch {
-      toast.error("Network error")
+    } catch (err) {
+      toast.error("Network error");
     }
-  }
+  };
 
   const fetchEmployees = useCallback(async () => {
     try {
@@ -117,6 +118,9 @@ const UserManagement: React.FC = () => {
     try {
       const res = await fetch(`${API_BASE_URL}/user/delete/${userId}`, {
         method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
         credentials: "include",
       })
       if (res.ok) {

@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -37,12 +39,15 @@ public class Report {
   @Column(name = "to_date")
   private LocalDate toDate;
 
-  @ManyToOne
-  @JoinColumn(name = "report_type_id")
-  private ReportType reportType;
+  @Column(name = "report_type")
+  private String reportType;
 
   @Column(name = "file_path")
   private String filePath;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "status")
+  private Status status;
 
   @Column(name = "is_approved")
   private boolean isApproved;
@@ -76,6 +81,11 @@ public class Report {
     this.createdDate = LocalDateTime.now();
     this.isDeleted = false;
     this.isApproved = false;
+  }
+
+  public enum Status {
+    Success,
+    Failed
   }
 
   public UUID getId() {
@@ -118,11 +128,11 @@ public class Report {
     this.toDate = toDate;
   }
 
-  public ReportType getReportType() {
+  public String getReportType() {
     return reportType;
   }
 
-  public void setReportType(ReportType reportType) {
+  public void setReportType(String reportType) {
     this.reportType = reportType;
   }
 

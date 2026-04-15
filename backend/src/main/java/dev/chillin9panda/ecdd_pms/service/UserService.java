@@ -3,7 +3,9 @@ package dev.chillin9panda.ecdd_pms.service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
@@ -46,8 +48,9 @@ public class UserService {
     var employee = employeeRepository.findByIdAndIsDeleted(employeeId, false)
         .orElseThrow(() -> new EntityNotFoundException("Employee not found"));
 
-    // TODO: Generate username
-    String username = "";
+    var base = (employee.getFirstName() + employee.getLastName()).toLowerCase().replaceAll("\\s+", "");
+
+    String username = generateUniqueUsername(base);
 
     userRepository.save(
         new User(
@@ -55,6 +58,30 @@ public class UserService {
             username,
             passwordEncoder.encode(defaultPassword),
             securityUtil.getLoggedInUser()));
+  }
+
+  private String generateUniqueUsername(String base) {
+    List<User> existingUsers = userRepository.findByUsernameStartingWith(base);
+
+    boolean baseExists = existingUsers.stream()
+        .anyMatch(u -> u.getUsername().equals(base));
+
+    if (!baseExists) {
+      return base;
+    }
+
+    Set<Integer> takenNumbers = existingUsers.stream()
+        .map(u -> u.getUsername().replace(base, ""))
+        .filter(suffix -> suffix.matches("\\d+"))
+        .map(Integer::parseInt)
+        .collect(Collectors.toSet());
+
+    int counter = 0;
+    while (takenNumbers.contains(counter)) {
+      counter++;
+    }
+
+    return base + counter;
   }
 
   public Map<String, String> createUser(UUID employeeId) {
@@ -114,7 +141,7 @@ public class UserService {
 
   public void deleteUser(User user) {
     if (user.equals(securityUtil.getDefaultUser())) {
-      throw new IllegalStateException("Cannot block default user");
+      throw new IllegalStateException("Cannot delete default user");
     }
 
     user.setDeleted(true);
@@ -139,14 +166,13 @@ public class UserService {
       throw new IllegalStateException("Cannot block default user");
     }
 
-    var blockedBy = userRepository.findByIdAndIsDeleted(UUID.fromString(request.blockedBy()), false);
-    if (blockedBy.isPresent()) {
-      user.setBlockedBy(blockedBy.get());
-    }
+    var loggedInUserOpt = securityUtil.getLoggedInUserOpt();
+    var blockedBy = loggedInUserOpt.isPresent() ? loggedInUserOpt.get() : null;
 
     user.setBlocked(true);
     user.setBlockReason(request.blockReason());
     user.setBlockedDate(LocalDateTime.now());
+    user.setBlockedBy(blockedBy);
     userRepository.save(user);
 
     return Map.of("message", "User account blocked successfully");
