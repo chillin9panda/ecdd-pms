@@ -1,13 +1,4 @@
-import React from "react"
-
-interface InfoItemProps {
-  label: string
-  value: string | number | React.ReactNode
-  icon: React.ReactNode
-  isMono?: boolean
-}
-
-export const InfoItem: React.FC<InfoItemProps> = ({ label, value, icon, isMono = false }) => (
+export const InfoItem = ({ label, value, icon, isMono = false }: any) => (
   <div className="space-y-1.5 min-w-0">
     <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
       {label}
