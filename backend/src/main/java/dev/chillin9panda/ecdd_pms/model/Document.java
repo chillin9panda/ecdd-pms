@@ -41,10 +41,6 @@ public class Document {
   private double fileSizeKB;
 
   @ManyToOne
-  @JoinColumn(name = "document_type_id")
-  private DocumentType documentType;
-
-  @ManyToOne
   @JoinColumn(name = "project_id")
   private Project project;
 
@@ -121,14 +117,6 @@ public class Document {
 
   public void setFileSizeKB(double fileSizeKB) {
     this.fileSizeKB = fileSizeKB;
-  }
-
-  public DocumentType getDocumentType() {
-    return documentType;
-  }
-
-  public void setDocumentType(DocumentType documentType) {
-    this.documentType = documentType;
   }
 
   public Project getProject() {

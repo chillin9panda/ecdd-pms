@@ -25,10 +25,6 @@ public class LoginAttempt {
   private UUID id;
 
   @ManyToOne
-  @JoinColumn(name = "device_id")
-  private Device device;
-
-  @ManyToOne
   @JoinColumn(name = "user_id", nullable = true)
   private User user;
 
@@ -48,12 +44,10 @@ public class LoginAttempt {
   }
 
   public LoginAttempt(
-      Device device,
       User user,
       String inputIdentity,
       String ipAddress,
       boolean isSuccess) {
-    this.device = device;
     this.user = user;
     this.inputIdentity = inputIdentity;
     this.ipAddress = ipAddress;
@@ -71,14 +65,6 @@ public class LoginAttempt {
 
   public void setId(UUID id) {
     this.id = id;
-  }
-
-  public Device getDevice() {
-    return device;
-  }
-
-  public void setDevice(Device device) {
-    this.device = device;
   }
 
   public User getUser() {

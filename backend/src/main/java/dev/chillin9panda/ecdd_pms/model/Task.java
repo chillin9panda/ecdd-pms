@@ -3,6 +3,7 @@ package dev.chillin9panda.ecdd_pms.model;
 import java.time.LocalDateTime;
 
 import dev.chillin9panda.ecdd_pms.model.BaseLookup.ProjectAndTaskBase;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -23,25 +24,24 @@ public class Task extends ProjectAndTaskBase {
   @JoinColumn(name = "task_status_id")
   private TaskStatus status;
 
-  @ManyToOne
-  @JoinColumn(name = "task_priority_id")
-  private TaskPriority priority;
+  @Column(name = "priority")
+  private String priority;
 
-  public Task() {
+  public String getPriority() {
+    return priority;
   }
 
   public Task(String name, String description, String scope, LocalDateTime deadline, LocalDateTime startDate,
-      TaskStatus status, TaskPriority priority, Project project, User createdBy) {
+      TaskStatus status, String priority, Project project, User createdBy) {
     this.status = status;
-    this.priority = priority;
     this.project = project;
+    this.priority = priority;
     this.setName(name);
     this.setDescription(description);
     this.setScope(scope);
     this.setDeadline(deadline);
     this.setStartDate(startDate);
     this.setStatus(status);
-    this.setPriority(priority);
     this.setCreatedBy(createdBy);
   }
 
@@ -61,12 +61,11 @@ public class Task extends ProjectAndTaskBase {
     this.status = status;
   }
 
-  public TaskPriority getPriority() {
-    return priority;
+  public void setPriority(String priority) {
+    this.priority = priority;
   }
 
-  public void setPriority(TaskPriority priority) {
-    this.priority = priority;
+  public Task() {
   }
 
 }

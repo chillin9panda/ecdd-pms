@@ -15,6 +15,6 @@ public class UserRequest {
   public static record ChangePassword(String currentPassword, String newPassword, String confirmPassword) {
   }
 
-  public static record Block(String blockedBy, String blockReason) {
+  public static record Block(String blockReason) {
   }
 }

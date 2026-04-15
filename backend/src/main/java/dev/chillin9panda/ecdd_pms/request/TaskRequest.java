@@ -16,6 +16,7 @@ public class TaskRequest {
       @NotNull(message = "Name is required") String name,
       @NotNull(message = "Description is required") String description,
       @NotNull(message = "Scope is required") String scope,
+      String priority,
       LocalDateTime deadline,
       LocalDateTime startDate) {
   }

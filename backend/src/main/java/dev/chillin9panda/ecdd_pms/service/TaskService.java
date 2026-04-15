@@ -11,10 +11,8 @@ import org.springframework.stereotype.Service;
 import dev.chillin9panda.ecdd_pms.enums.TimeChanged;
 import dev.chillin9panda.ecdd_pms.model.Task;
 import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
-import dev.chillin9panda.ecdd_pms.repository.TaskPriorityRepository;
 import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
 import dev.chillin9panda.ecdd_pms.repository.TaskStatusRepository;
-import dev.chillin9panda.ecdd_pms.request.TaskPriorityChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.request.TaskRequest;
 import dev.chillin9panda.ecdd_pms.request.TaskStatusChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.request.TaskTimeChangeLogRequest;
@@ -31,31 +29,25 @@ import jakarta.transaction.Transactional;
 public class TaskService {
   private final TaskRepository taskRepository;
   private final TaskStatusRepository taskStatusRepository;
-  private final TaskPriorityRepository taskPriorityRepository;
   private final UserUtils userUtils;
   private final SecurityUtil securityUtil;
   private final TaskStatusChangeLogService taskStatusChangeLogService;
-  private final TaskPriorityChangeLogService taskPriorityChangeLogService;
   private final TaskTimeChangeLogService taskTimeChangeLogService;
   private final ProjectRepository projectRepository;
 
   public TaskService(
       SecurityUtil securityUtil,
-      TaskPriorityRepository taskPriorityRepository,
       TaskRepository taskRepository,
       TaskStatusRepository taskStatusRepository,
       UserUtils userUtils,
-      TaskPriorityChangeLogService taskPriorityChangeLogService,
       TaskStatusChangeLogService taskStatusChangeLogService,
       TaskTimeChangeLogService taskTimeChangeLogService,
       ProjectRepository projectRepository) {
     this.taskRepository = taskRepository;
     this.taskStatusRepository = taskStatusRepository;
-    this.taskPriorityRepository = taskPriorityRepository;
     this.userUtils = userUtils;
     this.securityUtil = securityUtil;
     this.taskStatusChangeLogService = taskStatusChangeLogService;
-    this.taskPriorityChangeLogService = taskPriorityChangeLogService;
     this.taskTimeChangeLogService = taskTimeChangeLogService;
     this.projectRepository = projectRepository;
   }
@@ -86,11 +78,6 @@ public class TaskService {
             .orElseThrow(() -> new EntityNotFoundException("Task status not found"))
         : null;
 
-    var priority = null != request.taskPriorityId()
-        ? taskPriorityRepository.findByIdAndIsDeleted(request.taskPriorityId(), false)
-            .orElseThrow(() -> new EntityNotFoundException("Task priority not found"))
-        : null;
-
     var task = taskRepository.save(
         new Task(
             request.name(),
@@ -99,7 +86,7 @@ public class TaskService {
             request.deadline(),
             request.startDate(),
             status,
-            priority,
+            request.priority(),
             project,
             securityUtil.getLoggedInUser()));
 
@@ -110,15 +97,6 @@ public class TaskService {
               "New task",
               null,
               status));
-    }
-
-    if (null != priority) {
-      taskPriorityChangeLogService.addEntry(
-          new TaskPriorityChangeLogRequest.AddEntry(
-              task,
-              "New task",
-              null,
-              priority));
     }
 
     if (null != request.startDate()) {
@@ -188,37 +166,6 @@ public class TaskService {
             newStatus));
 
     return Map.of("message", "Task status updated");
-  }
-
-  public Map<String, String> changePriority(TaskRequest.UpdatePriority request) {
-    var task = taskRepository.findByIdAndIsDeleted(request.taskId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Task not found"));
-
-    if (task.isComplete()) {
-      throw new IllegalStateException("Cannot update priority for a completed task");
-    }
-
-    var oldPriority = task.getPriority();
-
-    var newPriority = taskPriorityRepository
-        .findByIdAndIsDeleted(request.newPriorityId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Task priority not found"));
-
-    if (oldPriority.equals(newPriority)) {
-      throw new IllegalStateException("Cannot update priority to itself");
-    }
-
-    task.setPriority(newPriority);
-    taskRepository.save(task);
-
-    taskPriorityChangeLogService.addEntry(
-        new TaskPriorityChangeLogRequest.AddEntry(
-            task,
-            request.reason(),
-            oldPriority,
-            newPriority));
-
-    return Map.of("message", "Task priority updated");
   }
 
   /**
@@ -352,10 +299,7 @@ public class TaskService {
         userUtils.getUserIdAndUsernameMapped(task.getCreatedBy()),
         List.of(
             Map.of("id", task.getStatus().getId().toString()),
-            Map.of("name", task.getStatus().getName())),
-        List.of(
-            Map.of("id", task.getPriority().getId().toString()),
-            Map.of("name", task.getPriority().getName())));
+            Map.of("name", task.getStatus().getName())));
   }
 
   public TaskResponse.Tasks getProjects(Pageable pageable) {
@@ -364,7 +308,6 @@ public class TaskService {
             t.getId(),
             t.getName(),
             t.getStatus().getName(),
-            t.getPriority().getName(),
             t.getDeadline(),
             t.isComplete()));
 

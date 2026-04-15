@@ -1,12 +1,3 @@
-### TaskPriority  
-id: uuid: pk  
-name: string  
-description: string  
-isActive: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deactivatedBy: uuid: fk->Users.id  
-  
 ### TaskStatus    
 id: uuid: pk  
 name: string  
@@ -32,7 +23,6 @@ deletedDate: DateTime
 createdBy: uuid: fk->Users.id  
 deletedBy: uuid: fk->Users.id  
 status: uuid: fk->TaskStatus.id  
-priority: uuid: fk->TaskPriority.id  
 
 ### TaskBeneficiaries    
 id: uuid: pk  
@@ -50,15 +40,6 @@ task: uuid: fk->Tasks.id
 reason: string  
 changedFrom: fk->TaskStatus.id  
 changedTo: fk->TaskStatus.id  
-changedBy: uuid: fk->Users.id  
-changedDate: DateTime  
-  
-### TaskPriorityChangeLog  
-id: uuid: pk  
-task: uuid: fk->Tasks.id  
-reason: string  
-changedFrom: fk->TaskPriority.id  
-changedTo: fk->TaskPriority.id  
 changedBy: uuid: fk->Users.id  
 changedDate: DateTime  
   
