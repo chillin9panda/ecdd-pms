@@ -30,6 +30,12 @@ public class FundSource {
   @Column(name = "description")
   private String description;
 
+  @Column(name = "phone_number")
+  private String phoneNumber;
+
+  @Column(name = "email")
+  private String email;
+
   @Column(name = "created_date", updatable = false, nullable = false)
   private LocalDateTime createdDate;
 
@@ -46,6 +52,17 @@ public class FundSource {
 
   @Column(name = "deleted_date")
   private LocalDateTime deletedDate;
+
+  public FundSource() {
+  }
+
+  public FundSource(String name, String description, String phoneNumber, String email, User createdBy) {
+    this.name = name;
+    this.description = description;
+    this.phoneNumber = phoneNumber;
+    this.email = email;
+    this.createdBy = createdBy;
+  }
 
   @PrePersist
   protected void onCreate() {
@@ -75,6 +92,22 @@ public class FundSource {
 
   public void setDescription(String description) {
     this.description = description;
+  }
+
+  public String getPhoneNumber() {
+    return phoneNumber;
+  }
+
+  public void setPhoneNumber(String phoneNumber) {
+    this.phoneNumber = phoneNumber;
+  }
+
+  public String getEmail() {
+    return email;
+  }
+
+  public void setEmail(String email) {
+    this.email = email;
   }
 
   public LocalDateTime getCreatedDate() {

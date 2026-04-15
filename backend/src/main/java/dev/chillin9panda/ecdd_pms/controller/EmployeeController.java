@@ -7,7 +7,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,7 +31,7 @@ public class EmployeeController {
   }
 
   @PostMapping("/create")
-  public Map<String, String> create(EmployeeRequest.Create request) {
+  public Map<String, String> create(@RequestBody EmployeeRequest.Create request) {
     return employeeService.create(request);
   }
 
@@ -48,26 +47,17 @@ public class EmployeeController {
   }
 
   @GetMapping("/{employeeId}")
-  public EmployeeResponse.Detail getEmployeeById(UUID employeeId) {
+  public EmployeeResponse.Detail getEmployeeById(@PathVariable UUID employeeId) {
     return employeeService.getEmployeeById(employeeId);
-  }
-
-  @PatchMapping("/ChangeEmploymentType/{employeeId}")
-  public Map<String, String> changeEmploymentType(
-      @PathVariable UUID employeeId,
-      @RequestBody EmployeeRequest.ChangeEmploymentType request) {
-    return employeeService.changeEmploymentType(employeeId, request);
-  }
-
-  @PatchMapping("/ChangeEmployeeStatus/{employeeId}")
-  public Map<String, String> changeEmployeeStatus(
-      @PathVariable UUID employeeId,
-      @RequestBody EmployeeRequest.ChangeEmployeeStatus request) {
-    return employeeService.changeEmployeeStatus(employeeId, request);
   }
 
   @PutMapping("/update")
   public Map<String, String> updateEmployee(@RequestBody EmployeeRequest.Update request) {
     return employeeService.updateEmployee(request);
+  }
+
+  @GetMapping("/minimal")
+  public EmployeeResponse.EmployeesMinimal getEmployeesMinimal() {
+    return employeeService.getEmployeesMinimal();
   }
 }

@@ -21,19 +21,7 @@ deletedDate: DateTime
 ### BeneficiaryType    
 id: uuid: pk    
 name: string    
-category: string    
 description: string    
 createdBy: uuid: fk->Users.id     
 createdDate: DateTime    
 isActive: boolean    
-    
-### BeneficiaryAttendance    
-id: uuid: pk    
-beneficiary: uuid: fk->Beneficiary.id    
-project: uuid: fk->Projects.id    
-task: uuid: fk->Tasks.id    
-date: Date    
-isPresent: boolean    
-absenceReason: string  
-recordedBy: uuid: fk->Users.id    
-createdDate: DateTime  

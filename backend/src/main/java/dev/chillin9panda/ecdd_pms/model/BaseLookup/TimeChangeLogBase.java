@@ -1,0 +1,102 @@
+package dev.chillin9panda.ecdd_pms.model.BaseLookup;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import dev.chillin9panda.ecdd_pms.model.User;
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PrePersist;
+
+/**
+ * TimeChangeLogBase
+ */
+@MappedSuperclass
+public class TimeChangeLogBase {
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  @Column(name = "id")
+  private UUID id;
+
+  @Column(name = "reason")
+  private String reason;
+
+  @Column(name = "changed")
+  private String changed;
+
+  @Column(name = "changed_from")
+  private LocalDateTime changedFrom;
+
+  @Column(name = "changed_to")
+  private LocalDateTime changedTo;
+
+  @Column(name = "changed_date", updatable = false, nullable = false)
+  private LocalDateTime changedDate;
+
+  @ManyToOne
+  @JoinColumn(name = "changed_by_id")
+  private User changedBy;
+
+  @PrePersist
+  protected void onCreate() {
+    this.changedDate = LocalDateTime.now();
+  }
+
+  public UUID getId() {
+    return id;
+  }
+
+  public void setId(UUID id) {
+    this.id = id;
+  }
+
+  public String getChanged() {
+    return changed;
+  }
+
+  public void setChanged(String changed) {
+    this.changed = changed;
+  }
+
+  public String getReason() {
+    return reason;
+  }
+
+  public void setReason(String reason) {
+    this.reason = reason;
+  }
+
+  public LocalDateTime getChangedFrom() {
+    return changedFrom;
+  }
+
+  public void setChangedFrom(LocalDateTime changedFrom) {
+    this.changedFrom = changedFrom;
+  }
+
+  public LocalDateTime getChangedTo() {
+    return changedTo;
+  }
+
+  public void setChangedTo(LocalDateTime changedTo) {
+    this.changedTo = changedTo;
+  }
+
+  public LocalDateTime getChangedDate() {
+    return changedDate;
+  }
+
+  public User getChangedBy() {
+    return changedBy;
+  }
+
+  public void setChangedBy(User changedBy) {
+    this.changedBy = changedBy;
+  }
+
+}

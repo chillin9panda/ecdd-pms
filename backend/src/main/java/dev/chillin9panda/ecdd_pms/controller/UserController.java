@@ -7,7 +7,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,14 +34,14 @@ public class UserController {
     return userService.createUser(employeeId);
   }
 
-  @PatchMapping("/ChangeUsername/{userId}")
+  @PostMapping("/ChangeUsername/{userId}")
   public Map<String, String> changeUsername(
       @PathVariable UUID userId,
       @RequestBody UserRequest.ChangeUsername request) {
     return userService.changeUsername(userId, request);
   }
 
-  @PatchMapping("/ChangePassword")
+  @PostMapping("/ChangePassword")
   public Map<String, String> changePassword(@RequestBody UserRequest.ChangePassword request) {
     return userService.changePassword(request);
   }
@@ -52,7 +51,7 @@ public class UserController {
     return userService.deleteUserById(userId);
   }
 
-  @PatchMapping("/block")
+  @PostMapping("/block/{user}")
   public Map<String, String> blockUser(
       @RequestBody UserRequest.Block request,
       @PathVariable UUID userId) {

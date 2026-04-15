@@ -15,7 +15,7 @@ import dev.chillin9panda.ecdd_pms.repository.EmployeeRepository;
 import dev.chillin9panda.ecdd_pms.repository.UserRepository;
 import dev.chillin9panda.ecdd_pms.request.UserRequest;
 import dev.chillin9panda.ecdd_pms.response.UserResponse;
-import dev.chillin9panda.ecdd_pms.security.SecurityUtil;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
 /**
@@ -113,6 +113,10 @@ public class UserService {
   }
 
   public void deleteUser(User user) {
+    if (user.equals(securityUtil.getDefaultUser())) {
+      throw new IllegalStateException("Cannot block default user");
+    }
+
     user.setDeleted(true);
     user.setDeletedDate(LocalDateTime.now());
     user.setDeletedBy(securityUtil.getLoggedInUser());
@@ -130,6 +134,10 @@ public class UserService {
   public Map<String, String> blockUser(UserRequest.Block request, UUID userId) {
     var user = userRepository.findByIdAndIsDeleted(userId, false)
         .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+    if (user.equals(securityUtil.getDefaultUser())) {
+      throw new IllegalStateException("Cannot block default user");
+    }
 
     var blockedBy = userRepository.findByIdAndIsDeleted(UUID.fromString(request.blockedBy()), false);
     if (blockedBy.isPresent()) {
@@ -186,13 +194,15 @@ public class UserService {
 
     return new UserResponse.Detail(
         user.getId(),
-        List.of(
-            Map.of("employeeId", user.getEmployee().getId().toString()),
-            Map.of("name",
-                user.getEmployee().getTitle() + " " +
-                    user.getEmployee().getFirstName() + " " +
-                    user.getEmployee().getMiddleName() + " " +
-                    user.getEmployee().getLastName())),
+        null == user.getEmployee()
+            ? null
+            : List.of(
+                Map.of("employeeId", user.getEmployee().getId().toString()),
+                Map.of("name",
+                    user.getEmployee().getTitle() + " " +
+                        user.getEmployee().getFirstName() + " " +
+                        user.getEmployee().getMiddleName() + " " +
+                        user.getEmployee().getLastName())),
         user.getUsername(),
         user.isBlocked(),
         user.getBlockReason(),
@@ -212,10 +222,11 @@ public class UserService {
 
     var users = page.map(user -> new UserResponse.User(
         user.getId(),
-        user.getEmployee().getTitle() + " " +
-            user.getEmployee().getFirstName() + " " +
-            user.getEmployee().getMiddleName() + " " +
-            user.getEmployee().getLastName(),
+        null == user.getEmployee() ? null
+            : user.getEmployee().getTitle() + " " +
+                user.getEmployee().getFirstName() + " " +
+                user.getEmployee().getMiddleName() + " " +
+                user.getEmployee().getLastName(),
         user.getUsername(),
         user.isBlocked(),
         user.getCreatedDate()));

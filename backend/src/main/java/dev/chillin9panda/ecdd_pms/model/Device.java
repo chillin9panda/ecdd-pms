@@ -8,8 +8,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
@@ -24,21 +22,26 @@ public class Device {
   @Column(name = "id")
   private UUID id;
 
-  @ManyToOne
-  @JoinColumn(name = "user_id")
-  private User user;
-
-  @Column(name = "device_fingerprints")
-  private String deviceFingerprint;
-
-  @Column(name = "mac_address")
-  private String MACAddress;
+  @Column(name = "device_id")
+  private String deviceId;
 
   @Column(name = "is_blocked")
   private boolean isBlocked;
 
   @Column(name = "last_used")
   private LocalDateTime lastUsed;
+
+  public Device() {
+  }
+
+  public Device(
+      String deviceId,
+      boolean isBlocked,
+      LocalDateTime lastUsed) {
+    this.deviceId = deviceId;
+    this.isBlocked = isBlocked;
+    this.lastUsed = lastUsed;
+  }
 
   @PrePersist
   protected void onCreate() {
@@ -53,28 +56,12 @@ public class Device {
     this.id = id;
   }
 
-  public User getUser() {
-    return user;
+  public String getDeviceId() {
+    return deviceId;
   }
 
-  public void setUser(User user) {
-    this.user = user;
-  }
-
-  public String getDeviceFingerprint() {
-    return deviceFingerprint;
-  }
-
-  public void setDeviceFingerprint(String deviceFingerprint) {
-    this.deviceFingerprint = deviceFingerprint;
-  }
-
-  public String getMACAddress() {
-    return MACAddress;
-  }
-
-  public void setMACAddress(String mACAddress) {
-    MACAddress = mACAddress;
+  public void setDeviceId(String deviceId) {
+    this.deviceId = deviceId;
   }
 
   public boolean isBlocked() {

@@ -36,6 +36,9 @@ public class IndividualDisability {
   @JoinColumn(name = "beneficiary_id")
   private Beneficiary beneficiary;
 
+  @Column(name = "is_deleted")
+  private boolean isDeleted;
+
   @Column(name = "created_date", nullable = false, updatable = false)
   private LocalDateTime createdDate;
 
@@ -43,9 +46,24 @@ public class IndividualDisability {
   @JoinColumn(name = "created_by_id")
   private User createdBy;
 
+  public IndividualDisability() {
+  }
+
+  public IndividualDisability(
+      DisabilityType disabilityType,
+      Employee employee,
+      Beneficiary beneficiary,
+      User createdBy) {
+    this.disabilityType = disabilityType;
+    this.employee = employee;
+    this.beneficiary = beneficiary;
+    this.createdBy = createdBy;
+  }
+
   @PrePersist
   protected void onCreate() {
     this.createdDate = LocalDateTime.now();
+    this.isDeleted = false;
   }
 
   public UUID getId() {
@@ -78,6 +96,14 @@ public class IndividualDisability {
 
   public void setBeneficiary(Beneficiary beneficiary) {
     this.beneficiary = beneficiary;
+  }
+
+  public boolean isDeleted() {
+    return isDeleted;
+  }
+
+  public void setDeleted(boolean isDeleted) {
+    this.isDeleted = isDeleted;
   }
 
   public LocalDateTime getCreatedDate() {

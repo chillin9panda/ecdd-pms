@@ -28,6 +28,11 @@ const Admin: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
     },
     {
       icon: <UserCog size={18} strokeWidth={2.5} />,
+      label: "Employees",
+      href: "/admin/employees",
+    },
+    {
+      icon: <UserCog size={18} strokeWidth={2.5} />,
       label: "Users",
       href: "/admin/users",
     },
@@ -57,14 +62,11 @@ const Admin: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
-        <Route path="projects" element={<Projects />} />
-        <Route path="projects/new" element={<NewProject />} />
-        <Route path="projects/:projectId" element={<ProjectDetails />} />
+        <Route path="employees" element={<UserManagement />} />
+        <Route path="employees/:employeeId" element={<UserDetailsPage />} />
         <Route path="users" element={<UserManagement />} />
         <Route path="users/:userId" element={<UserDetailsPage />} />
         <Route path="logs/*" element={<SystemLogs />} />
-        <Route path="reports" element={<Reports />} />
-        <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>
   )

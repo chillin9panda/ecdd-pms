@@ -28,14 +28,6 @@ public class ProjectAssignedTeam {
   @JoinColumn(name = "team_id")
   private Team team;
 
-  @ManyToOne
-  @JoinColumn(name = "project_id")
-  private Project project;
-
-  @ManyToOne
-  @JoinColumn(name = "user_id")
-  private User user;
-
   @Column(name = "is_removed")
   private boolean isRemoved;
 
@@ -52,6 +44,19 @@ public class ProjectAssignedTeam {
   @ManyToOne
   @JoinColumn(name = "assigned_by_id")
   private User assignedBy;
+
+  @ManyToOne
+  @JoinColumn(name = "project_id")
+  private Project project;
+
+  public ProjectAssignedTeam() {
+  }
+
+  public ProjectAssignedTeam(Project project, Team team, User assignedBy) {
+    this.project = project;
+    this.team = team;
+    this.assignedBy = assignedBy;
+  }
 
   @PrePersist
   protected void onCreate() {
@@ -73,22 +78,6 @@ public class ProjectAssignedTeam {
 
   public void setTeam(Team team) {
     this.team = team;
-  }
-
-  public Project getProject() {
-    return project;
-  }
-
-  public void setProject(Project project) {
-    this.project = project;
-  }
-
-  public User getUser() {
-    return user;
-  }
-
-  public void setUser(User user) {
-    this.user = user;
   }
 
   public boolean isRemoved() {
@@ -125,5 +114,13 @@ public class ProjectAssignedTeam {
 
   public void setAssignedBy(User assignedBy) {
     this.assignedBy = assignedBy;
+  }
+
+  public Project getProject() {
+    return project;
+  }
+
+  public void setProject(Project project) {
+    this.project = project;
   }
 }
