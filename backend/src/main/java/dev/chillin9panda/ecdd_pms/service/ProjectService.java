@@ -10,11 +10,9 @@ import org.springframework.stereotype.Service;
 
 import dev.chillin9panda.ecdd_pms.enums.TimeChanged;
 import dev.chillin9panda.ecdd_pms.model.Project;
-import dev.chillin9panda.ecdd_pms.repository.ProjectPriorityRepository;
 import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
 import dev.chillin9panda.ecdd_pms.repository.ProjectStatusRepository;
 import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
-import dev.chillin9panda.ecdd_pms.request.ProjectPriorityChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.request.ProjectRequest;
 import dev.chillin9panda.ecdd_pms.request.ProjectStatusChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.request.ProjectTimeChangeLogRequest;
@@ -32,16 +30,12 @@ public class ProjectService {
   private final ProjectRepository projectRepository;
   private final ProjectStatusRepository projectStatusRepository;
   private final ProjectStatusChangeLogService projectStatusChangeLogService;
-  private final ProjectPriorityRepository projectPriorityRepository;
-  private final ProjectPriorityChangeLogService projectPriorityChangeLogService;
   private final SecurityUtil securityUtil;
   private final UserUtils userUtils;
   private final ProjectTimeChangeLogService projectTimeChangeLogService;
   private final TaskRepository taskRepository;
 
   public ProjectService(
-      ProjectPriorityChangeLogService projectPriorityChangeLogService,
-      ProjectPriorityRepository projectPriorityRepository,
       ProjectRepository projectRepository,
       ProjectStatusChangeLogService projectStatusChangeLogService,
       ProjectStatusRepository projectStatusRepository,
@@ -51,8 +45,6 @@ public class ProjectService {
     this.projectRepository = projectRepository;
     this.projectStatusRepository = projectStatusRepository;
     this.projectStatusChangeLogService = projectStatusChangeLogService;
-    this.projectPriorityRepository = projectPriorityRepository;
-    this.projectPriorityChangeLogService = projectPriorityChangeLogService;
     this.securityUtil = securityUtil;
     this.userUtils = userUtils;
     this.projectTimeChangeLogService = projectTimeChangeLogService;
@@ -61,10 +53,6 @@ public class ProjectService {
 
   @Transactional
   public Map<String, String> createProject(ProjectRequest.Create request) {
-    var projectPriority = projectPriorityRepository
-        .findByIdAndIsDeleted(request.projectPriorityId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Project priority not found"));
-
     var projectStatus = projectStatusRepository
         .findByIdAndIsDeleted(request.projectStatusId(), false)
         .orElseThrow(() -> new EntityNotFoundException("Project status not found"));
@@ -76,15 +64,7 @@ public class ProjectService {
             request.scope(),
             request.deadline(),
             securityUtil.getLoggedInUser(),
-            projectPriority,
             projectStatus));
-
-    projectPriorityChangeLogService.addEntry(
-        new ProjectPriorityChangeLogRequest.AddEntry(
-            project,
-            "new project",
-            null,
-            projectPriority));
 
     projectStatusChangeLogService.AddEntry(
         new ProjectStatusChangeLogRequest.AddEntry(
@@ -144,37 +124,6 @@ public class ProjectService {
             newStatus));
 
     return Map.of("message", "Project status updated");
-  }
-
-  public Map<String, String> changePriority(ProjectRequest.UpdatePriority request) {
-    var project = projectRepository.findByIdAndIsDeleted(request.projectId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
-
-    if (project.isComplete()) {
-      throw new IllegalStateException("Cannot update priority for a completed project");
-    }
-
-    var oldPriority = project.getPriority();
-
-    var newPriority = projectPriorityRepository
-        .findByIdAndIsDeleted(request.newPriorityId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Project priority not found"));
-
-    if (oldPriority.equals(newPriority)) {
-      throw new IllegalStateException("Cannot update priority to itself");
-    }
-
-    project.setPriority(newPriority);
-    projectRepository.save(project);
-
-    projectPriorityChangeLogService.addEntry(
-        new ProjectPriorityChangeLogRequest.AddEntry(
-            project,
-            request.reason(),
-            oldPriority,
-            newPriority));
-
-    return Map.of("message", "Project priority updated");
   }
 
   /**
@@ -306,10 +255,7 @@ public class ProjectService {
         userUtils.getUserIdAndUsernameMapped(project.getCreatedBy()),
         List.of(
             Map.of("id", project.getStatus().getId().toString()),
-            Map.of("name", project.getStatus().getName())),
-        List.of(
-            Map.of("id", project.getPriority().getId().toString()),
-            Map.of("name", project.getPriority().getName())));
+            Map.of("name", project.getStatus().getName())));
   }
 
   public ProjectResponse.Projects getProjects(Pageable pageable) {
@@ -318,7 +264,6 @@ public class ProjectService {
             p.getId(),
             p.getName(),
             p.getStatus().getName(),
-            p.getPriority().getName(),
             p.getDeadline(),
             p.isComplete()));
 

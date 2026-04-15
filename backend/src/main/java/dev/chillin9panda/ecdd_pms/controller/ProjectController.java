@@ -39,11 +39,6 @@ public class ProjectController {
     return projectService.changeStatus(request);
   }
 
-  @PostMapping("/change-priority")
-  public Map<String, String> changePriority(@RequestBody ProjectRequest.UpdatePriority request) {
-    return projectService.changePriority(request);
-  }
-
   @PostMapping("/change-deadline")
   public Map<String, String> changeDeadline(@RequestBody ProjectRequest.UpdateTime request) {
     return projectService.changeDeadline(request);
