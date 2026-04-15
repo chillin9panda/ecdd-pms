@@ -45,7 +45,6 @@ const App: React.FC = () => {
               (data.roles.length === 1 ? data.roles[0] : null),
             isDefaultPassword: data.isDefaultPassword,
           })
-          console.log(data)
         }
       } catch (err) {
         console.error("Session check failed", err)
