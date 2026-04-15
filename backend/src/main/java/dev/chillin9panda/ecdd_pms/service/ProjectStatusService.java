@@ -47,7 +47,7 @@ public class ProjectStatusService {
 
   public Map<String, String> deleteStatus(UUID statusId) {
     var status = projectStatusRepository.findByIdAndIsDeleted(statusId, false)
-        .orElseThrow(() -> new EntityNotFoundException("Project Priority not found"));
+        .orElseThrow(() -> new EntityNotFoundException("Project status not found"));
 
     status.setDeleted(true);
     status.setDeletedBy(securityUtil.getLoggedInUser());

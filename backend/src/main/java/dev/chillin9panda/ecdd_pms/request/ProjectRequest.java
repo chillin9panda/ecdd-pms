@@ -15,7 +15,7 @@ public class ProjectRequest {
       @NotNull(message = "Scope is required") String scope,
       LocalDateTime startDate,
       LocalDateTime deadline,
-      @NotNull(message = "Priority is required") UUID projectPriorityId,
+      @NotNull(message = "Priority is required") String projectPriority,
       @NotNull(message = "Status is required") UUID projectStatusId) {
   }
 
@@ -28,7 +28,7 @@ public class ProjectRequest {
   public record UpdatePriority(
       @NotNull(message = "project is required") UUID projectId,
       @NotNull(message = "reason is required") String reason,
-      @NotNull(message = "new priority is required") UUID newPriorityId) {
+      @NotNull(message = "new priority is required") String newPriority) {
   }
 
   public record UpdateTime(

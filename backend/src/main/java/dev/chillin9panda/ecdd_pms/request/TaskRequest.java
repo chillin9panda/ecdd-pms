@@ -12,7 +12,6 @@ public class TaskRequest {
   public record Create(
       @NotNull(message = "Project is required") UUID projectId,
       UUID taskStatusId,
-      UUID taskPriorityId,
       @NotNull(message = "Name is required") String name,
       @NotNull(message = "Description is required") String description,
       @NotNull(message = "Scope is required") String scope,
@@ -30,7 +29,7 @@ public class TaskRequest {
   public record UpdatePriority(
       @NotNull(message = "task is required") UUID taskId,
       @NotNull(message = "reason is required") String reason,
-      @NotNull(message = "new priority is required") UUID newPriorityId) {
+      @NotNull(message = "new priority is required") String newPriority) {
   }
 
   public record UpdateTime(

@@ -29,12 +29,12 @@ public class ProjectStatusController {
   }
 
   @PostMapping("/create")
-  public Map<String, String> createPriority(@RequestBody ProjectStatusRequest.Create request) {
+  public Map<String, String> createStatus(@RequestBody ProjectStatusRequest.Create request) {
     return projectStatusService.createStatus(request);
   }
 
   @DeleteMapping("/delete/{statusId}")
-  public Map<String, String> deletePriority(UUID statusId) {
+  public Map<String, String> deleteStatus(UUID statusId) {
     return projectStatusService.deleteStatus(statusId);
   }
 
