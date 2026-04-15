@@ -55,7 +55,7 @@ const UserManagement: React.FC = () => {
       } else {
         toast.error("Failed to load users")
       }
-    } catch (err) {
+    } catch {
       toast.error("Network error while loading users")
     } finally {
       setLoading(false)
@@ -112,7 +112,7 @@ const UserManagement: React.FC = () => {
         const data = await res.json()
         setEmployees(data.employees || [])
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to load employee list")
     }
   }, [])
@@ -167,7 +167,7 @@ const UserManagement: React.FC = () => {
       } else {
         toast.error("Failed to create user. Ensure Employee ID is valid.")
       }
-    } catch (err) {
+    } catch {
       toast.error("Network error")
     }
   }

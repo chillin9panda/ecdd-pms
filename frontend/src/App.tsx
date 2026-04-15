@@ -98,7 +98,41 @@ const App: React.FC = () => {
     localStorage.setItem("role", role)
   }
   if (isInitializing) {
-    return <h1>Loading</h1> // Replace with animation
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center p-4">
+        <div className="text-center space-y-6">
+          {/* Animated Logo/Icon */}
+          <div className="relative">
+            <div className="w-20 h-20 mx-auto bg-gradient-to-r from-blue-600 to-green-600 rounded-2xl flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center">
+                <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+              </div>
+            </div>
+            {/* Pulsing rings */}
+            <div className="absolute inset-0 rounded-2xl border-2 border-blue-200 animate-ping"></div>
+            <div className="absolute inset-2 rounded-xl border border-green-200 animate-pulse"></div>
+          </div>
+
+          {/* Loading Text */}
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold text-gray-900">ECDD Project Management</h1>
+            <p className="text-gray-600 animate-pulse">Initializing your workspace...</p>
+          </div>
+
+          {/* Progress Dots */}
+          <div className="flex justify-center space-x-2">
+            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
+            <div className="w-2 h-2 bg-green-600 rounded-full animate-bounce" style={{ animationDelay: '0.15s' }}></div>
+            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }}></div>
+          </div>
+
+          {/* Organization Name */}
+          <div className="pt-4 border-t border-gray-200">
+            <p className="text-sm text-gray-500">Empowering Communities, Driving Development</p>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (

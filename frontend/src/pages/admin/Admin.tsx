@@ -3,10 +3,12 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import ResponsiveLayout from "../../layout/ResponsiveLayout"
 import Dashboard from "./Dashboard"
 import UserManagement from "./UserManagement"
+import EmployeeManagement from "./EmployeeManagement"
+import CreateEmployee from "./CreateEmployee"
 import UserDetailsPage from "./UserDetailsPage"
 import SystemLogs from "./SystemLogs"
 import { organizationName } from "../../config/Constants"
-import { History, LayoutDashboard, UserCog } from "lucide-react"
+import { History, LayoutDashboard, UserCog, Users } from "lucide-react"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -22,7 +24,7 @@ const Admin: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
       href: "/admin/dashboard",
     },
     {
-      icon: <UserCog size={18} strokeWidth={2.5} />,
+      icon: <Users size={18} strokeWidth={2.5} />,
       label: "Employees",
       href: "/admin/employees",
     },
@@ -57,7 +59,8 @@ const Admin: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
-        <Route path="employees" element={<UserManagement />} />
+        <Route path="employees" element={<EmployeeManagement />} />
+        <Route path="employees/create" element={<CreateEmployee />} />
         <Route path="employees/:employeeId" element={<UserDetailsPage />} />
         <Route path="users" element={<UserManagement />} />
         <Route path="users/:userId" element={<UserDetailsPage />} />
