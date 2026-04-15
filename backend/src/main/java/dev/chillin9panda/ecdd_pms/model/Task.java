@@ -3,6 +3,7 @@ package dev.chillin9panda.ecdd_pms.model;
 import java.time.LocalDateTime;
 
 import dev.chillin9panda.ecdd_pms.model.BaseLookup.ProjectAndTaskBase;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -23,13 +24,18 @@ public class Task extends ProjectAndTaskBase {
   @JoinColumn(name = "task_status_id")
   private TaskStatus status;
 
-  public Task() {
+  @Column(name = "priority")
+  private String priority;
+
+  public String getPriority() {
+    return priority;
   }
 
   public Task(String name, String description, String scope, LocalDateTime deadline, LocalDateTime startDate,
-      TaskStatus status, Project project, User createdBy) {
+      TaskStatus status, String priority, Project project, User createdBy) {
     this.status = status;
     this.project = project;
+    this.priority = priority;
     this.setName(name);
     this.setDescription(description);
     this.setScope(scope);
@@ -53,6 +59,13 @@ public class Task extends ProjectAndTaskBase {
 
   public void setStatus(TaskStatus status) {
     this.status = status;
+  }
+
+  public void setPriority(String priority) {
+    this.priority = priority;
+  }
+
+  public Task() {
   }
 
 }

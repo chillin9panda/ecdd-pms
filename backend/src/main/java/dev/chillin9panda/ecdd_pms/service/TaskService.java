@@ -86,6 +86,7 @@ public class TaskService {
             request.deadline(),
             request.startDate(),
             status,
+            request.priority(),
             project,
             securityUtil.getLoggedInUser()));
 

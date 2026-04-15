@@ -38,7 +38,6 @@ public class LoginAttemptService {
   public void addEntry(LoginAttemptRequest.AddEntry request) {
     loginAttemptRepository.save(
         new LoginAttempt(
-            request.device(),
             request.user(),
             request.inputIdentity(),
             deviceUtils.getClientIpAddress(request.request()),

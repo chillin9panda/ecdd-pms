@@ -9,7 +9,7 @@ dateOfBirth: date
 phoneNumber: string    
 email: string    
 address: string    
-beneficiaryType: uuid: fk->BeneficiaryType.id    
+beneficiaryType: string
 isDisabled: boolean  
 isActive: boolean    
 isDeleted: boolean    
