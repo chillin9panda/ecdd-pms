@@ -60,4 +60,9 @@ public class EmployeeController {
   public EmployeeResponse.EmployeesMinimal getEmployeesMinimal() {
     return employeeService.getEmployeesMinimal();
   }
+
+  @GetMapping("/non-users")
+  public EmployeeResponse.EmployeesMinimal getNonUsers() {
+    return employeeService.getNonUsers();
+  }
 }

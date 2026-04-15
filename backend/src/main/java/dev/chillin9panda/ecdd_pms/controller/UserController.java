@@ -51,7 +51,7 @@ public class UserController {
     return userService.deleteUserById(userId);
   }
 
-  @PostMapping("/block/{user}")
+  @PostMapping("/block/{userId}")
   public Map<String, String> blockUser(
       @RequestBody UserRequest.Block request,
       @PathVariable UUID userId) {

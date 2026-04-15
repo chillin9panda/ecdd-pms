@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,7 +19,7 @@ import dev.chillin9panda.ecdd_pms.model.User;
 public interface UserRepository extends JpaRepository<User, UUID> {
   boolean existsByUsername(String username);
 
-  boolean existsByEmployee(Employee employee);
+  boolean existsByEmployeeAndIsDeleted(Employee employee, boolean isDeleted);
 
   Optional<User> findByUsernameAndIsDeleted(String username, boolean isDeleted);
 
@@ -27,4 +28,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
   Page<User> findByIsDeleted(boolean isDeleted, Pageable pageable);
 
   Optional<User> findByEmployeeAndIsDeleted(Employee employee, boolean isDeleted);
+
+  List<User> findByUsernameStartingWith(String baseUsername);
 }
