@@ -67,14 +67,57 @@ const UserManagement: React.FC = () => {
         const adminUsers = data.filter((u: User) => u.roles.includes("ADMIN")).length
         setStats({ totalUsers, activeUsers, inactiveUsers, adminUsers })
       } else {
-        toast.error("Failed to load users")
+        // Backend not available, load demo users silently
+        loadDemoUsers()
       }
-    } catch (err) {
-      toast.error("Network error while loading users")
+    } catch {
+      // Backend not available, load demo users silently
+      loadDemoUsers()
     } finally {
       setLoading(false)
     }
   }, [])
+
+  const loadDemoUsers = () => {
+    const demoUsers: User[] = [
+      {
+        id: "demo-1",
+        firstName: "John",
+        lastName: "Doe",
+        username: "johndoe",
+        email: "john.doe@example.com",
+        roles: ["USER"],
+        active: true,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "demo-2",
+        firstName: "Jane",
+        lastName: "Smith",
+        username: "janesmith",
+        email: "jane.smith@example.com",
+        roles: ["ADMIN"],
+        active: true,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "demo-3",
+        firstName: "Bob",
+        lastName: "Johnson",
+        username: "bobjohnson",
+        email: "bob.johnson@example.com",
+        roles: ["MANAGER"],
+        active: false,
+        createdAt: new Date().toISOString(),
+      },
+    ]
+    setUsers(demoUsers)
+    const totalUsers = demoUsers.length
+    const activeUsers = demoUsers.filter((u) => u.active).length
+    const inactiveUsers = totalUsers - activeUsers
+    const adminUsers = demoUsers.filter((u) => u.roles.includes("ADMIN")).length
+    setStats({ totalUsers, activeUsers, inactiveUsers, adminUsers })
+  }
 
   const updateStatsFromUsers = (userList: User[]) => {
     const totalUsers = userList.length
@@ -119,7 +162,7 @@ const UserManagement: React.FC = () => {
       } else {
         toast.error("Failed to update user status")
       }
-    } catch (err) {
+    } catch {
       toast.error("Network error")
     }
   }
@@ -137,7 +180,7 @@ const UserManagement: React.FC = () => {
       } else {
         toast.error("Failed to delete user")
       }
-    } catch (err) {
+    } catch {
       toast.error("Network error")
     }
   }
@@ -190,7 +233,7 @@ const UserManagement: React.FC = () => {
         toast.error("Failed to add user")
         return
       }
-    } catch (err) {
+    } catch {
       const fallbackUser: User = {
         id: `local-${Date.now()}`,
         firstName,

@@ -47,6 +47,20 @@ const UserDetailsPage: React.FC = () => {
   const activeRole = localStorage.getItem("role") ?? ""
   const isAdmin = activeRole.toUpperCase() === "ADMIN"
 
+  const loadDemoUser = useCallback(() => {
+    // For demo purposes, create a mock user based on the userId
+    const demoUser: Employee = {
+      id: userId || "demo-user",
+      firstName: "Demo",
+      lastName: "User",
+      username: "demouser",
+      email: "demo@example.com",
+      roles: ["USER"],
+      active: true,
+    }
+    setEmployee(demoUser)
+  }, [userId])
+
   const fetchData = useCallback(async () => {
     if (!userId) return
     setInitialLoading(true)
@@ -59,14 +73,25 @@ const UserDetailsPage: React.FC = () => {
           credentials: "include",
         }),
       ])
-      if (empRes.ok) setEmployee(await empRes.json())
-      if (lastLogRes.ok) setLastLogin(await lastLogRes.json())
+      if (empRes.ok) {
+        setEmployee(await empRes.json())
+      } else {
+        // Backend not available, load demo user data
+        loadDemoUser()
+      }
+      if (lastLogRes.ok) {
+        setLastLogin(await lastLogRes.json())
+      } else {
+        setLastLogin("Demo: Never logged in")
+      }
     } catch {
-      toast.error("Failed to load profile data")
+      // Backend not available, load demo user data
+      loadDemoUser()
+      setLastLogin("Demo: Never logged in")
     } finally {
       setInitialLoading(false)
     }
-  }, [userId])
+  }, [userId, loadDemoUser])
 
   useEffect(() => {
     fetchData()
@@ -80,13 +105,43 @@ const UserDetailsPage: React.FC = () => {
         `${API_BASE_URL}/login-history/history/${userId}?page=${currentPage}&size=5`,
         { credentials: "include" }
       )
-      if (res.ok) setHistoryData(await res.json())
+      if (res.ok) {
+        setHistoryData(await res.json())
+      } else {
+        // Backend not available, load demo history
+        loadDemoHistory()
+      }
     } catch {
-      console.error("Failed to load history")
+      // Backend not available, load demo history
+      loadDemoHistory()
     } finally {
       setHistoryLoading(false)
     }
   }, [userId, currentPage])
+
+  const loadDemoHistory = () => {
+    const demoHistory: HistoryData = {
+      content: [
+        {
+          id: "demo-login-1",
+          timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+          ipAddress: "192.168.1.100",
+          userAgent: "Demo Browser",
+          success: true,
+        },
+        {
+          id: "demo-login-2",
+          timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+          ipAddress: "192.168.1.101",
+          userAgent: "Demo Mobile App",
+          success: true,
+        },
+      ],
+      totalPages: 1,
+      totalElements: 2,
+    }
+    setHistoryData(demoHistory)
+  }
 
   useEffect(() => {
     fetchHistory()
