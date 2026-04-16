@@ -15,6 +15,8 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.stereotype.Component;
 
 import dev.chillin9panda.ecdd_pms.repository.UserRepository;
+import dev.chillin9panda.ecdd_pms.request.LoginAttemptRequest;
+import dev.chillin9panda.ecdd_pms.service.LoginAttemptService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.ObjectMapper;
@@ -26,12 +28,15 @@ import tools.jackson.databind.ObjectMapper;
 public class LoginSuccessHandler implements AuthenticationSuccessHandler {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
-  // private final LoginHistoryService loginHistoryService;
+  private final LoginAttemptService loginAttemptService;
 
-  public LoginSuccessHandler(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+  public LoginSuccessHandler(
+      UserRepository userRepository,
+      PasswordEncoder passwordEncoder,
+      LoginAttemptService loginAttemptService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
-    // this.loginHistoryService = loginHistoryService;
+    this.loginAttemptService = loginAttemptService;
   }
 
   @Value("${app.security.default-password}")
@@ -65,6 +70,11 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
     response.setStatus(HttpStatus.OK.value());
     new ObjectMapper().writeValue(response.getWriter(), responseBody);
 
-    // loginHistoryService.addLoginEntry(employee, request);
+    loginAttemptService.addEntry(
+        new LoginAttemptRequest.AddEntry(
+            user,
+            null,
+            true,
+            request));
   }
 }

@@ -8,6 +8,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.stereotype.Component;
 
+import dev.chillin9panda.ecdd_pms.request.LoginAttemptRequest;
+import dev.chillin9panda.ecdd_pms.service.LoginAttemptService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.ObjectMapper;
@@ -17,6 +19,12 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Component
 public class LoginFailureHandler implements AuthenticationFailureHandler {
+  private final LoginAttemptService loginAttemptService;
+
+  public LoginFailureHandler(LoginAttemptService loginAttemptService) {
+    this.loginAttemptService = loginAttemptService;
+  }
+
   @Override
   public void onAuthenticationFailure(HttpServletRequest request,
       HttpServletResponse response,
@@ -28,5 +36,13 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     response.setContentType("application/json");
     new ObjectMapper().writeValue(response.getWriter(), errorBody);
+
+    // TODO: get username, find by username and pass that user and inputstring
+    loginAttemptService.addEntry(
+        new LoginAttemptRequest.AddEntry(
+            null,
+            null,
+            false,
+            request));
   }
 }

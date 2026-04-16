@@ -75,7 +75,6 @@ public class LoginAttemptService {
 
     var attempts = page.map(
         attempt -> new LoginAttemptResponse.LoginAttempt(
-            attempt.getInputIdentity(),
             attempt.getIpAddress(),
             attempt.isSuccess(),
             attempt.getAttemptDate()));

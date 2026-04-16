@@ -34,10 +34,10 @@ public class LoginAttempt {
   @Column(name = "ip_address")
   private String ipAddress;
 
-  @Column(name = "isSuccess")
+  @Column(name = "is_success")
   private boolean isSuccess;
 
-  @Column(name = "attemptDate", nullable = false, updatable = false)
+  @Column(name = "attempt_date", nullable = false, updatable = false)
   private LocalDateTime attemptDate;
 
   public LoginAttempt() {

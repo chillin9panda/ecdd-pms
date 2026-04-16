@@ -242,14 +242,17 @@ public class UserService {
         user.isBlocked(),
         user.getBlockReason(),
         user.getCreatedDate(),
-        List.of(
-            Map.of("userId", user.getCreatedBy().getId().toString()),
-            Map.of("username", user.getCreatedBy().getUsername())),
+        null == user.getBlockedBy()
+            ? null
+            : List.of(
+                Map.of("userId", user.getCreatedBy().getId().toString()),
+                Map.of("username", user.getCreatedBy().getUsername())),
         user.getBlockedDate(),
-        List.of(
-            Map.of("userId", user.getBlockedBy().getId().toString()),
-            Map.of("username", user.getBlockedBy().getUsername())));
-
+        null == user.getBlockedBy()
+            ? null
+            : List.of(
+                Map.of("userId", user.getBlockedBy().getId().toString()),
+                Map.of("username", user.getBlockedBy().getUsername())));
   }
 
   public UserResponse.GetUsers getUsers(Pageable pageable) {
