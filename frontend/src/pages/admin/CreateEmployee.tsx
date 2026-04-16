@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useState, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { API_BASE_URL } from "../../config/api"
 import { organizationName } from "../../config/Constants"
 import { toast } from "sonner"
+import { Check, Plus, X } from "lucide-react"
 
 interface DisabilityType {
   id: string
@@ -11,7 +12,7 @@ interface DisabilityType {
 
 const CreateEmployee: React.FC = () => {
   const navigate = useNavigate()
-  const [title, setTitle] = useState("Mr")
+  const [title, setTitle] = useState("")
   const [firstName, setFirstName] = useState("")
   const [middleName, setMiddleName] = useState("")
   const [lastName, setLastName] = useState("")
@@ -25,30 +26,48 @@ const CreateEmployee: React.FC = () => {
   const [selectedDisabilityTypeIds, setSelectedDisabilityTypeIds] = useState<string[]>([])
   const [isUser, setIsUser] = useState(false)
   const [saving, setSaving] = useState(false)
-
-  const titleSuggestions = ["Mr", "Mrs", "Miss", "Ms", "Dr", "Prof", "Eng", "Sir"]
+  const [loadingDisabilities, setLoadingDisabilities] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [newTypeName, setNewTypeName] = useState<string>("");
+  const [newTypeDescription, setNewTypeDescription] = useState<string>("");
+  const [isAddingType, setIsAddingType] = useState<boolean>(false);
 
   useEffect(() => {
     document.title = `${organizationName} | Create Employee`
   }, [])
 
-  const fetchDisabilityTypes = async () => {
+  const fetchDisabilityTypes = useCallback(async () => {
+    setLoadingDisabilities(true)
     try {
       const res = await fetch(`${API_BASE_URL}/DisabilityType/minimal`, {
         credentials: "include",
       })
       if (res.ok) {
-        const data: DisabilityType[] = await res.json()
-        setDisabilityTypes(data || [])
+        const data = await res.json()
+        const list = data?.disabilityTypesMinimal || (Array.isArray(data) ? data : [])
+        setDisabilityTypes(list)
       }
-    } catch {
+    } catch (err) {
       toast.error("Unable to load disability types")
+    } finally {
+      setLoadingDisabilities(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
-    fetchDisabilityTypes()
-  }, [])
+    if (isDisabled && disabilityTypes.length === 0) {
+      fetchDisabilityTypes()
+    }
+    if (!isDisabled) {
+      setSelectedDisabilityTypeIds([])
+    }
+  }, [isDisabled, fetchDisabilityTypes, disabilityTypes.length])
+
+  const toggleDisability = (id: string) => {
+    setSelectedDisabilityTypeIds(prev =>
+      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+    )
+  }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -102,6 +121,42 @@ const CreateEmployee: React.FC = () => {
     }
   }
 
+  const handleAddDisabilityType = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    if (!newTypeName.trim()) {
+      toast.error("Name is required");
+      return;
+    }
+
+    setIsAddingType(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/DisabilityType/create`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newTypeName,
+          desctiption: newTypeDescription
+        }),
+      });
+
+      if (res.ok) {
+        toast.success("New disability type added");
+        setNewTypeName("");
+        setNewTypeDescription("");
+        setIsModalOpen(false);
+        fetchDisabilityTypes();
+      } else {
+        const errorData = await res.text();
+        toast.error(errorData || "Failed to add disability type");
+      }
+    } catch (err) {
+      toast.error("Network error while adding type");
+    } finally {
+      setIsAddingType(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
@@ -125,17 +180,10 @@ const CreateEmployee: React.FC = () => {
           <label className="space-y-2 text-sm text-gray-700">
             <span className="font-medium">Title</span>
             <input
-              list="title-options"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-800/20"
-              placeholder="Enter title"
             />
-            <datalist id="title-options">
-              {titleSuggestions.map((suggestion) => (
-                <option key={suggestion} value={suggestion} />
-              ))}
-            </datalist>
           </label>
 
           <label className="space-y-2 text-sm text-gray-700">
@@ -226,7 +274,7 @@ const CreateEmployee: React.FC = () => {
 
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-center gap-3 text-sm text-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isDisabled}
@@ -235,7 +283,7 @@ const CreateEmployee: React.FC = () => {
               />
               Employee has a disability
             </label>
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-center gap-3 text-sm text-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isUser}
@@ -246,34 +294,108 @@ const CreateEmployee: React.FC = () => {
             </label>
           </div>
 
-          {isDisabled && disabilityTypes.length > 0 && (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <label className="space-y-2 text-sm text-gray-700">
-                <span className="font-medium">Disability Type</span>
-                <select
-                  multiple
-                  value={selectedDisabilityTypeIds}
-                  onChange={(e) => {
-                    const selected = Array.from(e.target.selectedOptions, (option) => option.value)
-                    setSelectedDisabilityTypeIds(selected)
-                  }}
-                  className="w-full h-40 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-800/20"
-                >
-                  <option value="" disabled>
-                    Select disability types
-                  </option>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {isDisabled && (
+              <div className="space-y-3 animate-in fade-in slide-in-from-top-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-700">Select Disability Types</span>
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(true)}
+                    className="flex items-center gap-1 px-2 py-1 text-xs font-semibold text-green-800 hover:bg-green-50 rounded-lg transition-colors border border-transparent hover:border-green-200"
+                  >
+                    <Plus size={16} />
+                    Add New
+                  </button>
+                </div>
+
+                {/* The Button Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {disabilityTypes.map((type) => (
-                    <option key={type.id} value={type.id}>
+                    <button
+                      key={type.id}
+                      type="button"
+                      onClick={() => toggleDisability(type.id)}
+                      className={`flex items-center justify-between px-4 py-2 text-sm rounded-lg border transition-all ${selectedDisabilityTypeIds.includes(type.id)
+                        ? "bg-green-100 border-green-300 text-green-800"
+                        : "bg-white border-gray-200 text-gray-600 hover:border-green-200"
+                        }`}
+                    >
                       {type.name}
-                    </option>
+                      {selectedDisabilityTypeIds.includes(type.id) && <Check size={14} />}
+                    </button>
                   ))}
-                </select>
-              </label>
-            </div>
-          )}
+                </div>
+
+                {/* Empty state check */}
+                {!loadingDisabilities && disabilityTypes.length === 0 && (
+                  <p className="text-xs text-amber-600 italic py-2">No disability types found. Click "Add New" to create one.</p>
+                )}
+
+                {/* Modal Overlay */}
+                {isModalOpen && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
+                      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                        <h3 className="text-lg font-bold text-gray-900">New Disability Type</h3>
+                        <button
+                          onClick={() => setIsModalOpen(false)}
+                          className="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition"
+                        >
+                          <X size={20} />
+                        </button>
+                      </div>
+
+                      <div className="p-6 space-y-4">
+                        <div className="space-y-1">
+                          <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Type Name *</label>
+                          <input
+                            autoFocus
+                            value={newTypeName}
+                            onChange={(e) => setNewTypeName(e.target.value)}
+                            placeholder="e.g. Visual Impairment"
+                            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-800/20 focus:bg-white transition"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Description</label>
+                          <textarea
+                            value={newTypeDescription}
+                            onChange={(e) => setNewTypeDescription(e.target.value)}
+                            placeholder="Brief description of this category..."
+                            rows={3}
+                            className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-green-800/20 focus:bg-white transition resize-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-3 px-6 py-4 bg-gray-50/50 border-gray-100">
+                        <button
+                          type="button"
+                          onClick={() => setIsModalOpen(false)}
+                          className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 transition"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isAddingType || !newTypeName.trim()}
+                          onClick={handleAddDisabilityType}
+                          className="px-6 py-2 text-sm font-bold text-white bg-green-800 rounded-xl hover:bg-green-900 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-green-800/20"
+                        >
+                          {isAddingType ? "Adding..." : "Create Type"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end pt-6">
           <button
             type="button"
             onClick={() => navigate("/admin/employees")}
@@ -284,7 +406,8 @@ const CreateEmployee: React.FC = () => {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-green-800 rounded-lg hover:bg-green-900 transition disabled:cursor-not-allowed disabled:opacity-60"
+            className=
+            "inline-flex items-center justify-center px-5 py-2.5 text-sm font-medium text-white bg-green-800 rounded-lg hover:bg-green-900 transition disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Saving..." : "Create Employee"}
           </button>
