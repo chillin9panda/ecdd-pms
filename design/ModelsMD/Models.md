@@ -16,8 +16,6 @@
 - Project    
 - ProjectBeneficiaries    
 - ProjectAssignedTeams    
-- ProjectTypes    
-- ProjectAssignedType
 - ProjectBudgetEntry  
 - ProjectStatusChangeLog    
 - ProjectTimeLog    
