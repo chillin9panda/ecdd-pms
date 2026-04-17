@@ -20,9 +20,9 @@ interface UserDetail {
 }
 
 interface LoginAttempt {
-  ipAddress: string;
-  attemptDate: string;
-  status: 'SUCCESS' | 'FAILED';
+  ipAddress: string
+  attemptDate: string
+  isSuccess: boolean
 }
 
 const UserAdmin = () => {
@@ -49,7 +49,10 @@ const UserAdmin = () => {
       ]);
 
       if (userRes.ok) setUserData(await userRes.json());
-      if (securityRes.ok) setLoginHistory(await securityRes.json());
+      if (securityRes.ok) {
+        const data = await securityRes.json();
+        setLoginHistory(data.loginAttempts || []);
+      }
     } catch (err) {
       toast.error("Failed to load user information");
     } finally {
@@ -241,7 +244,12 @@ const UserAdmin = () => {
               </thead>
               <tbody className="divide-y divide-gray-50">
                 {loginHistory.map((log, idx) => (
-                  <LoginRow key={idx} ip={log.ipAddress} date={log.attemptDate} status={log.status} />
+                  <LoginRow
+                    key={idx}
+                    ip={log.ipAddress}
+                    date={log.attemptDate}
+                    status={log.isSuccess ? 'SUCCESS' : 'FAILED'}
+                  />
                 ))}
               </tbody>
             </table>
