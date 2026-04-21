@@ -51,11 +51,11 @@ public class UserController {
     return userService.deleteUserById(userId);
   }
 
-  @PostMapping("/block/{userId}")
-  public Map<String, String> blockUser(
+  @PostMapping("/toggle-block/{userId}")
+  public Map<String, String> toggleBlock(
       @RequestBody UserRequest.Block request,
       @PathVariable UUID userId) {
-    return userService.blockUser(request, userId);
+    return userService.toggleBlockUser(request, userId);
   }
 
   @PostMapping("/ChangeDefaultPassword")

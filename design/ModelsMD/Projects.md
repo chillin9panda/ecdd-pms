@@ -45,26 +45,6 @@ assignedBy: uuid: fk->Users.id
 removedBy: uuid: fk->Users.id  
 removedDate: DateTime  
   
-### ProjectTypes      
-id: uuid: pk  
-name: string  
-description: string  
-isDeleted: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deletedDate: DateTime  
-deletedBy: uuid: fk->Users.id  
-
-### ProjectTypeAssignments  
-id: uuid: pk
-project: uuid: fk->Project.id
-projectType: uuid: fk->ProjectTypes.id
-assignedDate: DateTime
-assignedBy: uuid: fk->Users.id
-isRemoved: boolean
-removedDate: DateTime
-removedBy: uuid: fk->Users.id
-  
 ### ProjectBudgetEntry  
 id: uuid: pk   
 entryType: enum(Addition, Deduction)  

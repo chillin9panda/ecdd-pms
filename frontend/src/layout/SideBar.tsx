@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react"
 import { Link, useLocation } from "react-router-dom"
-import { User, Bell, LogOut, RefreshCcw, ChevronRight } from "lucide-react"
+import { User, LogOut, RefreshCcw, ChevronRight } from "lucide-react"
 import { handleLogout } from "../components/auth/Logout"
 import LoadingScreen from "../components/common/LoadingScreen"
 import { organizationName } from "../config/Constants"

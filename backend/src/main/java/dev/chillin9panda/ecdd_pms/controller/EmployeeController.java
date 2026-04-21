@@ -62,7 +62,7 @@ public class EmployeeController {
   }
 
   @GetMapping("/non-users")
-  public EmployeeResponse.EmployeesMinimal getNonUsers() {
-    return employeeService.getNonUsers();
+  public EmployeeResponse.EmployeesMinimal getEmployeesNonUsers() {
+    return employeeService.getEmployeesMinimal();
   }
 }

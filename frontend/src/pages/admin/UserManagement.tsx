@@ -4,6 +4,7 @@ import { organizationName } from "../../config/Constants"
 import { API_BASE_URL } from "../../config/api"
 import { Search, UserPlus, RefreshCw, Trash2, UserCheck, UserX, Info } from "lucide-react"
 import { toast } from "sonner"
+import { ConfirmationModal } from "../../components/common/ConfirmationModal"
 
 interface User {
   id: string
@@ -28,6 +29,13 @@ const UserManagement: React.FC = () => {
   const [employees, setEmployees] = useState<{ id: string, name: string }[]>([])
   const [employeeSearch, setEmployeeSearch] = useState("")
   const [showDropdown, setShowDropdown] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [targetUserId, setTargetUserId] = useState<string | null>(null);
+
+  const openDeleteModal = (userId: string) => {
+    setTargetUserId(userId);
+    setIsModalOpen(true);
+  };
 
   const navigate = useNavigate()
 
@@ -47,7 +55,7 @@ const UserManagement: React.FC = () => {
       } else {
         toast.error("Failed to load users")
       }
-    } catch (err) {
+    } catch {
       toast.error("Network error while loading users")
     } finally {
       setLoading(false)
@@ -75,7 +83,7 @@ const UserManagement: React.FC = () => {
     const reason = user.isBlocked ? "Restoring access" : "Administrative block";
 
     try {
-      const res = await fetch(`${API_BASE_URL}/user/block/${user.id}`, {
+      const res = await fetch(`${API_BASE_URL}/user/toggle-block/${user.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -104,7 +112,7 @@ const UserManagement: React.FC = () => {
         const data = await res.json()
         setEmployees(data.employees || [])
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to load employee list")
     }
   }, [])
@@ -113,26 +121,30 @@ const UserManagement: React.FC = () => {
     if (isAddUserOpen) fetchEmployees()
   }, [isAddUserOpen, fetchEmployees])
 
+  const confirmDeletion = () => {
+    if (targetUserId) {
+      handleDeleteUser(targetUserId);
+    }
+  };
+
   const handleDeleteUser = async (userId: string) => {
-    if (!confirm("Are you sure you want to delete this user access?")) return
     try {
       const res = await fetch(`${API_BASE_URL}/user/delete/${userId}`, {
         method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
-      })
+      });
+
       if (res.ok) {
-        toast.success("User access removed successfully")
-        fetchUsers()
+        toast.success("User access removed successfully");
+        fetchUsers();
       } else {
-        toast.error("Failed to delete user")
+        toast.error("Failed to delete user");
       }
     } catch (err) {
-      toast.error("Network error")
+      toast.error("Network error");
     }
-  }
+  };
 
   const handleAddUser = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -155,7 +167,7 @@ const UserManagement: React.FC = () => {
       } else {
         toast.error("Failed to create user. Ensure Employee ID is valid.")
       }
-    } catch (err) {
+    } catch {
       toast.error("Network error")
     }
   }
@@ -341,7 +353,7 @@ const UserManagement: React.FC = () => {
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden overflow-x-auto">
         {loading ? (
           <div className="flex justify-center items-center py-20">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-800" />
@@ -395,7 +407,10 @@ const UserManagement: React.FC = () => {
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-gray-600 text-xs">
-                    {new Date(user.createdDate).toLocaleDateString()}
+                    {new Date(user.createdDate).toLocaleString('en-US', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2">
@@ -417,7 +432,7 @@ const UserManagement: React.FC = () => {
                         {!user.isBlocked ? <UserX size={16} /> : <UserCheck size={16} />}
                       </button>
                       <button
-                        onClick={() => handleDeleteUser(user.id)}
+                        onClick={() => openDeleteModal(user.id)}
                         className="p-1 text-gray-400 hover:text-red-600 transition-colors"
                         title="Delete User"
                       >
@@ -431,6 +446,17 @@ const UserManagement: React.FC = () => {
           </table>
         )}
       </div>
+
+      <>
+        <ConfirmationModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onConfirm={confirmDeletion}
+          title="Revoke Access?"
+          message="This action will mark the user as deleted. They will no longer be able to log into the PMS."
+        />
+      </>
+
     </div>
   )
 }
