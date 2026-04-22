@@ -1,7 +1,6 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -11,11 +10,8 @@ import org.springframework.stereotype.Service;
 import dev.chillin9panda.ecdd_pms.enums.TimeChanged;
 import dev.chillin9panda.ecdd_pms.model.Project;
 import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
-import dev.chillin9panda.ecdd_pms.repository.ProjectStatusRepository;
 import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
 import dev.chillin9panda.ecdd_pms.request.ProjectRequest;
-import dev.chillin9panda.ecdd_pms.request.ProjectStatusChangeLogRequest;
-import dev.chillin9panda.ecdd_pms.request.ProjectTimeChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.response.ProjectResponse;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import dev.chillin9panda.ecdd_pms.util.UserUtils;
@@ -28,35 +24,26 @@ import jakarta.transaction.Transactional;
 @Service
 public class ProjectService {
   private final ProjectRepository projectRepository;
-  private final ProjectStatusRepository projectStatusRepository;
-  private final ProjectStatusChangeLogService projectStatusChangeLogService;
   private final SecurityUtil securityUtil;
   private final UserUtils userUtils;
-  private final ProjectTimeChangeLogService projectTimeChangeLogService;
   private final TaskRepository taskRepository;
+  private final ChangeLogService changeLogService;
 
   public ProjectService(
       ProjectRepository projectRepository,
-      ProjectStatusChangeLogService projectStatusChangeLogService,
-      ProjectStatusRepository projectStatusRepository,
-      SecurityUtil securityUtil, UserUtils userUtils,
-      ProjectTimeChangeLogService projectTimeChangeLogService,
-      TaskRepository taskRepository) {
+      SecurityUtil securityUtil,
+      UserUtils userUtils,
+      TaskRepository taskRepository,
+      ChangeLogService changeLogService) {
     this.projectRepository = projectRepository;
-    this.projectStatusRepository = projectStatusRepository;
-    this.projectStatusChangeLogService = projectStatusChangeLogService;
     this.securityUtil = securityUtil;
     this.userUtils = userUtils;
-    this.projectTimeChangeLogService = projectTimeChangeLogService;
     this.taskRepository = taskRepository;
+    this.changeLogService = changeLogService;
   }
 
   @Transactional
   public Map<String, String> createProject(ProjectRequest.Create request) {
-    var projectStatus = projectStatusRepository
-        .findByIdAndIsDeleted(request.projectStatusId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Project status not found"));
-
     var project = projectRepository.save(
         new Project(
             request.name(),
@@ -64,33 +51,18 @@ public class ProjectService {
             request.scope(),
             request.deadline(),
             securityUtil.getLoggedInUser(),
-            projectStatus));
+            request.projectStatus()));
 
-    projectStatusChangeLogService.AddEntry(
-        new ProjectStatusChangeLogRequest.AddEntry(
-            project,
-            "new project",
-            null,
-            projectStatus));
+    changeLogService.changeStatus("New project", null, project, null, request.projectStatus());
 
     if (null != request.startDate()) {
-      projectTimeChangeLogService.addEntry(
-          new ProjectTimeChangeLogRequest.AddEntry(
-              project,
-              "New Project",
-              TimeChanged.START_TIME.toString(),
-              null,
-              request.startDate()));
+      changeLogService.changeTime("New Project", null, project, TimeChanged.START_TIME.toString(), null,
+          request.startDate());
     }
 
     if (null != request.deadline()) {
-      projectTimeChangeLogService.addEntry(
-          new ProjectTimeChangeLogRequest.AddEntry(
-              project,
-              "New Project",
-              TimeChanged.START_TIME.toString(),
-              null,
-              request.startDate()));
+      changeLogService.changeTime("New Project", null, project, TimeChanged.DEADLINE.toString(), null,
+          request.deadline());
     }
 
     return Map.of("message", "Project created");
@@ -106,8 +78,7 @@ public class ProjectService {
 
     var oldStatus = project.getStatus();
 
-    var newStatus = projectStatusRepository.findByIdAndIsDeleted(request.newStatusId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+    var newStatus = request.newStatus();
 
     if (oldStatus.equals(newStatus)) {
       throw new IllegalStateException("Cannot update status to itself");
@@ -116,12 +87,7 @@ public class ProjectService {
     project.setStatus(newStatus);
     projectRepository.save(project);
 
-    projectStatusChangeLogService.AddEntry(
-        new ProjectStatusChangeLogRequest.AddEntry(
-            project,
-            request.reason(),
-            oldStatus,
-            newStatus));
+    changeLogService.changeStatus(request.reason(), null, project, oldStatus, newStatus);
 
     return Map.of("message", "Project status updated");
   }
@@ -156,13 +122,7 @@ public class ProjectService {
 
     projectRepository.save(project);
 
-    projectTimeChangeLogService.addEntry(
-        new ProjectTimeChangeLogRequest.AddEntry(
-            project,
-            reason,
-            timeChanged.toString(),
-            current,
-            changeTo));
+    changeLogService.changeTime(reason, null, project, timeChanged.toString(), current, changeTo);
   }
 
   @Transactional
@@ -207,6 +167,7 @@ public class ProjectService {
     return Map.of("message", "Completion time updated");
   }
 
+  @Transactional
   public Map<String, String> completeProject(UUID projectId) {
     var project = projectRepository.findByIdAndIsDeleted(projectId, false)
         .orElseThrow(() -> new EntityNotFoundException("Project not found"));
@@ -215,9 +176,15 @@ public class ProjectService {
       throw new IllegalStateException("This project has incomplete tasks");
     }
 
+    var oldStatus = project.getStatus();
+    var completed = "Completed";
+
     project.setComplete(true);
+    project.setStatus(completed);
     project.setCompletedDate(LocalDateTime.now());
     projectRepository.save(project);
+
+    changeLogService.changeStatus("Project completion", null, project, oldStatus, completed);
 
     return Map.of("message", "Project completed");
   }
@@ -253,9 +220,7 @@ public class ProjectService {
         project.isComplete(),
         project.getCreatedDate(),
         userUtils.getUserIdAndUsernameMapped(project.getCreatedBy()),
-        List.of(
-            Map.of("id", project.getStatus().getId().toString()),
-            Map.of("name", project.getStatus().getName())));
+        project.getStatus());
   }
 
   public ProjectResponse.Projects getProjects(Pageable pageable) {
@@ -263,7 +228,7 @@ public class ProjectService {
         .map(p -> new ProjectResponse.Project(
             p.getId(),
             p.getName(),
-            p.getStatus().getName(),
+            p.getStatus(),
             p.getDeadline(),
             p.isComplete()));
 

@@ -1,7 +1,6 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -12,10 +11,7 @@ import dev.chillin9panda.ecdd_pms.enums.TimeChanged;
 import dev.chillin9panda.ecdd_pms.model.Task;
 import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
 import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
-import dev.chillin9panda.ecdd_pms.repository.TaskStatusRepository;
 import dev.chillin9panda.ecdd_pms.request.TaskRequest;
-import dev.chillin9panda.ecdd_pms.request.TaskStatusChangeLogRequest;
-import dev.chillin9panda.ecdd_pms.request.TaskTimeChangeLogRequest;
 import dev.chillin9panda.ecdd_pms.response.TaskResponse;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import dev.chillin9panda.ecdd_pms.util.UserUtils;
@@ -28,28 +24,22 @@ import jakarta.transaction.Transactional;
 @Service
 public class TaskService {
   private final TaskRepository taskRepository;
-  private final TaskStatusRepository taskStatusRepository;
   private final UserUtils userUtils;
   private final SecurityUtil securityUtil;
-  private final TaskStatusChangeLogService taskStatusChangeLogService;
-  private final TaskTimeChangeLogService taskTimeChangeLogService;
   private final ProjectRepository projectRepository;
+  private final ChangeLogService changeLogService;
 
   public TaskService(
       SecurityUtil securityUtil,
       TaskRepository taskRepository,
-      TaskStatusRepository taskStatusRepository,
       UserUtils userUtils,
-      TaskStatusChangeLogService taskStatusChangeLogService,
-      TaskTimeChangeLogService taskTimeChangeLogService,
-      ProjectRepository projectRepository) {
+      ProjectRepository projectRepository,
+      ChangeLogService changeLogService) {
     this.taskRepository = taskRepository;
-    this.taskStatusRepository = taskStatusRepository;
     this.userUtils = userUtils;
     this.securityUtil = securityUtil;
-    this.taskStatusChangeLogService = taskStatusChangeLogService;
-    this.taskTimeChangeLogService = taskTimeChangeLogService;
     this.projectRepository = projectRepository;
+    this.changeLogService = changeLogService;
   }
 
   @Transactional
@@ -73,10 +63,7 @@ public class TaskService {
       }
     }
 
-    var status = null != request.taskStatusId()
-        ? taskStatusRepository.findByIdAndIsDeleted(request.taskStatusId(), false)
-            .orElseThrow(() -> new EntityNotFoundException("Task status not found"))
-        : null;
+    var status = request.taskStatus();
 
     var task = taskRepository.save(
         new Task(
@@ -91,32 +78,19 @@ public class TaskService {
             securityUtil.getLoggedInUser()));
 
     if (null != status) {
-      taskStatusChangeLogService.addEntry(
-          new TaskStatusChangeLogRequest.AddEntry(
-              task,
-              "New task",
-              null,
-              status));
+      changeLogService.changeStatus("New task", task, null, null, status);
+    }
+
+    if (null != request.priority()) {
+      changeLogService.changePriority("New Task", task, null, null, request.priority());
     }
 
     if (null != request.startDate()) {
-      taskTimeChangeLogService.addEntry(
-          new TaskTimeChangeLogRequest.AddEntry(
-              task,
-              "New Task",
-              TimeChanged.START_TIME.toString(),
-              null,
-              request.startDate()));
+      changeLogService.changeTime("New task", task, null, TimeChanged.START_TIME.toString(), null, request.startDate());
     }
 
     if (null != request.deadline()) {
-      taskTimeChangeLogService.addEntry(
-          new TaskTimeChangeLogRequest.AddEntry(
-              task,
-              "New Task",
-              TimeChanged.START_TIME.toString(),
-              null,
-              request.startDate()));
+      changeLogService.changeTime("New task", task, null, TimeChanged.DEADLINE.toString(), null, request.deadline());
     }
 
     return Map.of("message", "Task created");
@@ -138,6 +112,7 @@ public class TaskService {
     return Map.of("message", "Task deleted");
   }
 
+  @Transactional
   public Map<String, String> changeStatus(TaskRequest.UpdateStatus request) {
     var task = taskRepository.findByIdAndIsDeleted(request.taskId(), false)
         .orElseThrow(() -> new EntityNotFoundException("Task not found"));
@@ -148,8 +123,7 @@ public class TaskService {
 
     var oldStatus = task.getStatus();
 
-    var newStatus = taskStatusRepository.findByIdAndIsDeleted(request.newStatusId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Task not found"));
+    var newStatus = request.newStatus();
 
     if (oldStatus.equals(newStatus)) {
       throw new IllegalStateException("Cannot update status to itself");
@@ -158,12 +132,7 @@ public class TaskService {
     task.setStatus(newStatus);
     taskRepository.save(task);
 
-    taskStatusChangeLogService.addEntry(
-        new TaskStatusChangeLogRequest.AddEntry(
-            task,
-            request.reason(),
-            oldStatus,
-            newStatus));
+    changeLogService.changeStatus(request.reason(), task, null, oldStatus, newStatus);
 
     return Map.of("message", "Task status updated");
   }
@@ -220,13 +189,7 @@ public class TaskService {
 
     taskRepository.save(task);
 
-    taskTimeChangeLogService.addEntry(
-        new TaskTimeChangeLogRequest.AddEntry(
-            task,
-            reason,
-            timeChanged.toString(),
-            current,
-            changeTo));
+    changeLogService.changeTime(reason, task, null, timeChanged.toString(), current, changeTo);
   }
 
   @Transactional
@@ -271,13 +234,20 @@ public class TaskService {
     return Map.of("message", "Completion time updated");
   }
 
+  @Transactional
   public Map<String, String> completeProject(UUID taskId) {
     var task = taskRepository.findByIdAndIsDeleted(taskId, false)
         .orElseThrow(() -> new EntityNotFoundException("Task not found"));
 
+    var oldStatus = task.getStatus();
+    var completed = "Completed";
+
     task.setComplete(true);
+    task.setStatus(completed);
     task.setCompletedDate(LocalDateTime.now());
     taskRepository.save(task);
+
+    changeLogService.changeStatus("Task Completed", task, null, oldStatus, completed);
 
     return Map.of("message", "Task completed");
   }
@@ -297,9 +267,8 @@ public class TaskService {
         task.isComplete(),
         task.getCreatedDate(),
         userUtils.getUserIdAndUsernameMapped(task.getCreatedBy()),
-        List.of(
-            Map.of("id", task.getStatus().getId().toString()),
-            Map.of("name", task.getStatus().getName())));
+        task.getStatus(),
+        task.getPriority());
   }
 
   public TaskResponse.Tasks getProjects(Pageable pageable) {
@@ -307,7 +276,7 @@ public class TaskService {
         .map(t -> new TaskResponse.Task(
             t.getId(),
             t.getName(),
-            t.getStatus().getName(),
+            t.getStatus(),
             t.getDeadline(),
             t.isComplete()));
 
@@ -316,5 +285,4 @@ public class TaskService {
         tasks.getTotalElements(),
         tasks.getTotalPages());
   }
-
 }

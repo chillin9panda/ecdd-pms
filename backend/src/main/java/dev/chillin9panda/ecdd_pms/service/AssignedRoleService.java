@@ -107,8 +107,8 @@ public class AssignedRoleService {
     return Map.of("message", "Roles assigned to user successfully");
   }
 
-  public Map<String, String> revokeRole(UUID userId, AssignedRoleRequest.RevokeRole request) {
-    var user = userRepository.findByIdAndIsDeleted(userId, false)
+  public Map<String, String> revokeRole(AssignedRoleRequest.RevokeRole request) {
+    var user = userRepository.findByIdAndIsDeleted(request.userId(), false)
         .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
     var role = roleRepository.findByIdAndIsActive(request.roleId(), true)
@@ -153,9 +153,11 @@ public class AssignedRoleService {
             List.of(
                 Map.of("id", ar.getRole().getId().toString()),
                 Map.of("name", ar.getRole().getName())),
-            List.of(
-                Map.of("id", ar.getAssignedBy().getId().toString()),
-                Map.of("username", ar.getAssignedBy().getUsername())),
+            null == ar.getAssignedBy()
+                ? null
+                : List.of(
+                    Map.of("id", ar.getAssignedBy().getId().toString()),
+                    Map.of("username", ar.getAssignedBy().getUsername())),
             ar.getAssignedDate()));
 
     return new AssignedRoleResponse.AssignedRoles(

@@ -41,6 +41,9 @@ public class ProjectAndTaskBase {
   @Column(name = "completed_date")
   private LocalDateTime completedDate;
 
+  @Column(name = "status")
+  private String status;
+
   @Column(name = "is_complete")
   private boolean isComplete;
 
@@ -166,6 +169,14 @@ public class ProjectAndTaskBase {
 
   public void setDeletedBy(User deletedBy) {
     this.deletedBy = deletedBy;
+  }
+
+  public String getStatus() {
+    return status;
+  }
+
+  public void setStatus(String status) {
+    this.status = status;
   }
 
 }

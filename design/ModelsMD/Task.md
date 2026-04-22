@@ -1,12 +1,3 @@
-### TaskStatus    
-id: uuid: pk  
-name: string  
-description: string  
-isActive: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deactivatedBy: uuid: fk->Users.id  
-  
 ### Task  
 id: uuid: pk  
 project: uuid: fk->Projects.id
@@ -22,7 +13,7 @@ createdDate: DateTime
 deletedDate: DateTime  
 createdBy: uuid: fk->Users.id  
 deletedBy: uuid: fk->Users.id  
-status: uuid: fk->TaskStatus.id  
+status: string
 
 ### TaskBeneficiaries    
 id: uuid: pk  
@@ -34,15 +25,6 @@ isActive: boolean
 removedDate: DateTime  
 removedBy: uuid: fk -> Users.id  
 
-### TaskStatusChangeLog    
-id: uuid: pk  
-task: uuid: fk->Tasks.id  
-reason: string  
-changedFrom: fk->TaskStatus.id  
-changedTo: fk->TaskStatus.id  
-changedBy: uuid: fk->Users.id  
-changedDate: DateTime  
-  
 ### TaskBudgetEntry  
 id: uuid: pk   
 entryType: enum(Addition, Deduction)  
@@ -50,19 +32,3 @@ amount: BigDecimal
 reason: string   
 createdDate: DateTime  
 createdBy: uuid: fk -> Users.id  
-  
-### TaskTimeChangeLog    
-id: uuid: pk  
-task: uuid: fk->Tasks.id  
-reason: string  
-changed: string  
-changedFrom: DateTime  
-changedTo: DateTime  
-changedBy: uuid: fk->Users.id  
-changedDate:DateTime   
-  
-### TaskDependencies  
-id: uuid
-predecessorTask: uuid: fk->Tasks.id
-successorTask: uuid: fk->Tasks.id
-dependencyType: enum (Finish to Start, Start to Start, Finish to Finish, Start to Finish)  

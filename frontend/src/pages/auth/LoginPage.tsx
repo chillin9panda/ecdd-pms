@@ -43,7 +43,11 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       onLoginSuccess(data.roles, data.success, data.isDefaultPassword)
     } catch (err) {
       console.error(err)
-      toast.error(err instanceof Error ? err.message : "Login Failed.")
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to reach backend. Make sure the server is running and CORS allows localhost:5174."
+      toast.error(message)
     } finally {
       setIsSubmitting(false)
     }

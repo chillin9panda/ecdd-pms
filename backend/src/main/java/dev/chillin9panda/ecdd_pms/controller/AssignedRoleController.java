@@ -41,10 +41,9 @@ public class AssignedRoleController {
     return assignedRoleService.assignRoles(userId, request);
   }
 
-  @DeleteMapping("/revoke/{userId}")
-  public Map<String, String> revokeRole(
-      @PathVariable UUID userId, @RequestBody AssignedRoleRequest.RevokeRole request) {
-    return assignedRoleService.revokeRole(userId, request);
+  @DeleteMapping("/revoke")
+  public Map<String, String> revokeRole(@RequestBody AssignedRoleRequest.RevokeRole request) {
+    return assignedRoleService.revokeRole(request);
   }
 
   @GetMapping("/roles/{userId}")

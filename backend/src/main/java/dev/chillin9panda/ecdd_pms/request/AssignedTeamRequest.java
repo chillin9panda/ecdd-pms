@@ -3,9 +3,9 @@ package dev.chillin9panda.ecdd_pms.request;
 import java.util.UUID;
 
 /**
- * ProjectAssignedTeamRequest
+ * AssignedTeamRequest
  */
-public class ProjectAssignedTeamRequest {
+public class AssignedTeamRequest {
   public record AssignTeam(UUID projectId, UUID teamId) {
   }
 }

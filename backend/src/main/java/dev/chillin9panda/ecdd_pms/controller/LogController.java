@@ -9,14 +9,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import dev.chillin9panda.ecdd_pms.response.ProjectStatusChangeLogResponse;
-import dev.chillin9panda.ecdd_pms.response.ProjectTimeChangeLogResponse;
-import dev.chillin9panda.ecdd_pms.response.TaskStatusChangeLogResponse;
-import dev.chillin9panda.ecdd_pms.response.TaskTimeChangeLogResponse;
-import dev.chillin9panda.ecdd_pms.service.ProjectStatusChangeLogService;
-import dev.chillin9panda.ecdd_pms.service.ProjectTimeChangeLogService;
-import dev.chillin9panda.ecdd_pms.service.TaskStatusChangeLogService;
-import dev.chillin9panda.ecdd_pms.service.TaskTimeChangeLogService;
+import dev.chillin9panda.ecdd_pms.response.ChangeLogResponse;
+import dev.chillin9panda.ecdd_pms.service.ChangeLogService;
 
 /**
  * LogController
@@ -24,48 +18,44 @@ import dev.chillin9panda.ecdd_pms.service.TaskTimeChangeLogService;
 @RestController
 @RequestMapping("/api/logs")
 public class LogController {
-  private final ProjectStatusChangeLogService projectStatusChangeLogService;
-  private final ProjectTimeChangeLogService projectTimeChangeLogService;
-  private final TaskStatusChangeLogService taskStatusChangeLogService;
-  private final TaskTimeChangeLogService taskTimeChangeLogService;
+  private final ChangeLogService changeLogService;
 
-  public LogController(
-      ProjectStatusChangeLogService projectStatusChangeLogService,
-      ProjectTimeChangeLogService projectTimeChangeLogService,
-      TaskStatusChangeLogService taskStatusChangeLogService,
-      TaskTimeChangeLogService taskTimeChangeLogService) {
-    this.projectStatusChangeLogService = projectStatusChangeLogService;
-    this.projectTimeChangeLogService = projectTimeChangeLogService;
-    this.taskStatusChangeLogService = taskStatusChangeLogService;
-    this.taskTimeChangeLogService = taskTimeChangeLogService;
+  public LogController(ChangeLogService changeLogService) {
+    this.changeLogService = changeLogService;
   }
 
   @GetMapping("/ProjectStatuses/{projectId}")
-  public ProjectStatusChangeLogResponse.Logs getProjectStatusLog(
+  public ChangeLogResponse.SPChangeLogs getProjectStatusLog(
       @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return projectStatusChangeLogService.getChangeLogs(projectId, pageable);
+    return changeLogService.getProjectStatusLog(projectId, pageable);
   }
 
   @GetMapping("/ProjectTimeChange/{projectId}")
-  public ProjectTimeChangeLogResponse.Logs getProjectTimeLogs(
+  public ChangeLogResponse.TimeChangeLogs getProjectTimeLogs(
       @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return projectTimeChangeLogService.getLogs(projectId, pageable);
+    return changeLogService.getProjectTimeLog(projectId, pageable);
   }
 
   @GetMapping("/TaskStatus/{taskId}")
-  public TaskStatusChangeLogResponse.Logs getTaskStatusLog(
+  public ChangeLogResponse.SPChangeLogs getTaskStatusLog(
       @PathVariable UUID taskId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return taskStatusChangeLogService.getChangeLogs(taskId, pageable);
+    return changeLogService.getTaskStatusLog(taskId, pageable);
   }
 
   @GetMapping("/TaskTimeChange/{taskId}")
-  public TaskTimeChangeLogResponse.Logs getTaskTimeLogs(
+  public ChangeLogResponse.TimeChangeLogs getTaskTimeLogs(
       @PathVariable UUID taskId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return taskTimeChangeLogService.getLogs(taskId, pageable);
+    return changeLogService.getTaskTimeLog(taskId, pageable);
   }
 
+  @GetMapping("/TaskPriority/{taskId}")
+  public ChangeLogResponse.SPChangeLogs getTaskPriorityLog(
+      @PathVariable UUID taskId,
+      @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
+    return changeLogService.getTaskPriorityLog(taskId, pageable);
+  }
 }

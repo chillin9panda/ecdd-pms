@@ -21,7 +21,6 @@ import dev.chillin9panda.ecdd_pms.request.IndividualDisabilityRequest;
 import dev.chillin9panda.ecdd_pms.response.EmployeeResponse;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import dev.chillin9panda.ecdd_pms.util.StringOperations;
-import dev.chillin9panda.ecdd_pms.util.UserUtils;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 

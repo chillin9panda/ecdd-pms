@@ -6,9 +6,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * ProjectAssignedTeamResponse
+ * AssignedTeamResponse
  */
-public class ProjectAssignedTeamResponse {
+public class AssignedTeamResponse {
   public record AssignedTeam(UUID id, List<Map<String, String>> team, boolean isRemoved,
       LocalDateTime removedDate, LocalDateTime assignedDate, List<Map<String, String>> assignedBy) {
   }

@@ -13,6 +13,6 @@ public class AssignedRoleRequest {
   public record AssignRoles(List<UUID> roleIds) {
   }
 
-  public record RevokeRole(UUID roleId) {
+  public record RevokeRole(UUID roleId, UUID userId) {
   }
 }

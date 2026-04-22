@@ -10,19 +10,22 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import dev.chillin9panda.ecdd_pms.model.Project;
-import dev.chillin9panda.ecdd_pms.model.ProjectAssignedTeam;
+import dev.chillin9panda.ecdd_pms.model.Task;
+import dev.chillin9panda.ecdd_pms.model.AssignedTeam;
 import dev.chillin9panda.ecdd_pms.model.Team;
 
 /**
- * ProjectAssignedTeamRepository
+ * AssignedTeamRepository
  */
 @Repository
-public interface ProjectAssignedTeamRepository extends JpaRepository<ProjectAssignedTeam, UUID> {
+public interface AssignedTeamRepository extends JpaRepository<AssignedTeam, UUID> {
   boolean existsByTeamAndProjectAndIsRemoved(Team team, Project project, boolean isRemoved);
 
-  Optional<ProjectAssignedTeam> findByIdAndIsRemoved(UUID id, boolean isRemoved);
+  Optional<AssignedTeam> findByIdAndIsRemoved(UUID id, boolean isRemoved);
 
-  Page<ProjectAssignedTeam> findAllByProject(Project project, Pageable pageable);
+  Page<AssignedTeam> findAllByProject(Project project, Pageable pageable);
 
-  List<ProjectAssignedTeam> findAllByTeamAndIsRemoved(Team team, boolean isRemoved);
+  Page<AssignedTeam> findAllByTask(Task task, Pageable pageable);
+
+  List<AssignedTeam> findAllByTeamAndIsRemoved(Team team, boolean isRemoved);
 }

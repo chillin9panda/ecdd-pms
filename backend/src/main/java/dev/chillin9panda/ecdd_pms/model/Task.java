@@ -20,10 +20,6 @@ public class Task extends ProjectAndTaskBase {
   @JoinColumn(name = "project_id")
   private Project project;
 
-  @ManyToOne
-  @JoinColumn(name = "task_status_id")
-  private TaskStatus status;
-
   @Column(name = "priority")
   private String priority;
 
@@ -32,8 +28,8 @@ public class Task extends ProjectAndTaskBase {
   }
 
   public Task(String name, String description, String scope, LocalDateTime deadline, LocalDateTime startDate,
-      TaskStatus status, String priority, Project project, User createdBy) {
-    this.status = status;
+      String status, String priority, Project project, User createdBy) {
+    this.setStatus(status);
     this.project = project;
     this.priority = priority;
     this.setName(name);
@@ -51,14 +47,6 @@ public class Task extends ProjectAndTaskBase {
 
   public void setProject(Project project) {
     this.project = project;
-  }
-
-  public TaskStatus getStatus() {
-    return status;
-  }
-
-  public void setStatus(TaskStatus status) {
-    this.status = status;
   }
 
   public void setPriority(String priority) {

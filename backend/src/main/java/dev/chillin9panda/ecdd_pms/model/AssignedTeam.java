@@ -14,23 +14,19 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 /**
- * ProjectTypeAssignment
+ * AssignedTeam
  */
 @Entity
-@Table(name = "project_assigned_types")
-public class ProjectAssignedType {
+@Table(name = "assigned_teams")
+public class AssignedTeam {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
   private UUID id;
 
   @ManyToOne
-  @JoinColumn(name = "project_id")
-  private Project project;
-
-  @ManyToOne
-  @JoinColumn(name = "project_type_id")
-  private ProjectType projectType;
+  @JoinColumn(name = "team_id")
+  private Team team;
 
   @Column(name = "is_removed")
   private boolean isRemoved;
@@ -42,19 +38,28 @@ public class ProjectAssignedType {
   @JoinColumn(name = "removed_by_id")
   private User removedBy;
 
-  @Column(name = "assigned_date", nullable = false, updatable = false)
+  @Column(name = "assigned_date")
   private LocalDateTime assignedDate;
 
   @ManyToOne
   @JoinColumn(name = "assigned_by_id")
   private User assignedBy;
 
-  public ProjectAssignedType() {
+  @ManyToOne
+  @JoinColumn(name = "project_id")
+  private Project project;
+
+  @ManyToOne
+  @JoinColumn(name = "task_id")
+  private Task task;
+
+  public AssignedTeam() {
   }
 
-  public ProjectAssignedType(Project project, ProjectType projectType, User assignedBy) {
+  public AssignedTeam(Project project, Task task, Team team, User assignedBy) {
+    this.task = task;
     this.project = project;
-    this.projectType = projectType;
+    this.team = team;
     this.assignedBy = assignedBy;
   }
 
@@ -72,20 +77,12 @@ public class ProjectAssignedType {
     this.id = id;
   }
 
-  public Project getProject() {
-    return project;
+  public Team getTeam() {
+    return team;
   }
 
-  public void setProject(Project project) {
-    this.project = project;
-  }
-
-  public ProjectType getProjectType() {
-    return projectType;
-  }
-
-  public void setProjectType(ProjectType projectType) {
-    this.projectType = projectType;
+  public void setTeam(Team team) {
+    this.team = team;
   }
 
   public boolean isRemoved() {
@@ -122,5 +119,21 @@ public class ProjectAssignedType {
 
   public void setAssignedBy(User assignedBy) {
     this.assignedBy = assignedBy;
+  }
+
+  public Project getProject() {
+    return project;
+  }
+
+  public void setProject(Project project) {
+    this.project = project;
+  }
+
+  public Task getTask() {
+    return task;
+  }
+
+  public void setTask(Task task) {
+    this.task = task;
   }
 }

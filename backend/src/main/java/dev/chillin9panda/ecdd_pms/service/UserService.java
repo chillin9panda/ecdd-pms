@@ -158,7 +158,7 @@ public class UserService {
     return Map.of("message", "User account deleted successfully");
   }
 
-  public Map<String, String> blockUser(UserRequest.Block request, UUID userId) {
+  public Map<String, String> toggleBlockUser(UserRequest.Block request, UUID userId) {
     var user = userRepository.findByIdAndIsDeleted(userId, false)
         .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
@@ -169,13 +169,22 @@ public class UserService {
     var loggedInUserOpt = securityUtil.getLoggedInUserOpt();
     var blockedBy = loggedInUserOpt.isPresent() ? loggedInUserOpt.get() : null;
 
-    user.setBlocked(true);
+    String message;
+    if (user.isBlocked()) {
+      user.setBlocked(false);
+      message = "User account unblocked successfully";
+
+    } else {
+      user.setBlocked(true);
+      message = "User account blocked successfully";
+    }
+
     user.setBlockReason(request.blockReason());
     user.setBlockedDate(LocalDateTime.now());
     user.setBlockedBy(blockedBy);
     userRepository.save(user);
 
-    return Map.of("message", "User account blocked successfully");
+    return Map.of("message", message);
   }
 
   public Map<String, String> changeDefaultPassword(UserRequest.ChangePassword request) {
@@ -233,14 +242,17 @@ public class UserService {
         user.isBlocked(),
         user.getBlockReason(),
         user.getCreatedDate(),
-        List.of(
-            Map.of("userId", user.getCreatedBy().getId().toString()),
-            Map.of("username", user.getCreatedBy().getUsername())),
+        null == user.getBlockedBy()
+            ? null
+            : List.of(
+                Map.of("userId", user.getCreatedBy().getId().toString()),
+                Map.of("username", user.getCreatedBy().getUsername())),
         user.getBlockedDate(),
-        List.of(
-            Map.of("userId", user.getBlockedBy().getId().toString()),
-            Map.of("username", user.getBlockedBy().getUsername())));
-
+        null == user.getBlockedBy()
+            ? null
+            : List.of(
+                Map.of("userId", user.getBlockedBy().getId().toString()),
+                Map.of("username", user.getBlockedBy().getUsername())));
   }
 
   public UserResponse.GetUsers getUsers(Pageable pageable) {

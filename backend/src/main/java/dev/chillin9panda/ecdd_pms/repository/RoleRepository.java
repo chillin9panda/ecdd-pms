@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,4 +19,6 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
   Optional<Role> findByNameAndIsActive(String name, boolean isActive);
 
   Optional<Role> findByIdAndIsActive(UUID id, boolean isActive);
+
+  List<Role> findAllByIsActive(boolean isActive);
 }
