@@ -11,8 +11,7 @@ import jakarta.validation.constraints.NotNull;
 public class TaskRequest {
   public record Create(
       @NotNull(message = "Project is required") UUID projectId,
-      UUID taskStatusId,
-      UUID taskPriorityId,
+      String taskStatus,
       @NotNull(message = "Name is required") String name,
       @NotNull(message = "Description is required") String description,
       @NotNull(message = "Scope is required") String scope,
@@ -24,13 +23,13 @@ public class TaskRequest {
   public record UpdateStatus(
       @NotNull(message = "task is required") UUID taskId,
       @NotNull(message = "reason is required") String reason,
-      @NotNull(message = "new status is required") UUID newStatusId) {
+      @NotNull(message = "new status is required") String newStatus) {
   }
 
   public record UpdatePriority(
       @NotNull(message = "task is required") UUID taskId,
       @NotNull(message = "reason is required") String reason,
-      @NotNull(message = "new priority is required") UUID newPriorityId) {
+      @NotNull(message = "new priority is required") String newPriority) {
   }
 
   public record UpdateTime(

@@ -25,17 +25,17 @@ public class TeamService {
   private final TeamRepository teamRepository;
   private final SecurityUtil securityUtil;
   private final TeamMemberRepository teamMemberRepository;
-  private final ProjectAssignedTeamService projectAssignedTeamService;
+  private final AssignedTeamService assignedTeamService;
 
   public TeamService(
       TeamRepository teamRepository,
       SecurityUtil securityUtil,
       TeamMemberRepository teamMemberRepository,
-      ProjectAssignedTeamService projectAssignedTeamService) {
+      AssignedTeamService assignedTeamService) {
     this.teamRepository = teamRepository;
     this.securityUtil = securityUtil;
     this.teamMemberRepository = teamMemberRepository;
-    this.projectAssignedTeamService = projectAssignedTeamService;
+    this.assignedTeamService = assignedTeamService;
   }
 
   public Map<String, String> createTeam(TeamRequest.Create request) {
@@ -60,7 +60,7 @@ public class TeamService {
     team.setDeletedBy(securityUtil.getLoggedInUser());
     teamRepository.save(team);
 
-    projectAssignedTeamService.onTeamDelete(team);
+    assignedTeamService.onTeamDelete(team);
 
     return Map.of("message", "Team deletion successfull");
   }

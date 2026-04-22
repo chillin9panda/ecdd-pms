@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import dev.chillin9panda.ecdd_pms.request.ProjectRequest;
 import dev.chillin9panda.ecdd_pms.response.ProjectResponse;
 import dev.chillin9panda.ecdd_pms.service.ProjectService;
+import jakarta.validation.Valid;
 
 /**
  * ProjectController
@@ -30,22 +31,22 @@ public class ProjectController {
   }
 
   @PostMapping("/create")
-  public Map<String, String> createProject(@RequestBody ProjectRequest.Create request) {
+  public Map<String, String> createProject(@Valid @RequestBody ProjectRequest.Create request) {
     return projectService.createProject(request);
   }
 
   @PostMapping("/change-status")
-  public Map<String, String> changeStatus(@RequestBody ProjectRequest.UpdateStatus request) {
+  public Map<String, String> changeStatus(@Valid @RequestBody ProjectRequest.UpdateStatus request) {
     return projectService.changeStatus(request);
   }
 
   @PostMapping("/change-deadline")
-  public Map<String, String> changeDeadline(@RequestBody ProjectRequest.UpdateTime request) {
+  public Map<String, String> changeDeadline(@Valid @RequestBody ProjectRequest.UpdateTime request) {
     return projectService.changeDeadline(request);
   }
 
   @PostMapping("/change-starttime")
-  public Map<String, String> changeStartTime(@RequestBody ProjectRequest.UpdateTime request) {
+  public Map<String, String> changeStartTime(@Valid @RequestBody ProjectRequest.UpdateTime request) {
     return projectService.changeStartTime(request);
   }
 

@@ -18,3 +18,16 @@ addedBy: fk->Users.id
 isRemoved: boolean  
 removedDate: DateTime  
 removedBy: fk->Users.id  
+
+### ProjectAssignedTeams      
+id: uuid: pk  
+team: uuid: fk->Teams.id  
+project: uuid: fk->Projects.id  
+task: uuid: fk->Task.id  
+user: uuid: fk->Users.id  
+isRemoved: boolean  
+assignedDate: DateTime  
+assignedBy: uuid: fk->Users.id  
+removedBy: uuid: fk->Users.id  
+removedDate: DateTime  
+  

@@ -14,11 +14,11 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 /**
- * ProjectAssignedTeam
+ * AssignedTeam
  */
 @Entity
-@Table(name = "project_assigned_teams")
-public class ProjectAssignedTeam {
+@Table(name = "assigned_teams")
+public class AssignedTeam {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id")
@@ -49,10 +49,15 @@ public class ProjectAssignedTeam {
   @JoinColumn(name = "project_id")
   private Project project;
 
-  public ProjectAssignedTeam() {
+  @ManyToOne
+  @JoinColumn(name = "task_id")
+  private Task task;
+
+  public AssignedTeam() {
   }
 
-  public ProjectAssignedTeam(Project project, Team team, User assignedBy) {
+  public AssignedTeam(Project project, Task task, Team team, User assignedBy) {
+    this.task = task;
     this.project = project;
     this.team = team;
     this.assignedBy = assignedBy;
@@ -122,5 +127,13 @@ public class ProjectAssignedTeam {
 
   public void setProject(Project project) {
     this.project = project;
+  }
+
+  public Task getTask() {
+    return task;
+  }
+
+  public void setTask(Task task) {
+    this.task = task;
   }
 }

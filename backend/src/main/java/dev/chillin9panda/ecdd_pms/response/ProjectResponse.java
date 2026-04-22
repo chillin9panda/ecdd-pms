@@ -11,7 +11,7 @@ import java.util.UUID;
 public class ProjectResponse {
   public record Detail(UUID id, String name, String description, String scope, LocalDateTime deadline,
       LocalDateTime startDate, LocalDateTime completedDate, boolean isComplete, LocalDateTime createdDate,
-      List<Map<String, String>> createdBy, List<Map<String, String>> projectStatus) {
+      List<Map<String, String>> createdBy, String projectStatus) {
   }
 
   public record Project(UUID id, String name, String status, LocalDateTime deadline,

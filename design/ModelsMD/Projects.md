@@ -1,13 +1,3 @@
-### ProjectStatus      
-id: uuid: pk  
-name: string  
-description: string  
-isDeleted: boolean  
-createdDate: DateTime  
-createdBy: uuid: fk->Users.id  
-deletedDate: DateTime  
-deletedBy: uuid: fk->Users.id  
-  
 ### Project      
 id: uuid: pk  
 name: string  
@@ -22,7 +12,7 @@ createdDate: DateTime
 deletedDate: DateTime  
 createdBy: uuid: fk->Users.id  
 deletedBy: uuid: fk->Users.id  
-status: uuid: fk->ProjectStatus.id  
+status: string
   
 ### ProjectBeneficiaries      
 id: uuid: pk  
@@ -33,17 +23,6 @@ assignedBy: uuid: fk -> Users.id
 isActive: boolean  
 removedDate: DateTime  
 removedBy: uuid: fk -> Users.id  
-  
-### ProjectAssignedTeams      
-id: uuid: pk  
-team: uuid: fk->Teams.id  
-project: uuid: fk->Projects.id  
-user: uuid: fk->Users.id  
-isRemoved: boolean  
-assignedDate: DateTime  
-assignedBy: uuid: fk->Users.id  
-removedBy: uuid: fk->Users.id  
-removedDate: DateTime  
   
 ### ProjectBudgetEntry  
 id: uuid: pk   
@@ -56,22 +35,3 @@ createdBy: uuid: fk -> Users.id
 isDeleted: boolean
 deletedDate: DateTime  
 deletedBy: uuid: fk -> Users.id  
-  
-### ProjectStatusChangeLog    
-id: uuid: pk  
-project: uuid: fk->Projects.id  
-reason: string  
-changedFrom: fk->ProjectStatus.id  
-changedTo: fk->ProjectStatus.id  
-changedBy: uuid: fk->Users.id  
-changedDate:DateTime  
-  
-### ProjectTimeChangeLog    
-id: uuid: pk  
-project: uuid: fk->Projects.id  
-reason: string  
-changed: string  
-changedFrom: DateTime  
-changedTo: DateTime  
-changedBy: uuid: fk->Users.id  
-changedDate:DateTime   

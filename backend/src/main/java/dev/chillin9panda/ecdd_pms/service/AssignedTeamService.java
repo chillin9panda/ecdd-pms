@@ -1,0 +1,164 @@
+package dev.chillin9panda.ecdd_pms.service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import dev.chillin9panda.ecdd_pms.exception.DuplicateEntryException;
+import dev.chillin9panda.ecdd_pms.model.AssignedTeam;
+import dev.chillin9panda.ecdd_pms.model.Team;
+import dev.chillin9panda.ecdd_pms.repository.AssignedTeamRepository;
+import dev.chillin9panda.ecdd_pms.repository.EmployeeRepository;
+import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
+import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
+import dev.chillin9panda.ecdd_pms.repository.TeamRepository;
+import dev.chillin9panda.ecdd_pms.request.AssignedTeamRequest;
+import dev.chillin9panda.ecdd_pms.response.AssignedTeamResponse;
+import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+
+/**
+ * AssignedTeamService
+ */
+@Service
+public class AssignedTeamService {
+  private final AssignedTeamRepository assignedTeamRepository;
+  private final ProjectRepository projectRepository;
+  private final SecurityUtil securityUtil;
+  private final TeamRepository teamRepository;
+  private final TaskRepository taskRepository;
+
+  public AssignedTeamService(
+      EmployeeRepository employeeRepository,
+      AssignedTeamRepository assignedTeamRepository,
+      ProjectRepository projectRepository,
+      SecurityUtil securityUtil,
+      TeamRepository teamRepository,
+      TaskRepository taskRepository) {
+    this.assignedTeamRepository = assignedTeamRepository;
+    this.projectRepository = projectRepository;
+    this.securityUtil = securityUtil;
+    this.teamRepository = teamRepository;
+    this.taskRepository = taskRepository;
+  }
+
+  public Map<String, String> assignTeamToProject(AssignedTeamRequest.AssignTeam request) {
+    var team = teamRepository.findByIdAndIsDeleted(request.teamId(), false)
+        .orElseThrow(() -> new EntityNotFoundException("Team not found"));
+
+    var project = projectRepository.findByIdAndIsDeleted(request.projectId(), false)
+        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+
+    if (project.isComplete()) {
+      throw new IllegalStateException("Cannot assign a team to a completed project");
+    }
+
+    if (assignedTeamRepository.existsByTeamAndProjectAndIsRemoved(team, project, false)) {
+      throw new DuplicateEntryException("This team already assigned to this project");
+    }
+
+    assignedTeamRepository.save(
+        new AssignedTeam(
+            project,
+            null,
+            team,
+            securityUtil.getLoggedInUser()));
+    return Map.of("message", "Team " + team.getName() + "assigned to project " + project.getName());
+  }
+
+  public Map<String, String> removeTeam(UUID assignedTeamId) {
+    var assignedTeam = assignedTeamRepository
+        .findByIdAndIsRemoved(assignedTeamId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Team not assigned to the project"));
+
+    if (assignedTeam.getProject().isComplete() || assignedTeam.getTask().isComplete()) {
+      throw new IllegalStateException("Cannot remove team from a completed activity");
+    }
+
+    if (assignedTeam.getProject().isDeleted()) {
+      throw new IllegalStateException("Project doesn't exist");
+    }
+
+    if (assignedTeam.getTask().isDeleted()) {
+      throw new IllegalStateException("Task doesn't exist");
+    }
+
+    assignedTeam.setRemoved(true);
+    assignedTeam.setRemovedBy(securityUtil.getLoggedInUser());
+    assignedTeam.setRemovedDate(LocalDateTime.now());
+
+    assignedTeamRepository.save(assignedTeam);
+
+    return Map.of("message", "Team removed from project");
+  }
+
+  @Transactional
+  protected void onTeamDelete(Team team) {
+    var assignedTeams = assignedTeamRepository.findAllByTeamAndIsRemoved(team, false);
+    if (assignedTeams.isEmpty()) {
+      return;
+    }
+
+    for (var assignedTeam : assignedTeams) {
+      assignedTeam.setRemoved(true);
+      assignedTeam.setRemovedBy(securityUtil.getLoggedInUser());
+      assignedTeam.setRemovedDate(LocalDateTime.now());
+      assignedTeamRepository.save(assignedTeam);
+    }
+  }
+
+  public AssignedTeamResponse.AssignedTeams getProjectAssignedTeams(UUID projectId, Pageable pageable) {
+    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
+        .orElseThrow(() -> new EntityNotFoundException("project not found"));
+
+    var projectAssignedTeams = assignedTeamRepository
+        .findAllByProject(project, pageable)
+        .map(p -> new AssignedTeamResponse.AssignedTeam(
+            p.getId(),
+            List.of(
+                Map.of("teamId", p.getTeam().getId().toString()),
+                Map.of("teamName", p.getTeam().getName())),
+            p.isRemoved(),
+            p.getRemovedDate(),
+            p.getAssignedDate(),
+            List.of(
+                Map.of("assignedById", p.getAssignedBy().getId().toString()),
+                Map.of("username", p.getAssignedBy().getUsername()))));
+
+    return new AssignedTeamResponse.AssignedTeams(
+        projectAssignedTeams.getContent(),
+        projectAssignedTeams.getTotalElements(),
+        projectAssignedTeams.getTotalPages());
+  }
+
+  public AssignedTeamResponse.AssignedTeams getTaskAssignedTeams(UUID taskId, Pageable pageable) {
+    var task = taskRepository.findByIdAndIsDeleted(taskId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Task not found"));
+
+    var projectAssignedTeams = assignedTeamRepository
+        .findAllByTask(task, pageable)
+        .map(p -> new AssignedTeamResponse.AssignedTeam(
+            p.getId(),
+            List.of(
+                Map.of("teamId", p.getTeam().getId().toString()),
+                Map.of("teamName", p.getTeam().getName())),
+            p.isRemoved(),
+            p.getRemovedDate(),
+            p.getAssignedDate(),
+            List.of(
+                Map.of("assignedById", p.getAssignedBy().getId().toString()),
+                Map.of("username", p.getAssignedBy().getUsername()))));
+
+    return new AssignedTeamResponse.AssignedTeams(
+        projectAssignedTeams.getContent(),
+        projectAssignedTeams.getTotalElements(),
+        projectAssignedTeams.getTotalPages());
+  }
+
+  // TODO: Assign team to task by getting teams assigned to parent project
+}

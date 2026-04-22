@@ -11,7 +11,7 @@ import java.util.UUID;
 public class TaskResponse {
   public record Detail(UUID id, String name, String description, String scope, LocalDateTime deadline,
       LocalDateTime startDate, LocalDateTime completedDate, boolean isComplete, LocalDateTime createdDate,
-      List<Map<String, String>> createdBy, List<Map<String, String>> taskStatus) {
+      List<Map<String, String>> createdBy, String taskStatus, String taskPriority) {
   }
 
   public record Task(UUID id, String name, String status, LocalDateTime deadline,
