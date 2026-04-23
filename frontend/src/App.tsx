@@ -11,6 +11,7 @@ import { SelectRoleOnLogin } from "./pages/auth/SelectRole"
 import Admin from "./pages/admin/Admin"
 import { API_BASE_URL } from "./config/api"
 import "./App.css"
+import ProjectCoordinator from "./pages/project_coordinator/ProjectCoordinator"
 
 interface AuthState {
   isAuthenticated: boolean
@@ -84,10 +85,16 @@ const App: React.FC = () => {
     switch (currentRole.toUpperCase()) {
       case "ADMIN":
         return "/admin/dashboard"
-      case "RECEPTIONIST":
-        return "/reception/dashboard"
-      case "MANAGER":
-        return "/manager/dashboard"
+      case "Finance Officer".toUpperCase():
+        return "/finance-officer/dashboard"
+      case "Finance Manager".toUpperCase():
+        return "/finance-manager/dashboard"
+      case "M&E Officer".toUpperCase():
+        return "/m_e-officer/dashboard"
+      case "Project Coordinator".toUpperCase():
+        return "/project-coordinator/dashboard"
+      case "Project Officer".toUpperCase():
+        return "/project-officer/dashboard"
       default:
         return "/login"
     }
@@ -97,13 +104,14 @@ const App: React.FC = () => {
     setAuth((prev) => ({ ...prev, activeRole: role }))
     localStorage.setItem("role", role)
   }
+
   if (isInitializing) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-green-50 flex items-center justify-center p-4">
         <div className="text-center space-y-6">
           {/* Animated Logo/Icon */}
           <div className="relative">
-            <div className="w-20 h-20 mx-auto bg-gradient-to-r from-blue-600 to-green-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <div className="w-20 h-20 mx-auto bg-linear-to-r from-blue-600 to-green-600 rounded-2xl flex items-center justify-center shadow-lg">
               <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center">
                 <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
               </div>
@@ -169,6 +177,25 @@ const App: React.FC = () => {
             )
           }
         />
+
+        {/* Project Coordinator routes */}
+        <Route
+          path="/project-coordinator/*"
+          element={
+            auth.isAuthenticated &&
+              (auth.activeRole
+                || auth.roles[0])?.toUpperCase() === "Project Coordinator".toUpperCase() ? (
+              <ProjectCoordinator
+                hasManyRoles={hasManyRoles}
+                roles={auth.roles}
+                onRoleSelect={handleRoleSelect}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
 
         <Route
           path="/select-role"
