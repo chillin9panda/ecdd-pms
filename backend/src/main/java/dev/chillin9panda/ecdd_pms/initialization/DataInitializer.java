@@ -46,7 +46,6 @@ public class DataInitializer implements ApplicationRunner {
 
   private List<String> roles = List.of(
       "Admin",
-      "Project Manager",
       "Project Coordinator",
       "Project Officer",
       "Finance Officer",

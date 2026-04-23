@@ -1,0 +1,59 @@
+import React, { useEffect } from "react"
+import { Routes, Route, Navigate } from "react-router-dom"
+import ResponsiveLayout from "../../layout/ResponsiveLayout"
+import Dashboard from "../admin/Dashboard"
+import { organizationName } from "../../config/Constants"
+import { FolderCog, LayoutDashboard, SquareKanban } from "lucide-react"
+import ProjectsPage from "./ProjectsPage"
+
+interface AdminProps {
+  hasManyRoles: boolean
+  roles: string[]
+  onRoleSelect: (role: string) => void
+}
+
+const ProjectCoordinator: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
+  const navItems = [
+    {
+      icon: <LayoutDashboard size={18} strokeWidth={2.5} />,
+      label: "Dashboard",
+      href: "/project-coordinator/dashboard",
+    },
+    {
+      icon: <FolderCog size={18} strokeWidth={2.5} />,
+      label: "Projects",
+      href: "/project-coordinator/projects",
+    },
+    {
+      icon: <SquareKanban size={18} strokeWidth={2.5} />,
+      label: "Report",
+      href: "/project-coordinator/reports",
+    },
+  ]
+
+  useEffect(() => {
+    document.title = `${organizationName} | Project-Coordinator`
+  }, [])
+
+  return (
+    <Routes>
+      <Route
+        element={
+          <ResponsiveLayout
+            navItems={navItems}
+            roleName="Project-Coordinator"
+            hasManyRoles={hasManyRoles}
+            roles={roles}
+            onRoleSelect={onRoleSelect}
+          />
+        }
+      >
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="projects" element={<ProjectsPage />} />
+      </Route>
+    </Routes>
+  )
+}
+
+export default ProjectCoordinator
