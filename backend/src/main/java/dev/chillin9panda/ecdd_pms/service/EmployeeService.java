@@ -235,4 +235,11 @@ public class EmployeeService {
             .toList());
   }
 
+  public long getTotalEmployeeCount() {
+    return employeeRepository.count();
+  }
+
+  public long getEmployeeCountByIsActive(boolean isActive) {
+    return employeeRepository.countByIsDeleted(isActive);
+  }
 }
