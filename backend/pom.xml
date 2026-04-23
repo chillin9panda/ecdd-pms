@@ -11,7 +11,7 @@
   </parent>
   <groupId>dev.chillin9panda</groupId>
   <artifactId>ecdd_pms</artifactId>
-  <version>0.2.5</version>
+  <version>0.2.6</version>
   <name>ecdd_pms</name>
   <description>AI Assisted project Managment System for ECDD</description>
   <url />

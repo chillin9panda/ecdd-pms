@@ -20,7 +20,7 @@ public class TeamResponse {
   public record Minimals(List<Minimal> teams) {
   }
 
-  public record Team(UUID id, String name, LocalDateTime creatdDate, boolean isActive) {
+  public record Team(UUID id, String name, LocalDateTime createdDate, boolean isActive) {
   }
 
   public record Teams(List<Team> teams, long totalElements, int totalPages) {
