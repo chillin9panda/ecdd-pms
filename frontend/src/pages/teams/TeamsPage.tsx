@@ -87,7 +87,7 @@ const TeamsPage = () => {
       if (response.ok) {
         setNewTeamName('')
         setIsModalOpen(false)
-        fetchData() // Refresh list and counts
+        fetchData()
       }
     } catch (error) {
       console.error("Error creating team:", error)

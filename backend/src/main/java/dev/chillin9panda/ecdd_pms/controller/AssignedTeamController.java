@@ -52,4 +52,18 @@ public class AssignedTeamController {
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return assignedTeamService.getTaskAssignedTeams(projectId, pageable);
   }
+
+  @GetMapping("/active-projects/{teamId}")
+  public AssignedTeamResponse.ActiveProjects getActiveProjects(
+      @PathVariable UUID teamId,
+      @PageableDefault(page = 0, size = 6, sort = "project.deadline") Pageable pageable) {
+    return assignedTeamService.getActiveProjects(teamId, pageable);
+  }
+
+  @GetMapping("/active-tasks/{teamId}")
+  public AssignedTeamResponse.ActiveTasks getActiveTasks(
+      @PathVariable UUID teamId,
+      @PageableDefault(page = 0, size = 6, sort = "task.deadline") Pageable pageable) {
+    return assignedTeamService.getActiveTasks(teamId, pageable);
+  }
 }

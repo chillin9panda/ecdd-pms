@@ -6,6 +6,7 @@ import { organizationName } from "../../config/Constants"
 import { FolderCog, LayoutDashboard, SquareKanban, Users } from "lucide-react"
 import ProjectsPage from "./ProjectsPage"
 import TeamsPage from "../teams/TeamsPage"
+import TeamDetails from "../teams/TeamDetails"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -58,7 +59,7 @@ const ProjectCoordinator: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleS
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="teams" element={<TeamsPage />} />
-        <Route path="team/:teamId" element={<TeamsPage />} />
+        <Route path="team/:teamId" element={<TeamDetails />} />
       </Route>
     </Routes>
   )

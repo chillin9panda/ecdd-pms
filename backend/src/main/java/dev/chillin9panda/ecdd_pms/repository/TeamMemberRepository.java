@@ -22,9 +22,15 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, UUID> {
 
   List<TeamMember> findAllByIsLeaderAndIsRemoved(boolean isLeader, boolean isRemoved);
 
+  List<TeamMember> findAllByTeamAndIsLeaderAndIsRemoved(Team team, boolean isLeader, boolean isRemoved);
+
+  List<TeamMember> findAllByTeamAndIsRemoved(Team team, boolean isRemoved);
+
   boolean existsByTeamAndEmployeeAndIsRemoved(Team team, Employee employee, boolean isRemoved);
 
   Optional<TeamMember> findByIdAndIsRemoved(UUID id, boolean isRemoved);
 
   Page<TeamMember> findAllById(UUID id, Pageable pageable);
+
+  Page<TeamMember> findAllByTeam_Id(UUID teamId, Pageable pageable);
 }
