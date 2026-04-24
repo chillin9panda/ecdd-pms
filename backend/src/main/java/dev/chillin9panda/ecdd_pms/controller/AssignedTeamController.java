@@ -39,14 +39,14 @@ public class AssignedTeamController {
     return assignedTeamService.removeTeam(assignedTeamId);
   }
 
-  @GetMapping("/assigned-teams/{projectId}")
+  @GetMapping("/assigned-project-teams/{projectId}")
   public AssignedTeamResponse.AssignedTeams getProjectAssignedTeams(
       @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return assignedTeamService.getProjectAssignedTeams(projectId, pageable);
   }
 
-  @GetMapping("/assigned-teams/{taskId}")
+  @GetMapping("/assigned-task-teams/{taskId}")
   public AssignedTeamResponse.AssignedTeams getTaskAssignedTeams(
       @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
