@@ -65,4 +65,14 @@ public class EmployeeController {
   public EmployeeResponse.EmployeesMinimal getEmployeesNonUsers() {
     return employeeService.getEmployeesMinimal();
   }
+
+  @GetMapping("/total-count")
+  public long getTotalEmployeeCount() {
+    return employeeService.getTotalEmployeeCount();
+  }
+
+  @GetMapping("/count/{status}")
+  public long getTotalEmployeeCount(@PathVariable boolean status) {
+    return employeeService.getEmployeeCountByIsActive(status);
+  }
 }

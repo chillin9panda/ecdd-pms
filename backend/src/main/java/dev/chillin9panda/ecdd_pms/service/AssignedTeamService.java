@@ -160,5 +160,42 @@ public class AssignedTeamService {
         projectAssignedTeams.getTotalPages());
   }
 
+  public AssignedTeamResponse.ActiveProjects getActiveProjects(UUID teamId, Pageable pageable) {
+    var team = teamRepository.findByIdAndIsDeleted(teamId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Team not found"));
+
+    var assignedTeams = assignedTeamRepository
+        .findAllByTeamAndIsRemovedAndProject_IsCompleteAndProject_IsDeletedAndProject_StartDateBeforeAndProject_StartDateIsNotNull(
+            team, false, false, false, LocalDateTime.now(), pageable)
+        .map(a -> new AssignedTeamResponse.ActiveProject(
+            a.getProject().getId(),
+            a.getProject().getName(),
+            a.getProject().getDeadline()));
+
+    return new AssignedTeamResponse.ActiveProjects(
+        assignedTeams.getContent(),
+        assignedTeams.getTotalElements(),
+        assignedTeams.getTotalPages());
+  }
+
+  public AssignedTeamResponse.ActiveTasks getActiveTasks(UUID teamId, Pageable pageable) {
+    var team = teamRepository.findByIdAndIsDeleted(teamId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Team not found"));
+
+    var assignedTeams = assignedTeamRepository
+        .findAllByTeamAndIsRemovedAndTask_IsCompleteAndTask_IsDeletedAndTask_StartDateBeforeAndTask_StartDateIsNotNull(
+            team, false, false, false, LocalDateTime.now(), pageable)
+        .map(a -> new AssignedTeamResponse.ActiveTask(
+            a.getTask().getId(),
+            a.getTask().getName(),
+            a.getTask().getPriority(),
+            a.getTask().getDeadline()));
+
+    return new AssignedTeamResponse.ActiveTasks(
+        assignedTeams.getContent(),
+        assignedTeams.getTotalElements(),
+        assignedTeams.getTotalPages());
+  }
+
   // TODO: Assign team to task by getting teams assigned to parent project
 }

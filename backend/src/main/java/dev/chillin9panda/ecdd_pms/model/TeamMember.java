@@ -55,10 +55,9 @@ public class TeamMember {
   public TeamMember() {
   }
 
-  public TeamMember(Employee employee, Team team, boolean isLeader, User addedBy) {
+  public TeamMember(Employee employee, Team team, User addedBy) {
     this.employee = employee;
     this.team = team;
-    this.isLeader = isLeader;
     this.addedBy = addedBy;
   }
 

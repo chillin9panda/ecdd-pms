@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react"
+import React, { useEffect, useState, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { organizationName } from "../../config/Constants"
 import { API_BASE_URL } from "../../config/api"
@@ -28,12 +28,37 @@ const EmployeeManagement: React.FC = () => {
   const [search, setSearch] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
+  const [counts, setCounts] = useState({
+    total: 0,
+    active: 0,
+    inactive: 0
+  })
   const pageSize = 10
 
   const navigate = useNavigate()
 
   useEffect(() => {
     document.title = `${organizationName} | Employee Management`
+  }, [])
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const [totalRes, activeRes, inactiveRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/employee/total-count`, { credentials: "include" }),
+        fetch(`${API_BASE_URL}/employee/count/true`, { credentials: "include" }),
+        fetch(`${API_BASE_URL}/employee/count/false`, { credentials: "include" })
+      ])
+
+      if (totalRes.ok && activeRes.ok && inactiveRes.ok) {
+        const total = await totalRes.json()
+        const active = await activeRes.json()
+        const inactive = await inactiveRes.json()
+
+        setCounts({ total, active, inactive })
+      }
+    } catch (error) {
+      console.error("Failed to fetch stats", error)
+    }
   }, [])
 
   const fetchEmployees = useCallback(async (page: number = 0) => {
@@ -59,16 +84,8 @@ const EmployeeManagement: React.FC = () => {
 
   useEffect(() => {
     fetchEmployees(0)
-  }, [fetchEmployees])
-
-  const stats = useMemo(
-    () => ({
-      total: employees.length,
-      emails: employees.filter((e) => Boolean(e.email)).length,
-      phones: employees.filter((e) => Boolean(e.phoneNumber)).length,
-    }),
-    [employees]
-  )
+    fetchStats()
+  }, [fetchEmployees, fetchStats])
 
   const filteredEmployees = employees.filter((e) => {
     return (
@@ -109,7 +126,7 @@ const EmployeeManagement: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Employee Management</h1>
           <p className="text-gray-600 mt-1">
-            Maintain employee records and departmental assignments
+            Maintain employee records
           </p>
         </div>
         <div className="mt-4 sm:mt-0">
@@ -125,7 +142,7 @@ const EmployeeManagement: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Total Workforce</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">{stats.total}</p>
+              <p className="text-3xl font-bold text-gray-900 mt-1">{counts.total}</p>
             </div>
             <div className="bg-blue-100 p-3 rounded-lg">
               <Users className="h-6 w-6 text-blue-600" />
@@ -137,7 +154,7 @@ const EmployeeManagement: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Active Status</p>
-              <p className="text-3xl font-bold text-green-600 mt-1">{stats.emails}</p>
+              <p className="text-3xl font-bold text-green-600 mt-1">{counts.active}</p>
             </div>
             <div className="bg-green-100 p-3 rounded-lg">
               <UserCheck className="h-6 w-6 text-green-600" />
@@ -149,7 +166,7 @@ const EmployeeManagement: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-gray-600">Offboarded/Inactive</p>
-              <p className="text-3xl font-bold text-red-600 mt-1">{stats.phones}</p>
+              <p className="text-3xl font-bold text-red-600 mt-1">{counts.inactive}</p>
             </div>
             <div className="bg-red-100 p-3 rounded-lg">
               <UserX className="h-6 w-6 text-red-600" />

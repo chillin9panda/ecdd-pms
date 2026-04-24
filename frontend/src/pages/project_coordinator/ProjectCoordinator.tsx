@@ -3,8 +3,10 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import ResponsiveLayout from "../../layout/ResponsiveLayout"
 import Dashboard from "../admin/Dashboard"
 import { organizationName } from "../../config/Constants"
-import { FolderCog, LayoutDashboard, SquareKanban } from "lucide-react"
+import { FolderCog, LayoutDashboard, SquareKanban, Users } from "lucide-react"
 import ProjectsPage from "./ProjectsPage"
+import TeamsPage from "../teams/TeamsPage"
+import TeamDetails from "../teams/TeamDetails"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -23,6 +25,11 @@ const ProjectCoordinator: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleS
       icon: <FolderCog size={18} strokeWidth={2.5} />,
       label: "Projects",
       href: "/project-coordinator/projects",
+    },
+    {
+      icon: <Users size={18} strokeWidth={2.5} />,
+      label: "Teams",
+      href: "/project-coordinator/teams",
     },
     {
       icon: <SquareKanban size={18} strokeWidth={2.5} />,
@@ -51,6 +58,8 @@ const ProjectCoordinator: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleS
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="projects" element={<ProjectsPage />} />
+        <Route path="teams" element={<TeamsPage />} />
+        <Route path="team/:teamId" element={<TeamDetails />} />
       </Route>
     </Routes>
   )

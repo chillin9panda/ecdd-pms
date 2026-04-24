@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.controller;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import dev.chillin9panda.ecdd_pms.request.TeamMemberRequest;
 import dev.chillin9panda.ecdd_pms.response.TeamMemberResponse;
 import dev.chillin9panda.ecdd_pms.service.TeamMemberService;
+import jakarta.validation.Valid;
 
 /**
  * TeamMemberController
@@ -30,8 +32,8 @@ public class TeamMemberController {
   }
 
   @PostMapping("/assign")
-  public Map<String, String> assign(@RequestBody TeamMemberRequest.Assign request) {
-    return teamMemberService.assign(request);
+  public Map<String, String> assignMembers(@Valid @RequestBody TeamMemberRequest.Assign request) {
+    return teamMemberService.assignMembers(request);
   }
 
   @DeleteMapping("/remove/{teamMemberId}")
@@ -39,19 +41,32 @@ public class TeamMemberController {
     return teamMemberService.remove(teamMemberId);
   }
 
-  @PostMapping("/assign/leader/{teamMemberId}")
-  public Map<String, String> assignLeader(UUID teamMemberId) {
-    return teamMemberService.assignLeader(teamMemberId);
+  @PostMapping("/assign/leaders")
+  public Map<String, String> assignLeaders(@RequestBody TeamMemberRequest.AssignLeaders request) {
+    return teamMemberService.assignLeaders(request);
   }
 
-  @DeleteMapping("/assign/leader/{teamMemberId}")
-  public Map<String, String> removeLeader(UUID teamMemberId) {
+  @GetMapping("/{teamId}/{isLeader}")
+  public List<TeamMemberResponse.Members> getMembersByIsLeader(
+      @PathVariable UUID teamId,
+      @PathVariable boolean isLeader) {
+    return teamMemberService.getMembersByIsLeader(teamId, isLeader);
+  }
+
+  @DeleteMapping("/remove/leader/{teamMemberId}")
+  public Map<String, String> removeLeader(@PathVariable UUID teamMemberId) {
     return teamMemberService.removeLeader(teamMemberId);
   }
 
   @GetMapping("/{teamId}/members")
-  public TeamMemberResponse.TeamMembers getMembers(UUID teamId,
-      @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
+  public TeamMemberResponse.TeamMembers getMembers(
+      @PathVariable UUID teamId,
+      @PageableDefault(page = 0, size = 5, sort = "joinedDate") Pageable pageable) {
     return teamMemberService.getMembers(teamId, pageable);
+  }
+
+  @GetMapping("/{teamId}/non-members")
+  public List<TeamMemberResponse.NonMembers> getNonMembers(@PathVariable UUID teamId) {
+    return teamMemberService.getNonMembers(teamId);
   }
 }

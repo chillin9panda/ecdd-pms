@@ -54,4 +54,14 @@ public class TeamController {
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return teamService.getTeams(pageable);
   }
+
+  @GetMapping("/total-count")
+  public long getTotalTeamCount() {
+    return teamService.getTotalTeamCount();
+  }
+
+  @GetMapping("/count/{status}")
+  public long getTeamCountByIsActive(@PathVariable boolean status) {
+    return teamService.getTeamCountByIsActive(status);
+  }
 }

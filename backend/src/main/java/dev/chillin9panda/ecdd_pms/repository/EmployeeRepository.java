@@ -21,4 +21,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
   List<Employee> findAllByIsDeleted(boolean isDeleted);
 
   Page<Employee> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  int countByIsDeleted(boolean isDeleted);
 }
