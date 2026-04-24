@@ -23,4 +23,8 @@ public interface TeamRepository extends JpaRepository<Team, UUID> {
   List<Team> findAllByIsDeleted(boolean isDeleted);
 
   Page<Team> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  long countByIsDeleted(boolean isDeleted);
+
+  long countByIsActive(boolean active);
 }

@@ -115,4 +115,12 @@ public class TeamService {
         teams.getTotalElements(),
         teams.getTotalPages());
   }
+
+  public long getTotalTeamCount() {
+    return teamRepository.countByIsDeleted(false);
+  }
+
+  public long getTeamCountByIsActive(boolean isActive) {
+    return teamRepository.countByIsActive(isActive);
+  }
 }
