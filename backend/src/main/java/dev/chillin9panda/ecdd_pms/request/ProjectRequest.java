@@ -15,7 +15,6 @@ public class ProjectRequest {
       @NotNull(message = "Scope is required") String scope,
       LocalDateTime startDate,
       LocalDateTime deadline,
-      @NotNull(message = "Priority is required") String projectPriority,
       @NotNull(message = "Status is required") String projectStatus) {
   }
 

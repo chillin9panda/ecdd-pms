@@ -75,4 +75,9 @@ public class ProjectController {
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return projectService.getProjects(pageable);
   }
+
+  @GetMapping("/count/{status}")
+  public int getProjectCountByCompleted(boolean status) {
+    return projectService.getProjectCountByCompleted(status);
+  }
 }

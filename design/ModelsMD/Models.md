@@ -1,6 +1,4 @@
 - Employee  
-- EmployeeAssignedRoles
-- EmployeeRoles  
 - Users  
 - Roles  
 - AssignedRoles  
