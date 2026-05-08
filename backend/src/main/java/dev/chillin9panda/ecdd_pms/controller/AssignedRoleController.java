@@ -29,12 +29,6 @@ public class AssignedRoleController {
     this.assignedRoleService = assignedRoleService;
   }
 
-  @PostMapping("/assign/{userId}")
-  public Map<String, String> assignRole(
-      @PathVariable UUID userId, @RequestBody AssignedRoleRequest.AssignRole request) {
-    return assignedRoleService.assignRole(userId, request);
-  }
-
   @PostMapping("/assign/multiple/{userId}")
   public Map<String, String> assignRoles(
       @PathVariable UUID userId, @RequestBody AssignedRoleRequest.AssignRoles request) {
