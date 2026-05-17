@@ -221,21 +221,7 @@ public class TaskService {
   }
 
   @Transactional
-  public Map<String, String> changeCompletionTime(TaskRequest.UpdateTime request) {
-    var task = taskRepository.findByIdAndIsDeleted(request.taskId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Task not found"));
-
-    changeTime(
-        task,
-        request.reason(),
-        TimeChanged.COMPLETED_TIME,
-        request.newTime());
-
-    return Map.of("message", "Completion time updated");
-  }
-
-  @Transactional
-  public Map<String, String> completeProject(UUID taskId) {
+  public Map<String, String> completeTask(UUID taskId) {
     var task = taskRepository.findByIdAndIsDeleted(taskId, false)
         .orElseThrow(() -> new EntityNotFoundException("Task not found"));
 
@@ -271,8 +257,8 @@ public class TaskService {
         task.getPriority());
   }
 
-  public TaskResponse.Tasks getProjects(Pageable pageable) {
-    var tasks = projectRepository.findAllByIsDeleted(false, pageable)
+  public TaskResponse.Tasks getTasks(UUID projectId, Pageable pageable) {
+    var tasks = projectRepository.findAllByProject_IdAndIsDeleted(projectId, false, pageable)
         .map(t -> new TaskResponse.Task(
             t.getId(),
             t.getName(),

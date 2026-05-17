@@ -50,11 +50,6 @@ public class ProjectController {
     return projectService.changeStartTime(request);
   }
 
-  @PostMapping("/change-completed")
-  public Map<String, String> changeCompletionTime(@RequestBody ProjectRequest.UpdateTime request) {
-    return projectService.changeCompletionTime(request);
-  }
-
   @PostMapping("/complete/{projectId}")
   public Map<String, String> completeProject(@PathVariable UUID projectId) {
     return projectService.completeProject(projectId);
