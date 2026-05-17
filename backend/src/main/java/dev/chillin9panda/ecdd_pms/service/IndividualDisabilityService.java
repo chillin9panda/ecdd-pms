@@ -30,7 +30,7 @@ public class IndividualDisabilityService {
     this.securityUtil = securityUtil;
   }
 
-  protected void assignDisability(IndividualDisabilityRequest.Assign request) {
+  public void assignDisability(IndividualDisabilityRequest.Assign request) {
     if ((request.disabilityTypes().isEmpty() || null == request.disabilityTypes())
         && null != request.disabilityType()) {
 
@@ -65,7 +65,7 @@ public class IndividualDisabilityService {
     return Map.of("message", "Individual disability deleted");
   }
 
-  protected IndividualDisabilityResponse.GetDisabilities getDisabilities(
+  public IndividualDisabilityResponse.GetDisabilities getDisabilities(
       Employee employee, Beneficiary beneficiary) {
     if (null == employee && null == beneficiary) {
       throw new IllegalStateException("Employee or Beneficiary is required");
