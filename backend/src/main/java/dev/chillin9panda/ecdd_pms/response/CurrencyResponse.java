@@ -3,6 +3,7 @@ package dev.chillin9panda.ecdd_pms.response;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * CurrencyResponse
@@ -15,7 +16,7 @@ public class CurrencyResponse {
   public record Currencies(List<Currency> currencies, long totalElements, int totalPages) {
   }
 
-  public record CurrencyMinimal(String name, String code, String symbol) {
+  public record CurrencyMinimal(UUID id, String name, String code, String symbol) {
   }
 
   public record CurrenciesMinimal(List<CurrencyMinimal> currenciesMinimal) {

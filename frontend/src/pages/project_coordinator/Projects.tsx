@@ -4,11 +4,10 @@ import {
   LayoutGrid,
   CheckCircle2,
   TrendingUp,
-  SlidersHorizontal,
-  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
-  Info
+  Info,
+  BanknoteArrowDown
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { API_BASE_URL } from '../../config/api'
@@ -108,12 +107,15 @@ function ProjectDashboard() {
           <h1 className="text-3xl font-bold text-slate-900">Projects</h1>
           <p className="text-slate-500 mt-1">Overseeing the growth infrastructure.</p>
         </div>
-        <Link to={`/${rolePath}/project/create`}>
-          <button className="bg-[#064e3b] text-white px-5 py-2.5 rounded-sm flex items-center gap-2 hover:bg-emerald-900 transition-colors font-medium">
-            <Plus size={18} />
-            Create New Project
-          </button>
-        </Link>
+        {(rolePath === "project-coordinator") ?
+          <Link to={`/${rolePath}/project/create`}>
+            <button className="bg-[#064e3b] text-white px-5 py-2.5 rounded-sm flex items-center gap-2 hover:bg-emerald-900 transition-colors font-medium">
+              <Plus size={18} />
+              Create New Project
+            </button>
+          </Link>
+          : ""
+        }
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
@@ -123,16 +125,9 @@ function ProjectDashboard() {
       </div>
 
       <div className="bg-[#f8f9f8] rounded-md p-8 shadow-sm">
+
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-xl font-bold">Ongoing Initiatives</h2>
-          <div className="flex gap-6 text-slate-500 font-medium text-sm">
-            <button className="flex items-center gap-2 hover:text-slate-800">
-              <SlidersHorizontal size={16} /> Filter
-            </button>
-            <button className="flex items-center gap-2 hover:text-slate-800">
-              <ArrowUpDown size={16} /> Sort By
-            </button>
-          </div>
         </div>
 
         <div className="grid grid-cols-12 px-4 mb-4 text-[11px] font-bold uppercase tracking-widest text-slate-400">
@@ -156,7 +151,16 @@ function ProjectDashboard() {
                   {new Date(project.deadline).toLocaleDateString()}
                 </span>
               </div>
-              <div className="col-span-1 text-right">
+              <div className="col-span-1 flex justify-end gap-3 ">
+                {rolePath === "finance-manager" ?
+                  <Link to={`/${rolePath}/budget/${project.id}`}>
+                    <button className="text-slate-400 hover:text-slate-800">
+                      <BanknoteArrowDown size={20} />
+                    </button>
+                  </Link>
+                  : ""
+                }
+
                 <Link to={`/${rolePath}/project/${project.id}`}>
                   <button className="text-slate-400 hover:text-slate-800">
                     <Info size={20} />
