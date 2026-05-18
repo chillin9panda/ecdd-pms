@@ -258,7 +258,7 @@ public class TaskService {
   }
 
   public TaskResponse.Tasks getTasks(UUID projectId, Pageable pageable) {
-    var tasks = projectRepository.findAllByProject_IdAndIsDeleted(projectId, false, pageable)
+    var tasks = projectRepository.findAllByIdAndIsDeleted(projectId, false, pageable)
         .map(t -> new TaskResponse.Task(
             t.getId(),
             t.getName(),
