@@ -154,20 +154,6 @@ public class ProjectService {
   }
 
   @Transactional
-  public Map<String, String> changeCompletionTime(ProjectRequest.UpdateTime request) {
-    var project = projectRepository.findByIdAndIsDeleted(request.projectId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
-
-    changeTime(
-        project,
-        request.reason(),
-        TimeChanged.COMPLETED_TIME,
-        request.newTime());
-
-    return Map.of("message", "Completion time updated");
-  }
-
-  @Transactional
   public Map<String, String> completeProject(UUID projectId) {
     var project = projectRepository.findByIdAndIsDeleted(projectId, false)
         .orElseThrow(() -> new EntityNotFoundException("Project not found"));

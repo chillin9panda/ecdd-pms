@@ -24,6 +24,10 @@ public class ReportViewLog {
   private UUID id;
 
   @ManyToOne
+  @JoinColumn(name = "report_id")
+  private Report report;
+
+  @ManyToOne
   @JoinColumn(name = "viewed_by_id")
   private User viewedBy;
 
@@ -39,6 +43,14 @@ public class ReportViewLog {
 
   public void setId(UUID id) {
     this.id = id;
+  }
+
+  public Report getReport() {
+    return report;
+  }
+
+  public void setReport(Report report) {
+    this.report = report;
   }
 
   public User getViewedBy() {

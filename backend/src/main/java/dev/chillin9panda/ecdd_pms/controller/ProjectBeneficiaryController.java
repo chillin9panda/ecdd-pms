@@ -47,7 +47,7 @@ public class ProjectBeneficiaryController {
   }
 
   @GetMapping("/minimal/{projectId}")
-  public ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal getProjectBeneficiaries(UUID projectId) {
+  public ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal getProjectBeneficiaries(@PathVariable UUID projectId) {
     return projectBeneficiaryService.getProjectBeneficiaries(projectId);
   }
 }

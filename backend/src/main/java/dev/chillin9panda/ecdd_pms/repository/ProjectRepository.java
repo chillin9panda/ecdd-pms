@@ -17,6 +17,8 @@ import dev.chillin9panda.ecdd_pms.model.Project;
 public interface ProjectRepository extends JpaRepository<Project, UUID> {
   Optional<Project> findByIdAndIsDeleted(UUID id, boolean isDeleted);
 
+  Page<Project> findAllByIdAndIsDeleted(UUID id, boolean isDeleted, Pageable pageable);
+
   Page<Project> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
 
   int countByIsCompleteAndIsDeleted(boolean isComplete, boolean isDeleted);

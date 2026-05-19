@@ -48,9 +48,9 @@ public class AssignedTeamController {
 
   @GetMapping("/assigned-task-teams/{taskId}")
   public AssignedTeamResponse.AssignedTeams getTaskAssignedTeams(
-      @PathVariable UUID projectId,
+      @PathVariable UUID taskId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return assignedTeamService.getTaskAssignedTeams(projectId, pageable);
+    return assignedTeamService.getTaskAssignedTeams(taskId, pageable);
   }
 
   @GetMapping("/active-projects/{teamId}")

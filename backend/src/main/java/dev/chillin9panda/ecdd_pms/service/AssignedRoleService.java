@@ -61,6 +61,7 @@ public class AssignedRoleService {
     }
   }
 
+  @Deprecated(forRemoval = true)
   public Map<String, String> assignRole(UUID userId, AssignedRoleRequest.AssignRole request) {
     var user = userRepository.findByIdAndIsDeleted(userId, false)
         .orElseThrow(() -> new EntityNotFoundException("User not found"));
