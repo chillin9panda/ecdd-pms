@@ -21,6 +21,6 @@ public class ProjectBudgetEntryRequest {
       @NotNull(message = "Amount is required") @PositiveOrZero(message = "Amount can't be negative") BigDecimal amount,
       @NotBlank(message = "Reason is required") String reason,
       @NotNull(message = "Project is required") UUID projectId,
-      @NotNull(message = "Task is required") UUID task) {
+      @NotNull(message = "Task is required") UUID taskId) {
   }
 }

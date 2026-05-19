@@ -20,5 +20,9 @@ public interface FundIncomeRepository extends JpaRepository<FundIncome, UUID> {
 
   Page<FundIncome> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
 
+  Page<FundIncome> findAllByIsDeletedAndIsRefunded(boolean isDeleted, boolean isRefunded, Pageable pageable);
+
   List<FundIncome> findAllByIsDeleted(boolean isDeleted);
+
+  List<FundIncome> findAllByIsDeletedAndIsRefunded(boolean isDeleted, boolean isRefunded);
 }

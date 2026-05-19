@@ -271,4 +271,8 @@ public class TaskService {
         tasks.getTotalElements(),
         tasks.getTotalPages());
   }
+
+  public int getCountByCompleted(boolean isCompleted) {
+    return taskRepository.countByIsCompleteAndIsDeleted(isCompleted, false);
+  }
 }

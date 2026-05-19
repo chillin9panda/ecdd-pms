@@ -29,6 +29,9 @@ public class TaskController {
     this.taskService = taskService;
   }
 
+  @GetMapping("/count/{status}")
+  public int getCountByCompleted(boolean status) {
+    return taskService.getCountByCompleted(status);
   @PostMapping("/create")
   public Map<String, String> create(@RequestBody TaskRequest.Create request) {
     return taskService.create(request);

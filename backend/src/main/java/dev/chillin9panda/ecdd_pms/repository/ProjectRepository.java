@@ -20,4 +20,6 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
   Page<Project> findAllByIdAndIsDeleted(UUID id, boolean isDeleted, Pageable pageable);
 
   Page<Project> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  int countByIsCompleteAndIsDeleted(boolean isComplete, boolean isDeleted);
 }

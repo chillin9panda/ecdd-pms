@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.controller;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 
@@ -53,6 +54,11 @@ public class FundIncomeController {
   public FundIncomeResponse.FundIncomes getFundIncomes(
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return fundIncomeService.getFundIncomes(pageable);
+  }
+
+  @GetMapping("/total")
+  public BigDecimal totalCollectedFunds() {
+    return fundIncomeService.totalCollectedFunds();
   }
 
 }

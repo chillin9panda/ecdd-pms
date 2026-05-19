@@ -22,4 +22,6 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
   Optional<Task> findByIdAndIsDeleted(UUID id, boolean isDeleted);
 
   Page<Task> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  int countByIsCompleteAndIsDeleted(boolean isComplete, boolean isDeleted);
 }

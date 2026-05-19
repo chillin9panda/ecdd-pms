@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.controller;
 
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.UUID;
 
@@ -60,5 +61,15 @@ public class ProjectBudgetEntryController {
       @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return projectBudgetEntryService.getBudgetEntries(projectId, pageable);
+  }
+
+  @PostMapping("/assignToTask")
+  public Map<String, String> assignToTask(@Valid @RequestBody ProjectBudgetEntryRequest.AssignToTask request) {
+    return projectBudgetEntryService.assignToTask(request);
+  }
+
+  @GetMapping("/total/{projectId}")
+  public BigDecimal getAvailableProjectBudget(@PathVariable UUID projectId) {
+    return projectBudgetEntryService.getAvailableProjectBudget(projectId);
   }
 }

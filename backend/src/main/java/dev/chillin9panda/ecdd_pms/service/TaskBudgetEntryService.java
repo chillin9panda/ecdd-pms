@@ -45,7 +45,7 @@ public class TaskBudgetEntryService {
     this.userUtils = userUtils;
   }
 
-  private void addEntry(BigDecimal amount, String reason, BudgetEntryType entryType, Task task) {
+  protected void addEntry(BigDecimal amount, String reason, BudgetEntryType entryType, Task task) {
     taskBudgetEntryRepository.save(
         new TaskBudgetEntry(
             task,

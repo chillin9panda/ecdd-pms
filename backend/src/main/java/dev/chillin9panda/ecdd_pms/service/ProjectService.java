@@ -65,7 +65,7 @@ public class ProjectService {
           request.deadline());
     }
 
-    return Map.of("message", "Project created");
+    return Map.of("message", "Project created", "projectId", project.getId().toString());
   }
 
   public Map<String, String> changeStatus(ProjectRequest.UpdateStatus request) {
@@ -222,5 +222,9 @@ public class ProjectService {
         projects.getContent(),
         projects.getTotalElements(),
         projects.getTotalPages());
+  }
+
+  public int getProjectCountByCompleted(boolean isCompleted) {
+    return projectRepository.countByIsCompleteAndIsDeleted(isCompleted, false);
   }
 }

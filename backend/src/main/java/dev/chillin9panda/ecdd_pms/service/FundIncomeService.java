@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -120,7 +121,7 @@ public class FundIncomeService {
   }
 
   public FundIncomeResponse.FundIncomes getFundIncomes(Pageable pageable) {
-    var page = fundIncomeRepository.findAllByIsDeleted(false, pageable);
+    var page = fundIncomeRepository.findAllByIsDeletedAndIsRefunded(false, false, pageable);
 
     var funds = page.map(
         f -> new FundIncomeResponse.FundIncome(
@@ -135,5 +136,16 @@ public class FundIncomeService {
         funds.getContent(),
         funds.getTotalElements(),
         funds.getTotalPages());
+  }
+
+  public BigDecimal totalCollectedFunds() {
+    var incomes = fundIncomeRepository.findAllByIsDeletedAndIsRefunded(false, false);
+    var total = BigDecimal.ZERO;
+
+    for (var income : incomes) {
+      total = total.add(income.getAmount());
+    }
+
+    return total;
   }
 }
