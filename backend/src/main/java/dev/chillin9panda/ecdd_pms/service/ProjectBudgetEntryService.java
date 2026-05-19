@@ -13,12 +13,14 @@ import dev.chillin9panda.ecdd_pms.model.Project;
 import dev.chillin9panda.ecdd_pms.model.ProjectBudgetEntry;
 import dev.chillin9panda.ecdd_pms.repository.ProjectBudgetEntryRepository;
 import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
+import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
 import dev.chillin9panda.ecdd_pms.request.ProjectBudgetEntryRequest;
 import dev.chillin9panda.ecdd_pms.response.ProjectBudgetEntryResponse;
 import dev.chillin9panda.ecdd_pms.util.BudgetUtil;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import dev.chillin9panda.ecdd_pms.util.UserUtils;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 
 /**
  * ProjectBudgetEntryService
@@ -27,21 +29,27 @@ import jakarta.persistence.EntityNotFoundException;
 public class ProjectBudgetEntryService {
   private final ProjectBudgetEntryRepository projectBudgetEntryRepository;
   private final ProjectRepository projectRepository;
+  private final TaskRepository taskRepository;
   private final SecurityUtil securityUtil;
   private final UserUtils userUtils;
   private final BudgetUtil budgetUtil;
+  private final TaskBudgetEntryService taskBudgetEntryService;
 
   public ProjectBudgetEntryService(
       ProjectRepository projectRepository,
       SecurityUtil securityUtil,
       UserUtils userUtils,
       ProjectBudgetEntryRepository projectBudgetEntryRepository,
-      BudgetUtil budgetUtil) {
+      BudgetUtil budgetUtil,
+      TaskRepository taskRepository,
+      TaskBudgetEntryService taskBudgetEntryService) {
     this.projectBudgetEntryRepository = projectBudgetEntryRepository;
     this.projectRepository = projectRepository;
+    this.taskRepository = taskRepository;
     this.securityUtil = securityUtil;
     this.userUtils = userUtils;
     this.budgetUtil = budgetUtil;
+    this.taskBudgetEntryService = taskBudgetEntryService;
   }
 
   private void addEntry(BigDecimal amount, String reason, BudgetEntryType entryType, Project project) {
@@ -98,6 +106,33 @@ public class ProjectBudgetEntryService {
         project);
 
     return Map.of("message", "Budget deducted from project");
+  }
+
+  @Transactional
+  public Map<String, String> assignToTask(ProjectBudgetEntryRequest.AssignToTask request) {
+    var project = projectRepository.findByIdAndIsDeleted(request.projectId(), false)
+        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+
+    var task = taskRepository.findByIdAndIsDeleted(request.taskId(), false)
+        .orElseThrow(() -> new EntityNotFoundException("Task not found"));
+
+    if (isInsufficientFund(project, request.amount())) {
+      throw new IllegalStateException("Requested amount is more than available amount");
+    }
+
+    addEntry(
+        request.amount(),
+        request.reason(),
+        BudgetEntryType.Deduction,
+        project);
+
+    taskBudgetEntryService.addEntry(
+        request.amount(),
+        "Assigned from project",
+        BudgetEntryType.Addition,
+        task);
+
+    return Map.of("message", "Budget assigned to task");
   }
 
   public Map<String, String> returnToFund(ProjectBudgetEntryRequest.Entry request) {
@@ -172,5 +207,12 @@ public class ProjectBudgetEntryService {
         entries.getContent(),
         entries.getTotalElements(),
         entries.getTotalPages());
+  }
+
+  public BigDecimal getAvailableProjectBudget(UUID projectId) {
+    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+
+    return budgetUtil.calculateAvailableProjectFund(project);
   }
 }
