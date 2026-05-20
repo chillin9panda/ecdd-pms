@@ -59,6 +59,10 @@ const UserAdmin: React.FC = () => {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
 
+  const [isBlockModalOpen, setIsBlockModalOpen] = useState(false)
+  const [blockReason, setBlockReason] = useState('')
+  const [pendingBlockUserId, setPendingBlockUserId] = useState<string | null>(null)
+
   const [userData, setUserData] = useState<UserDetail | null>(null);
   const [loginHistory, setLoginHistory] = useState<LoginAttempt[]>([]);
   const [loading, setLoading] = useState(true);
@@ -110,6 +114,78 @@ const UserAdmin: React.FC = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  const handleToggleBlock = async () => {
+    if (!userData) return
+
+    // CASE 1: currently blocked → unblock directly
+    if (userData.isBlocked) {
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/user/toggle-block/${userData.id}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ blockReason: null })
+          }
+        )
+
+        const data = await response.json()
+
+        if (response.ok) {
+          toast.success(data.message || 'User unblocked')
+          fetchData()
+        } else {
+          toast.error(data.message || 'Failed to unblock user')
+        }
+      } catch (err) {
+        console.error(err)
+        toast.error('Something went wrong')
+      }
+
+      return
+    }
+
+    // CASE 2: active → open modal for block reason
+    setPendingBlockUserId(userData.id)
+    setIsBlockModalOpen(true)
+  }
+
+  const handleConfirmBlock = async () => {
+    if (!pendingBlockUserId) return
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/user/toggle-block/${pendingBlockUserId}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            blockReason: blockReason
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (response.ok) {
+        toast.success(data.message || 'User blocked')
+
+        setIsBlockModalOpen(false)
+        setBlockReason('')
+        setPendingBlockUserId(null)
+
+        fetchData()
+      } else {
+        toast.error(data.message || 'Failed to block user')
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error('Something went wrong')
+    }
+  }
 
   const handleAssignRoles = async () => {
     if (selectedRoleIds.length === 0) return;
@@ -238,7 +314,7 @@ const UserAdmin: React.FC = () => {
                     <div className="bg-blue-100 p-2 rounded-lg text-blue-600"><User size={16} /></div>
                     <p className="text-xs font-bold text-gray-800 leading-tight">{empName}</p>
                   </div>
-                  <button onClick={() => navigate(`/admin/employee/${empId}`)} className="text-gray-300 hover:text-emerald-700 transition-colors">
+                  <button onClick={() => navigate(`/admin/employees/${empId}`)} className="text-gray-300 hover:text-emerald-700 transition-colors">
                     <ExternalLink size={16} />
                   </button>
                 </div>
@@ -272,27 +348,55 @@ const UserAdmin: React.FC = () => {
           </div>
         </div>
 
+
         <div className="col-span-12 md:col-span-4 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+
+          {/* Header */}
           <div className="flex items-center gap-2 mb-6">
             <ShieldAlert size={16} className="text-gray-400" />
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Access Status</h3>
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              Access Status
+            </h3>
           </div>
-          <div className="flex justify-between items-center mb-6">
+
+          {/* Main toggle row */}
+          <div
+            onClick={handleToggleBlock}
+            className="flex justify-between items-center mb-6 cursor-pointer"
+          >
             <div>
               <p className="text-sm font-bold text-gray-800">Account Status</p>
-              <p className="text-[10px] text-gray-400 uppercase">Current: {userData.isBlocked ? "Blocked" : "Active"}</p>
+              <p className="text-[10px] text-gray-400 uppercase">
+                Current: {userData?.isBlocked ? "Blocked" : "Active"}
+              </p>
             </div>
-            <div className={`w-10 h-5 rounded-full flex items-center px-1 transition-colors ${userData.isBlocked ? 'bg-red-500' : 'bg-emerald-600'}`}>
-              <div className={`w-3.5 h-3.5 bg-white rounded-full transition-all ${userData.isBlocked ? 'ml-0' : 'ml-auto'}`}></div>
+
+            {/* Toggle */}
+            <div
+              className={`w-10 h-5 rounded-full flex items-center px-1 transition-colors duration-200 ${userData?.isBlocked ? "bg-red-500" : "bg-emerald-600"
+                }`}
+            >
+              <div
+                className={`w-3.5 h-3.5 bg-white rounded-full transition-all duration-200 ${userData?.isBlocked ? "ml-0" : "ml-auto"
+                  }`}
+              />
             </div>
           </div>
-          {userData.isBlocked && (
+
+          {/* Block reason */}
+          {userData?.isBlocked && (
             <div className="mt-4 border-l-2 border-red-600 pl-4 space-y-3">
-              <p className="text-[10px] font-bold text-gray-400 uppercase mb-1 tracking-widest">Block Reason</p>
-              <div className="bg-gray-100 p-3 rounded-xl text-xs text-gray-600 italic">"{userData.blockReason || "No reason provided"}"</div>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                Block Reason
+              </p>
+
+              <div className="bg-gray-100 p-3 rounded-xl text-xs text-gray-600 italic break-words">
+                "{userData?.blockReason || "No reason provided"}"
+              </div>
             </div>
           )}
         </div>
+
 
         {/* Roles and History Row */}
         <div className="grid grid-cols-12 gap-6 col-span-12">
@@ -355,6 +459,42 @@ const UserAdmin: React.FC = () => {
       </div>
 
       {/* Modal */}
+      {isBlockModalOpen && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-lg">
+
+            <h2 className="text-sm font-bold mb-4">Block User</h2>
+
+            <textarea
+              className="w-full border rounded-lg p-3 text-sm"
+              placeholder="Enter block reason..."
+              value={blockReason}
+              onChange={(e) => setBlockReason(e.target.value)}
+            />
+
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                onClick={() => {
+                  setIsBlockModalOpen(false)
+                  setBlockReason('')
+                  setPendingBlockUserId(null)
+                }}
+                className="px-3 py-1 text-sm"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={handleConfirmBlock}
+                className="px-3 py-1 bg-red-600 text-white rounded text-sm"
+              >
+                Block
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
       {isRoleModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">

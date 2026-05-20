@@ -96,7 +96,6 @@ const EmployeeManagement: React.FC = () => {
   })
 
   const handleDeleteEmployee = async (id: string) => {
-    if (!confirm("Are you sure you want to remove this employee record?")) return
     try {
       const res = await fetch(`${API_BASE_URL}/employee/delete/${id}`, {
         method: "DELETE",

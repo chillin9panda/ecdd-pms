@@ -25,4 +25,6 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, UUID> 
   Page<Beneficiary> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
 
   List<Beneficiary> findAllByIsDeleted(boolean isDeleted);
+
+  int countByIsDeleted(boolean isDeleted);
 }

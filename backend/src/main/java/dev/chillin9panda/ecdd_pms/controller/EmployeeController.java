@@ -46,7 +46,7 @@ public class EmployeeController {
     return employeeService.getEmployees(pageable);
   }
 
-  @GetMapping("/{employeeId}")
+  @GetMapping("detail/{employeeId}")
   public EmployeeResponse.Detail getEmployeeById(@PathVariable UUID employeeId) {
     return employeeService.getEmployeeById(employeeId);
   }

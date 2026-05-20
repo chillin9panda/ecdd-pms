@@ -30,7 +30,7 @@ public class TaskController {
   }
 
   @GetMapping("/count/{status}")
-  public int getCountByCompleted(boolean status) {
+  public int getCountByCompleted(@PathVariable boolean status) {
     return taskService.getCountByCompleted(status);
   }
 

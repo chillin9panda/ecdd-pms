@@ -5,10 +5,10 @@ import Dashboard from "../admin/Dashboard"
 import { organizationName } from "../../config/Constants"
 import { FolderCog, LayoutDashboard, SquareKanban, Wallet } from "lucide-react"
 import ProjectDashboard from "../project_coordinator/Projects"
-import ProjectDetails from "../admin/ProjectDetails"
 import BudgetIncomeEntries from "./Budget"
 import CreateBudgetIncome from "./FundIncome"
 import ProjectBudget from "./ProjectBudget"
+import ProjectDetailPage from "../project_coordinator/ProjectDetail"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -60,7 +60,7 @@ const BudgetManager: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="projects" element={<ProjectDashboard />} />
-        <Route path="project/:projectId" element={<ProjectDetails />} />
+        <Route path="project/:projectId" element={<ProjectDetailPage />} />
         <Route path="budget/:projectId" element={<ProjectBudget />} />
         <Route path="budgets/" element={<BudgetIncomeEntries />} />
         <Route path="budget/create" element={<CreateBudgetIncome />} />

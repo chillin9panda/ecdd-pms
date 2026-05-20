@@ -3,12 +3,15 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import ResponsiveLayout from "../../layout/ResponsiveLayout"
 import Dashboard from "../admin/Dashboard"
 import { organizationName } from "../../config/Constants"
-import { FolderCog, LayoutDashboard, SquareKanban, Users } from "lucide-react"
+import { FolderCog, HeartHandshake, LayoutDashboard, SquareKanban, Users } from "lucide-react"
 import TeamsPage from "../teams/TeamsPage"
 import TeamDetails from "../teams/TeamDetails"
 import ProjectDashboard from "./Projects"
 import NewProject from "../project_coordinator/NewProject"
-import ProjectDetails from "../admin/ProjectDetails"
+import ProjectDetailPage from "./ProjectDetail"
+import BeneficiaryManagement from "./BeneficiaryPage"
+import CreateBeneficiary from "./BeneficiaryCreate"
+import BeneficiaryDetailPage from "./BeneficiaryDetailsPage"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -32,6 +35,11 @@ const ProjectCoordinator: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleS
       icon: <Users size={18} strokeWidth={2.5} />,
       label: "Teams",
       href: "/project-coordinator/teams",
+    },
+    {
+      icon: <HeartHandshake size={18} strokeWidth={2.5} />,
+      label: "Beneficiary",
+      href: "/project-coordinator/beneficiaries",
     },
     {
       icon: <SquareKanban size={18} strokeWidth={2.5} />,
@@ -60,10 +68,13 @@ const ProjectCoordinator: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleS
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="projects" element={<ProjectDashboard />} />
-        <Route path="project/:projectId" element={<ProjectDetails />} />
+        <Route path="project/:projectId" element={<ProjectDetailPage />} />
         <Route path="project/create" element={<NewProject />} />
         <Route path="teams" element={<TeamsPage />} />
         <Route path="team/:teamId" element={<TeamDetails />} />
+        <Route path="beneficiaries" element={<BeneficiaryManagement />} />
+        <Route path="beneficiary/create" element={<CreateBeneficiary />} />
+        <Route path="beneficiary/:beneficiaryId" element={<BeneficiaryDetailPage />} />
       </Route>
     </Routes>
   )
