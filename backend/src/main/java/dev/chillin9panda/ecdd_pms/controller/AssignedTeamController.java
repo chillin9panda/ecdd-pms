@@ -42,14 +42,19 @@ public class AssignedTeamController {
   @GetMapping("/assigned-project-teams/{projectId}")
   public AssignedTeamResponse.AssignedTeams getProjectAssignedTeams(
       @PathVariable UUID projectId,
-      @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
+      @PageableDefault(page = 0, size = 25, sort = "assignedDate") Pageable pageable) {
     return assignedTeamService.getProjectAssignedTeams(projectId, pageable);
+  }
+
+  @GetMapping("/unassigned-project-teams/{projectId}")
+  public AssignedTeamResponse.UnassignedTeamsMinimal getProjectUnAssignedTeams(@PathVariable UUID projectId) {
+    return assignedTeamService.getProjectUnAssignedTeams(projectId);
   }
 
   @GetMapping("/assigned-task-teams/{taskId}")
   public AssignedTeamResponse.AssignedTeams getTaskAssignedTeams(
       @PathVariable UUID taskId,
-      @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
+      @PageableDefault(page = 0, size = 25, sort = "assignedDate") Pageable pageable) {
     return assignedTeamService.getTaskAssignedTeams(taskId, pageable);
   }
 

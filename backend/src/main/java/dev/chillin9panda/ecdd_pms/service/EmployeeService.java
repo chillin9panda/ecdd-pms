@@ -181,9 +181,10 @@ public class EmployeeService {
         employee.getAddress(),
         employee.isDisabled(),
         employee.getCreatedDate(),
-        List.of(
-            Map.of("createdById", employee.getCreatedBy().getId().toString()),
-            Map.of("username", employee.getCreatedBy().getUsername())),
+        null == employee.getCreatedBy() ? null
+            : List.of(
+                Map.of("createdById", employee.getCreatedBy().getId().toString()),
+                Map.of("username", employee.getCreatedBy().getUsername())),
         individualDisabilityService.getDisabilities(employee, null));
   }
 

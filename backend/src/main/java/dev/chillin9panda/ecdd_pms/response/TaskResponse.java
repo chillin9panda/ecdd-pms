@@ -21,4 +21,10 @@ public class TaskResponse {
   public record Tasks(List<Task> projects, long totalElements, int totalPages) {
   }
 
+  public record TaskMinimal(UUID id, String name) {
+  }
+
+  public record TasksMinimal(List<TaskMinimal> projects) {
+  }
+
 }

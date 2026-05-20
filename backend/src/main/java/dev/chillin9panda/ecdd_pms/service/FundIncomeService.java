@@ -15,6 +15,7 @@ import dev.chillin9panda.ecdd_pms.repository.FundIncomeRepository;
 import dev.chillin9panda.ecdd_pms.repository.FundSourceRepository;
 import dev.chillin9panda.ecdd_pms.request.FundIncomeRequest;
 import dev.chillin9panda.ecdd_pms.response.FundIncomeResponse;
+import dev.chillin9panda.ecdd_pms.util.BudgetUtil;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
@@ -27,16 +28,19 @@ public class FundIncomeService {
   private final SecurityUtil securityUtil;
   private final FundSourceRepository fundSourceRepository;
   private final CurrencyRepository currencyRepository;
+  private final BudgetUtil budgetUtil;
 
   public FundIncomeService(
       FundIncomeRepository fundIncomeRepository,
       SecurityUtil securityUtil,
       FundSourceRepository fundSourceRepository,
-      CurrencyRepository currencyRepository) {
+      CurrencyRepository currencyRepository,
+      BudgetUtil budgetUtil) {
     this.fundIncomeRepository = fundIncomeRepository;
     this.securityUtil = securityUtil;
     this.fundSourceRepository = fundSourceRepository;
     this.currencyRepository = currencyRepository;
+    this.budgetUtil = budgetUtil;
   }
 
   public Map<String, String> addEntry(FundIncomeRequest.Create request) {
@@ -147,5 +151,9 @@ public class FundIncomeService {
     }
 
     return total;
+  }
+
+  public BigDecimal totalAvailableFunds() {
+    return budgetUtil.calculateAvailableFund();
   }
 }

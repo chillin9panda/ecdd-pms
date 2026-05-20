@@ -61,4 +61,9 @@ public class FundIncomeController {
     return fundIncomeService.totalCollectedFunds();
   }
 
+  @GetMapping("/available")
+  public BigDecimal totalAvailableFunds() {
+    return fundIncomeService.totalAvailableFunds();
+  }
+
 }
