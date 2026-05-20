@@ -9,7 +9,4 @@ import java.util.UUID;
 public class ProjectBeneficiaryRequest {
   public record Assign(List<UUID> beneficiaryIds, UUID projectId) {
   }
-
-  public record Remove(UUID beneficiaryId, UUID projectId) {
-  }
 }

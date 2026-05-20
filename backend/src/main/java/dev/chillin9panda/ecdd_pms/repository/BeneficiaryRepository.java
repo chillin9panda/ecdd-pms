@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,4 +23,6 @@ public interface BeneficiaryRepository extends JpaRepository<Beneficiary, UUID> 
   Optional<Beneficiary> findByIdAndIsDeleted(UUID id, boolean isDeleted);
 
   Page<Beneficiary> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  List<Beneficiary> findAllByIsDeleted(boolean isDeleted);
 }

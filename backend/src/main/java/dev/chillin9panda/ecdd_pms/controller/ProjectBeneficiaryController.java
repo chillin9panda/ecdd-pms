@@ -42,8 +42,14 @@ public class ProjectBeneficiaryController {
   @GetMapping("/get/{projectId}")
   public ProjectBeneficiaryResponse.ProjectBeneficiaries getProjectBeneficiaries(
       @PathVariable UUID projectId,
-      @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
+      @PageableDefault(page = 0, size = 25, sort = "assignedDate") Pageable pageable) {
     return projectBeneficiaryService.getProjectBeneficiaries(projectId, pageable);
+  }
+
+  @GetMapping("/get-unassigned/{projectId}")
+  public ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal getProjectUnassignedBeneficiaries(
+      @PathVariable UUID projectId) {
+    return projectBeneficiaryService.getProjectUnassignedBeneficiaries(projectId);
   }
 
   @GetMapping("/minimal/{projectId}")

@@ -258,7 +258,7 @@ public class TaskService {
   }
 
   public TaskResponse.Tasks getTasks(UUID projectId, Pageable pageable) {
-    var tasks = projectRepository.findAllByIdAndIsDeleted(projectId, false, pageable)
+    var tasks = taskRepository.findAllByProject_IdAndIsDeleted(projectId, false, pageable)
         .map(t -> new TaskResponse.Task(
             t.getId(),
             t.getName(),
@@ -270,6 +270,18 @@ public class TaskService {
         tasks.getContent(),
         tasks.getTotalElements(),
         tasks.getTotalPages());
+  }
+
+  public TaskResponse.TasksMinimal getTasks(UUID projectId) {
+    var tasks = taskRepository
+        .findAllByProject_IdAndIsDeletedAndIsComplete(projectId, false, false)
+        .stream()
+        .map(t -> new TaskResponse.TaskMinimal(
+            t.getId(),
+            t.getName()))
+        .toList();
+
+    return new TaskResponse.TasksMinimal(tasks);
   }
 
   public int getCountByCompleted(boolean isCompleted) {

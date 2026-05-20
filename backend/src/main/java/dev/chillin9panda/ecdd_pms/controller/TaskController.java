@@ -32,6 +32,8 @@ public class TaskController {
   @GetMapping("/count/{status}")
   public int getCountByCompleted(boolean status) {
     return taskService.getCountByCompleted(status);
+  }
+
   @PostMapping("/create")
   public Map<String, String> create(@RequestBody TaskRequest.Create request) {
     return taskService.create(request);
@@ -71,5 +73,10 @@ public class TaskController {
   public TaskResponse.Tasks getTasks(@PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return taskService.getTasks(projectId, pageable);
+  }
+
+  @GetMapping("/minimal/{projectId}")
+  public TaskResponse.TasksMinimal getTasks(@PathVariable UUID projectId) {
+    return taskService.getTasks(projectId);
   }
 }

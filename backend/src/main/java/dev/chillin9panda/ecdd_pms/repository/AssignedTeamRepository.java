@@ -26,6 +26,10 @@ public interface AssignedTeamRepository extends JpaRepository<AssignedTeam, UUID
 
   Page<AssignedTeam> findAllByProject(Project project, Pageable pageable);
 
+  List<AssignedTeam> findAllByProject(Project project);
+
+  List<AssignedTeam> findAllByProjectAndIsRemoved(Project project, boolean isRemoved);
+
   Page<AssignedTeam> findAllByTask(Task task, Pageable pageable);
 
   List<AssignedTeam> findAllByTeamAndIsRemoved(Team team, boolean isRemoved);
