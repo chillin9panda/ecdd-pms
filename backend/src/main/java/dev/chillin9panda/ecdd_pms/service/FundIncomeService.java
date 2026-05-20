@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import dev.chillin9panda.ecdd_pms.repository.FundIncomeRepository;
 import dev.chillin9panda.ecdd_pms.repository.FundSourceRepository;
 import dev.chillin9panda.ecdd_pms.request.FundIncomeRequest;
 import dev.chillin9panda.ecdd_pms.response.FundIncomeResponse;
+import dev.chillin9panda.ecdd_pms.util.BudgetUtil;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import jakarta.persistence.EntityNotFoundException;
 
@@ -26,16 +28,19 @@ public class FundIncomeService {
   private final SecurityUtil securityUtil;
   private final FundSourceRepository fundSourceRepository;
   private final CurrencyRepository currencyRepository;
+  private final BudgetUtil budgetUtil;
 
   public FundIncomeService(
       FundIncomeRepository fundIncomeRepository,
       SecurityUtil securityUtil,
       FundSourceRepository fundSourceRepository,
-      CurrencyRepository currencyRepository) {
+      CurrencyRepository currencyRepository,
+      BudgetUtil budgetUtil) {
     this.fundIncomeRepository = fundIncomeRepository;
     this.securityUtil = securityUtil;
     this.fundSourceRepository = fundSourceRepository;
     this.currencyRepository = currencyRepository;
+    this.budgetUtil = budgetUtil;
   }
 
   public Map<String, String> addEntry(FundIncomeRequest.Create request) {
@@ -120,7 +125,7 @@ public class FundIncomeService {
   }
 
   public FundIncomeResponse.FundIncomes getFundIncomes(Pageable pageable) {
-    var page = fundIncomeRepository.findAllByIsDeleted(false, pageable);
+    var page = fundIncomeRepository.findAllByIsDeletedAndIsRefunded(false, false, pageable);
 
     var funds = page.map(
         f -> new FundIncomeResponse.FundIncome(
@@ -135,5 +140,20 @@ public class FundIncomeService {
         funds.getContent(),
         funds.getTotalElements(),
         funds.getTotalPages());
+  }
+
+  public BigDecimal totalCollectedFunds() {
+    var incomes = fundIncomeRepository.findAllByIsDeletedAndIsRefunded(false, false);
+    var total = BigDecimal.ZERO;
+
+    for (var income : incomes) {
+      total = total.add(income.getAmount());
+    }
+
+    return total;
+  }
+
+  public BigDecimal totalAvailableFunds() {
+    return budgetUtil.calculateAvailableFund();
   }
 }

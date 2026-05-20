@@ -1,5 +1,6 @@
 package dev.chillin9panda.ecdd_pms.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,4 +23,10 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
   Optional<Task> findByIdAndIsDeleted(UUID id, boolean isDeleted);
 
   Page<Task> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
+
+  Page<Task> findAllByProject_IdAndIsDeleted(UUID projectId, boolean isDeleted, Pageable pageable);
+
+  List<Task> findAllByProject_IdAndIsDeletedAndIsComplete(UUID projectId, boolean isDeleted, boolean isComplete);
+
+  int countByIsCompleteAndIsDeleted(boolean isComplete, boolean isDeleted);
 }

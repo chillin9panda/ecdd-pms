@@ -47,7 +47,7 @@ public class TeamMemberController {
   }
 
   @GetMapping("/{teamId}/{isLeader}")
-  public List<TeamMemberResponse.Members> getMembersByIsLeader(
+  public List<TeamMemberResponse.Members> getTeamLeaders(
       @PathVariable UUID teamId,
       @PathVariable boolean isLeader) {
     return teamMemberService.getMembersByIsLeader(teamId, isLeader);

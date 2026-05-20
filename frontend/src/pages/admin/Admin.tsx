@@ -9,6 +9,7 @@ import UserDetailsPage from "./UserDetailsPage"
 import SystemLogs from "./SystemLogs"
 import { organizationName } from "../../config/Constants"
 import { History, LayoutDashboard, UserCog, Users } from "lucide-react"
+import EmployeeDetailPage from "./EmployeeDetailPage"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -61,7 +62,7 @@ const Admin: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="employees" element={<EmployeeManagement />} />
         <Route path="employees/create" element={<CreateEmployee />} />
-        <Route path="employees/:employeeId" element={<UserDetailsPage />} />
+        <Route path="employees/:employeeId" element={<EmployeeDetailPage />} />
         <Route path="users" element={<UserManagement />} />
         <Route path="users/:userId" element={<UserDetailsPage />} />
         <Route path="logs/*" element={<SystemLogs />} />

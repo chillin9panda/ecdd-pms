@@ -50,11 +50,6 @@ public class ProjectController {
     return projectService.changeStartTime(request);
   }
 
-  @PostMapping("/change-completed")
-  public Map<String, String> changeCompletionTime(@RequestBody ProjectRequest.UpdateTime request) {
-    return projectService.changeCompletionTime(request);
-  }
-
   @PostMapping("/complete/{projectId}")
   public Map<String, String> completeProject(@PathVariable UUID projectId) {
     return projectService.completeProject(projectId);
@@ -74,5 +69,10 @@ public class ProjectController {
   public ProjectResponse.Projects getProjects(
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
     return projectService.getProjects(pageable);
+  }
+
+  @GetMapping("/count/{status}")
+  public int getProjectCountByCompleted(boolean status) {
+    return projectService.getProjectCountByCompleted(status);
   }
 }

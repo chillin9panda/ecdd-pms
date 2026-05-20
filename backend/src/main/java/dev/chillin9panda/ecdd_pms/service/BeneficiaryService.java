@@ -226,4 +226,12 @@ public class BeneficiaryService {
 
     return Map.of("message", "Beneficairy info updated.");
   }
+
+  public long getTotalBeneficiaryCount() {
+    return beneficiaryRepository.count();
+  }
+
+  public long getBeneficiaryCountByIsDeleted(boolean isDeleted) {
+    return beneficiaryRepository.countByIsDeleted(isDeleted);
+  }
 }

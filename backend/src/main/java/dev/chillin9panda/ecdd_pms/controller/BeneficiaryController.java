@@ -46,7 +46,7 @@ public class BeneficiaryController {
     return beneficiaryService.getBeneficiaries(pageable);
   }
 
-  @GetMapping("/{beneficiaryId}")
+  @GetMapping("detail/{beneficiaryId}")
   public BeneficiaryResponse.Detail getBeneficiaryById(@PathVariable UUID beneficiaryId) {
     return beneficiaryService.getBeneficiaryById(beneficiaryId);
   }
@@ -56,4 +56,13 @@ public class BeneficiaryController {
     return beneficiaryService.updateBeneficiary(request);
   }
 
+  @GetMapping("/total-count")
+  public long getTotalBeneficiaryCount() {
+    return beneficiaryService.getTotalBeneficiaryCount();
+  }
+
+  @GetMapping("/count/{status}")
+  public long getTotalBeneficiaryCount(@PathVariable boolean status) {
+    return beneficiaryService.getBeneficiaryCountByIsDeleted(status);
+  }
 }

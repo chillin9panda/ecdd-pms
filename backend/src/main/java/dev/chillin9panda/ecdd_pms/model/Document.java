@@ -53,8 +53,8 @@ public class Document {
   private Beneficiary beneficiary;
 
   @ManyToOne
-  @JoinColumn(name = "user_id")
-  private User user;
+  @JoinColumn(name = "employee_id")
+  private Employee employee;
 
   @ManyToOne
   @JoinColumn(name = "uploaded_by_id")
@@ -143,12 +143,12 @@ public class Document {
     this.beneficiary = beneficiary;
   }
 
-  public User getUser() {
-    return user;
+  public Employee getEmployee() {
+    return employee;
   }
 
-  public void setUser(User user) {
-    this.user = user;
+  public void setEmployee(Employee employee) {
+    this.employee = employee;
   }
 
   public User getUploadedBy() {

@@ -114,6 +114,7 @@ public class CurrencyService {
     return new CurrencyResponse.CurrenciesMinimal(
         currencies.stream()
             .map(c -> new CurrencyResponse.CurrencyMinimal(
+                c.getId(),
                 c.getName(),
                 c.getCode(),
                 c.getSymbol()))

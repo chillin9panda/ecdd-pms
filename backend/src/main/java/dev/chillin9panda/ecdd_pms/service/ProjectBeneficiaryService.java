@@ -115,6 +115,31 @@ public class ProjectBeneficiaryService {
     return Map.of("message", "Beneficiary removed from project");
   }
 
+  public ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal getProjectUnassignedBeneficiaries(UUID projectId) {
+    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+
+    var beneficiaries = beneficiaryRepository.findAllByIsDeleted(false);
+
+    var assignedBeneficiaries = projectBeneficiaryRepository
+        .findAllByProjectAndIsRemoved(project, false)
+        .stream()
+        .map(projectBeneficiary -> projectBeneficiary.getBeneficiary().getId())
+        .toList();
+
+    var unassignedBeneficiaries = beneficiaries
+        .stream()
+        .filter(beneficiary -> !assignedBeneficiaries.contains(beneficiary.getId()))
+        .map(beneficiary -> new ProjectBeneficiaryResponse.ProjectBeneficiaryMinimal(
+            null,
+            beneficiary.getId(),
+            stringOperations.contructNameFromObject(beneficiary),
+            beneficiary.getPhoneNumber()))
+        .toList();
+
+    return new ProjectBeneficiaryResponse.ProjectBeneficiariesMinimal(unassignedBeneficiaries);
+  }
+
   public ProjectBeneficiaryResponse.ProjectBeneficiaries getProjectBeneficiaries(UUID projectId, Pageable pageable) {
     var project = projectRepository.findByIdAndIsDeleted(projectId, false)
         .orElseThrow(() -> new EntityNotFoundException("Project not found"));

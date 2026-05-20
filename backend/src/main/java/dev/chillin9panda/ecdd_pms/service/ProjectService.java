@@ -65,7 +65,7 @@ public class ProjectService {
           request.deadline());
     }
 
-    return Map.of("message", "Project created");
+    return Map.of("message", "Project created", "projectId", project.getId().toString());
   }
 
   public Map<String, String> changeStatus(ProjectRequest.UpdateStatus request) {
@@ -154,20 +154,6 @@ public class ProjectService {
   }
 
   @Transactional
-  public Map<String, String> changeCompletionTime(ProjectRequest.UpdateTime request) {
-    var project = projectRepository.findByIdAndIsDeleted(request.projectId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
-
-    changeTime(
-        project,
-        request.reason(),
-        TimeChanged.COMPLETED_TIME,
-        request.newTime());
-
-    return Map.of("message", "Completion time updated");
-  }
-
-  @Transactional
   public Map<String, String> completeProject(UUID projectId) {
     var project = projectRepository.findByIdAndIsDeleted(projectId, false)
         .orElseThrow(() -> new EntityNotFoundException("Project not found"));
@@ -236,5 +222,9 @@ public class ProjectService {
         projects.getContent(),
         projects.getTotalElements(),
         projects.getTotalPages());
+  }
+
+  public int getProjectCountByCompleted(boolean isCompleted) {
+    return projectRepository.countByIsCompleteAndIsDeleted(isCompleted, false);
   }
 }

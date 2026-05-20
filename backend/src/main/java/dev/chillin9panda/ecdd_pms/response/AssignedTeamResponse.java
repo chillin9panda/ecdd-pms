@@ -16,6 +16,12 @@ public class AssignedTeamResponse {
   public record AssignedTeams(List<AssignedTeam> assignedTeams, long totalElements, int totalPages) {
   }
 
+  public record UnassignedTeamMinimal(UUID teamId, String teamName) {
+  }
+
+  public record UnassignedTeamsMinimal(List<UnassignedTeamMinimal> assignedTeams) {
+  }
+
   public record ActiveProject(UUID projectId, String projectName, LocalDateTime deadline) {
   }
 

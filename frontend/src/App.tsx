@@ -12,6 +12,7 @@ import Admin from "./pages/admin/Admin"
 import { API_BASE_URL } from "./config/api"
 import "./App.css"
 import ProjectCoordinator from "./pages/project_coordinator/ProjectCoordinator"
+import BudgetManager from "./pages/budget_manager/BudgetManager"
 
 interface AuthState {
   isAuthenticated: boolean
@@ -186,6 +187,24 @@ const App: React.FC = () => {
               (auth.activeRole
                 || auth.roles[0])?.toUpperCase() === "Project Coordinator".toUpperCase() ? (
               <ProjectCoordinator
+                hasManyRoles={hasManyRoles}
+                roles={auth.roles}
+                onRoleSelect={handleRoleSelect}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Budget Manager routes */}
+        <Route
+          path="/finance-manager/*"
+          element={
+            auth.isAuthenticated &&
+              (auth.activeRole
+                || auth.roles[0])?.toUpperCase() === "Finance Manager".toUpperCase() ? (
+              <BudgetManager
                 hasManyRoles={hasManyRoles}
                 roles={auth.roles}
                 onRoleSelect={handleRoleSelect}

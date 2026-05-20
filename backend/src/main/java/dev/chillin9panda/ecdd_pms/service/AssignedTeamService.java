@@ -1,6 +1,7 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -8,7 +9,6 @@ import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import dev.chillin9panda.ecdd_pms.exception.DuplicateEntryException;
 import dev.chillin9panda.ecdd_pms.model.AssignedTeam;
 import dev.chillin9panda.ecdd_pms.model.Team;
 import dev.chillin9panda.ecdd_pms.repository.AssignedTeamRepository;
@@ -48,9 +48,6 @@ public class AssignedTeamService {
   }
 
   public Map<String, String> assignTeamToProject(AssignedTeamRequest.AssignTeam request) {
-    var team = teamRepository.findByIdAndIsDeleted(request.teamId(), false)
-        .orElseThrow(() -> new EntityNotFoundException("Team not found"));
-
     var project = projectRepository.findByIdAndIsDeleted(request.projectId(), false)
         .orElseThrow(() -> new EntityNotFoundException("Project not found"));
 
@@ -58,17 +55,32 @@ public class AssignedTeamService {
       throw new IllegalStateException("Cannot assign a team to a completed project");
     }
 
-    if (assignedTeamRepository.existsByTeamAndProjectAndIsRemoved(team, project, false)) {
-      throw new DuplicateEntryException("This team already assigned to this project");
+    var assignedTeams = new ArrayList<AssignedTeam>();
+    var assignedTeamNames = new ArrayList<String>();
+
+    for (var teamId : request.teamIds()) {
+
+      var team = teamRepository.findByIdAndIsDeleted(teamId, false)
+          .orElseThrow(() -> new EntityNotFoundException("Team not found"));
+
+      if (assignedTeamRepository.existsByTeamAndProjectAndIsRemoved(team, project, false)) {
+        continue;
+      }
+
+      assignedTeams.add(
+          new AssignedTeam(
+              project,
+              null,
+              team,
+              securityUtil.getLoggedInUser()));
+
+      assignedTeamNames.add(team.getName());
     }
 
-    assignedTeamRepository.save(
-        new AssignedTeam(
-            project,
-            null,
-            team,
-            securityUtil.getLoggedInUser()));
-    return Map.of("message", "Team " + team.getName() + "assigned to project " + project.getName());
+    assignedTeamRepository.saveAll(assignedTeams);
+
+    return Map.of(
+        "message", "Teams assigned to project");
   }
 
   public Map<String, String> removeTeam(UUID assignedTeamId) {
@@ -76,16 +88,12 @@ public class AssignedTeamService {
         .findByIdAndIsRemoved(assignedTeamId, false)
         .orElseThrow(() -> new EntityNotFoundException("Team not assigned to the project"));
 
-    if (assignedTeam.getProject().isComplete() || assignedTeam.getTask().isComplete()) {
+    if (assignedTeam.getProject().isComplete()) {
       throw new IllegalStateException("Cannot remove team from a completed activity");
     }
 
     if (assignedTeam.getProject().isDeleted()) {
       throw new IllegalStateException("Project doesn't exist");
-    }
-
-    if (assignedTeam.getTask().isDeleted()) {
-      throw new IllegalStateException("Task doesn't exist");
     }
 
     assignedTeam.setRemoved(true);
@@ -134,6 +142,25 @@ public class AssignedTeamService {
         projectAssignedTeams.getContent(),
         projectAssignedTeams.getTotalElements(),
         projectAssignedTeams.getTotalPages());
+  }
+
+  public AssignedTeamResponse.UnassignedTeamsMinimal getProjectUnAssignedTeams(UUID projectId) {
+    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
+        .orElseThrow(() -> new EntityNotFoundException("project not found"));
+
+    var teams = teamRepository.findAllByIsDeleted(false);
+    var assignedTeams = assignedTeamRepository.findAllByProject(project);
+
+    var unassignedTeams = teams.stream()
+        .filter(team -> assignedTeams.stream()
+            .noneMatch(assigned -> assigned.getTeam().getId().equals(team.getId())
+                && !assigned.isRemoved()))
+        .map(team -> new AssignedTeamResponse.UnassignedTeamMinimal(
+            team.getId(),
+            team.getName()))
+        .toList();
+
+    return new AssignedTeamResponse.UnassignedTeamsMinimal(unassignedTeams);
   }
 
   public AssignedTeamResponse.AssignedTeams getTaskAssignedTeams(UUID taskId, Pageable pageable) {
