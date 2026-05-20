@@ -28,5 +28,7 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
   List<Task> findAllByProject_IdAndIsDeletedAndIsComplete(UUID projectId, boolean isDeleted, boolean isComplete);
 
+  List<Task> findAllByProjectAndIsDeleted(Project project, boolean isDeleted);
+
   int countByIsCompleteAndIsDeleted(boolean isComplete, boolean isDeleted);
 }

@@ -12,6 +12,7 @@ import ProjectDetailPage from "./ProjectDetail"
 import BeneficiaryManagement from "./BeneficiaryPage"
 import CreateBeneficiary from "./BeneficiaryCreate"
 import BeneficiaryDetailPage from "./BeneficiaryDetailsPage"
+import ProjectReport from "./ProjectReport"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -75,6 +76,7 @@ const ProjectCoordinator: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleS
         <Route path="beneficiaries" element={<BeneficiaryManagement />} />
         <Route path="beneficiary/create" element={<CreateBeneficiary />} />
         <Route path="beneficiary/:beneficiaryId" element={<BeneficiaryDetailPage />} />
+        <Route path="reports" element={<ProjectReport />} />
       </Route>
     </Routes>
   )
