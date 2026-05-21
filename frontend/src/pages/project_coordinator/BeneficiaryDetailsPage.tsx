@@ -148,7 +148,7 @@ const BeneficiaryDetailPage: React.FC = () => {
             onClick={() => navigate(`/${rolePath}/beneficiaries/edit/${beneficiary.id}`)}
             className="px-4 py-2 text-sm font-medium text-white bg-green-800 rounded-lg hover:bg-green-900 transition shadow-sm"
           >
-            Modify Profile
+            Edit Profile
           </button>
         </div>
       </div>
@@ -247,7 +247,7 @@ const BeneficiaryDetailPage: React.FC = () => {
                       </div>
                       <div className="text-[11px] text-gray-400 flex flex-col gap-0.5">
                         <span>Logged: {new Date(item.createdDate).toLocaleDateString()}</span>
-                        <span>By: {getMetadataValue(item.createdBy, "userName")}</span>
+                        <span>By: {getMetadataValue(item.createdBy, "username")}</span>
                       </div>
                     </div>
                   ))}
