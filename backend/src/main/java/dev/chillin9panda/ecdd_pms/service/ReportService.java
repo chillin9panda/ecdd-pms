@@ -103,26 +103,36 @@ public class ReportService {
           + "\" }";
     }
 
-    String prompt = "You are an expert Monitoring and Evaluation AI module tracking system state metrics.\n" +
-        "Analyze the following raw database model JSON dataset for this project:\n" +
+    String prompt = "You are an expert Monitoring and Evaluation AI module tracking system state metrics for an NGO dashboard.\n"
+        +
+        "Analyze the following clean database snapshot mapping for this project instance:\n" +
         "```json\n" +
         projectJsonContext +
         projectBeneficiaryJsonContext +
         projectBudgetEntryJsonContext +
         tasksJsonContext +
         assignedTeamsJsonContext +
+
         "\n```\n\n";
 
     if ("PDF".equalsIgnoreCase(format)) {
-      prompt += "Generate an expansive, highly detailed professional status report based on the JSON object. " +
-          "Provide 4-5 long, comprehensive paragraphs spanning background context, updates on tracking metrics, " +
-          "milestone validation analysis, and predictive operational constraint flags.";
+      prompt += "Task: Generate an expansive, executive-level professional status narrative report based on the provided dataset.\n"
+          +
+          "CRITICAL INSTRUCTIONS:\n" +
+          "1. Output exactly 4 comprehensive, well-structured prose paragraphs detailing: Project Background & Context, Task Implementation Performance, Financial Budget Utilization, and Operational Bottlenecks/Constraints.\n"
+          +
+          "2. Do NOT use database technical attribute names or code styles (e.g., do NOT write 'startDate is null' or 'tasks size'). Rephrase into professional business English (e.g., write 'The project initiation phase remains unrecorded' or 'The active task completion rate is currently trailing planned metrics').\n"
+          +
+          "3. Do NOT include markdown styling symbols, asterisks, hashes, backticks, or lists (no *, **, ***, #, or `). Output raw, clean, narrative paragraph text ready for document printing.";
     } else {
-      prompt += "Generate an analysis breakdown structured strictly as a Markdown data table based on the JSON object. "
+      prompt += "Task: Generate a data metrics summary matrix structured strictly as a standard Markdown table layout.\n"
           +
-          "Include table headers matching performance targets, completed metrics, variance scale, and an audit summary. "
+          "CRITICAL INSTRUCTIONS:\n" +
+          "1. Use EXACTLY these headers: | Category | Performance Target | Current Metric | Variance Status | Audit Remarks |\n"
           +
-          "Do not print any introductory text or descriptive explanations outside the markdown table parameters.";
+          "2. Fill the table with clear rows summarizing the tracking parameters (Overview, Tasks, Budget, Teams, Beneficiaries).\n"
+          +
+          "3. Keep each cell short, concise, and on a SINGLE LINE. Do NOT use multi-line text, line breaks (\\n), html tags (<br>), bold tags, or inline code backticks inside cells. Every cell value must be flat, unstyled numeric or text data so a basic system parser can separate columns using the pipe (|) character cleanly.";
     }
 
     String aiResponse = chatModel.call(prompt);

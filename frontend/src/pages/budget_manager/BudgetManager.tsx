@@ -9,6 +9,7 @@ import BudgetIncomeEntries from "./Budget"
 import CreateBudgetIncome from "./FundIncome"
 import ProjectBudget from "./ProjectBudget"
 import ProjectDetailPage from "../project_coordinator/ProjectDetail"
+import UserProfile from "../ProfilePage"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -64,6 +65,8 @@ const BudgetManager: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect
         <Route path="budget/:projectId" element={<ProjectBudget />} />
         <Route path="budgets/" element={<BudgetIncomeEntries />} />
         <Route path="budget/create" element={<CreateBudgetIncome />} />
+
+        <Route path="profile" element={<UserProfile />} />
       </Route>
     </Routes>
   )
