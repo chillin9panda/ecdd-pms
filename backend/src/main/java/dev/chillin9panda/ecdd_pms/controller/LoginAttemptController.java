@@ -30,4 +30,10 @@ public class LoginAttemptController {
       @PageableDefault(page = 0, size = 25, sort = "attemptDate") Pageable pageable) {
     return loginAttemptService.getUserLoginAttempts(userId, pageable);
   }
+
+  @GetMapping("/login-attempts")
+  public LoginAttemptResponse.LoginAttemptLogs getLoginAttempts(
+      @PageableDefault(page = 0, size = 25, sort = "attemptDate") Pageable pageable) {
+    return loginAttemptService.getLoginAttempts(pageable);
+  }
 }

@@ -85,4 +85,21 @@ public class LoginAttemptService {
         attempts.getTotalPages());
   }
 
+  public LoginAttemptResponse.LoginAttemptLogs getLoginAttempts(Pageable pageable) {
+    var page = loginAttemptRepository.findAll(pageable);
+
+    var attempts = page.map(
+        attempt -> new LoginAttemptResponse.LoginAttemptLog(
+            attempt.getUser() == null ? null
+                : attempt.getUser().getUsername(),
+            attempt.getIpAddress(),
+            attempt.isSuccess(),
+            attempt.getAttemptDate()));
+
+    return new LoginAttemptResponse.LoginAttemptLogs(
+        attempts.getContent(),
+        attempts.getTotalElements(),
+        attempts.getTotalPages());
+  }
+
 }

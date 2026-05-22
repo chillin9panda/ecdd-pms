@@ -31,7 +31,7 @@ public class IndividualDisabilityService {
   }
 
   public void assignDisability(IndividualDisabilityRequest.Assign request) {
-    if ((request.disabilityTypes().isEmpty() || null == request.disabilityTypes())
+    if ((null == request.disabilityTypes() || request.disabilityTypes().isEmpty())
         && null != request.disabilityType()) {
 
       individualDisabilityRepository.save(

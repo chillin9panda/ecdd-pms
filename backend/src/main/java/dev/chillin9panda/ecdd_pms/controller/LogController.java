@@ -24,38 +24,33 @@ public class LogController {
     this.changeLogService = changeLogService;
   }
 
-  @GetMapping("/ProjectStatuses/{projectId}")
+  @GetMapping("/ProjectStatuses")
   public ChangeLogResponse.SPChangeLogs getProjectStatusLog(
-      @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return changeLogService.getProjectStatusLog(projectId, pageable);
+    return changeLogService.getProjectStatusLog(pageable);
   }
 
-  @GetMapping("/ProjectTimeChange/{projectId}")
+  @GetMapping("/ProjectTimeChange")
   public ChangeLogResponse.TimeChangeLogs getProjectTimeLogs(
-      @PathVariable UUID projectId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return changeLogService.getProjectTimeLog(projectId, pageable);
+    return changeLogService.getProjectTimeLog(pageable);
   }
 
-  @GetMapping("/TaskStatus/{taskId}")
+  @GetMapping("/TaskStatus")
   public ChangeLogResponse.SPChangeLogs getTaskStatusLog(
-      @PathVariable UUID taskId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return changeLogService.getTaskStatusLog(taskId, pageable);
+    return changeLogService.getTaskStatusLog(pageable);
   }
 
-  @GetMapping("/TaskTimeChange/{taskId}")
+  @GetMapping("/TaskTimeChange")
   public ChangeLogResponse.TimeChangeLogs getTaskTimeLogs(
-      @PathVariable UUID taskId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return changeLogService.getTaskTimeLog(taskId, pageable);
+    return changeLogService.getTaskTimeLog(pageable);
   }
 
-  @GetMapping("/TaskPriority/{taskId}")
+  @GetMapping("/TaskPriority")
   public ChangeLogResponse.SPChangeLogs getTaskPriorityLog(
-      @PathVariable UUID taskId,
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {
-    return changeLogService.getTaskPriorityLog(taskId, pageable);
+    return changeLogService.getTaskPriorityLog(pageable);
   }
 }

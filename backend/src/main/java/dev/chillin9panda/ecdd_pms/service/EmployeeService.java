@@ -82,7 +82,7 @@ public class EmployeeService {
       userService.createUser(employee.getId());
     }
 
-    if (request.isDisabled()) {
+    if (request.isDisabled() && !request.disabilityTypeIds().isEmpty()) {
       var disabilityTypeIds = request.disabilityTypeIds();
       if (1 == disabilityTypeIds.size()) {
         var disabilityType = disabilityTypeRepository

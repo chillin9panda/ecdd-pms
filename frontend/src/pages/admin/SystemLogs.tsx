@@ -1,422 +1,427 @@
-import React, { useEffect, useState, useCallback } from "react"
-import { organizationName } from "../../config/Constants"
-import { API_BASE_URL } from "../../config/api"
-import { Search, RefreshCw, Download, AlertCircle, CheckCircle, Settings } from "lucide-react"
+import { useState, useEffect } from 'react';
+import {
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import { API_BASE_URL } from '../../config/api';
 
-interface LogEntry {
-  id: string
-  action: string
-  performedBy: string
-  role: string
-  timestamp: string
-  details?: string
-  level: "INFO" | "WARN" | "ERROR"
-  ipAddress?: string
+// --- TYPE DEFINITIONS MATCHING SPRING BACKEND RECORDS ---
+interface LoginAttemptLog {
+  username: string;
+  ipAddress: string;
+  isSuccess: boolean;
+  attemptDate: string;
 }
 
-interface LogStats {
-  totalLogs: number
-  infoLogs: number
-  warnLogs: number
-  errorLogs: number
+interface TimeChangeLog {
+  task: Record<string, string>[] | null;
+  project: Record<string, string>[] | null;
+  reason: string;
+  timeChanged: string;
+  changedFrom: string;
+  changedTo: string;
+  createDate: string;
+  createdBy: Record<string, string>[];
 }
 
-const SystemLogs: React.FC = () => {
-  const [logs, setLogs] = useState<LogEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState("")
-  const [levelFilter, setLevelFilter] = useState("")
-  const [dateFilter, setDateFilter] = useState("")
-  const [stats, setStats] = useState<LogStats>({
-    totalLogs: 0,
-    infoLogs: 0,
-    warnLogs: 0,
-    errorLogs: 0,
-  })
+interface SPChangeLog {
+  task: Record<string, string>[] | null;
+  project: Record<string, string>[] | null;
+  reason: string;
+  changedFrom: string;
+  changedTo: string;
+  createDate: string;
+  createdBy: Record<string, string>[];
+}
 
-  useEffect(() => {
-    document.title = `${organizationName} | System Logs`
-  }, [])
+type TabType = 'LOGIN_ATTEMPTS' | 'TIME_CHANGES' | 'STATUS_CHANGES';
+type ScopeType = 'PROJECT' | 'TASK';
+type StatusSubFilter = 'STATUS' | 'PRIORITY';
 
-  const fetchLogs = useCallback(async () => {
-    setLoading(true)
+export default function SystemLogs() {
+  // Navigation & View States
+  const [activeTab, setActiveTab] = useState<TabType>('LOGIN_ATTEMPTS');
+  const [logScope, setLogScope] = useState<ScopeType>('PROJECT');
+  const [statusSubFilter, setStatusSubFilter] = useState<StatusSubFilter>('STATUS');
+
+  // Data Store Arrays
+  const [loginLogs, setLoginLogs] = useState<LoginAttemptLog[]>([]);
+  const [timeLogs, setTimeLogs] = useState<TimeChangeLog[]>([]);
+  const [statusLogs, setSPLogs] = useState<SPChangeLog[]>([]);
+
+  // Pagination Infrastructure
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [pageSize, setPageSize] = useState<number>(10);
+  const [totalElements, setTotalElements] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  // Safely extracts specific metadata strings from your backend List<Map<String, String>> structural response
+  const extractNestedMeta = (metaList: Record<string, string>[] | null, lookupKey: string): string => {
+    if (!metaList || !metaList.length) return '';
+    const match = metaList.find(item => item[lookupKey]);
+    return match ? match[lookupKey] : '';
+  };
+
+  // --- CORE DATA ASYNC FETCH DISPATCHER ---
+  const fetchSystemLogs = async () => {
+    setIsLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/logs`, {
-        credentials: "include",
-      })
-      if (res.ok) {
-        const data = await res.json()
-        setLogs(data)
-        // Calculate stats
-        const totalLogs = data.length
-        const infoLogs = data.filter((log: LogEntry) => log.level === "INFO").length
-        const warnLogs = data.filter((log: LogEntry) => log.level === "WARN").length
-        const errorLogs = data.filter((log: LogEntry) => log.level === "ERROR").length
-        setStats({ totalLogs, infoLogs, warnLogs, errorLogs })
-      } else {
-        // Backend not available, load demo logs silently
-        loadDemoLogs()
-      }
-    } catch {
-      // Backend not available, load demo logs silently
-      loadDemoLogs()
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+      let endpoint = '';
 
-  const loadDemoLogs = () => {
-    const demoLogs: LogEntry[] = [
-      {
-        id: "log-1",
-        action: "User Login",
-        performedBy: "john.doe@example.com",
-        role: "USER",
-        timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-        details: "Successful login from web application",
-        level: "INFO",
-        ipAddress: "192.168.1.100",
-      },
-      {
-        id: "log-2",
-        action: "User Created",
-        performedBy: "admin@example.com",
-        role: "ADMIN",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-        details: "New user account created for Jane Smith",
-        level: "INFO",
-        ipAddress: "192.168.1.101",
-      },
-      {
-        id: "log-3",
-        action: "Password Changed",
-        performedBy: "jane.smith@example.com",
-        role: "USER",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
-        details: "User password updated successfully",
-        level: "INFO",
-        ipAddress: "192.168.1.102",
-      },
-      {
-        id: "log-4",
-        action: "Failed Login Attempt",
-        performedBy: "unknown@example.com",
-        role: "UNKNOWN",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
-        details: "Invalid credentials provided",
-        level: "WARN",
-        ipAddress: "192.168.1.103",
-      },
-      {
-        id: "log-5",
-        action: "System Error",
-        performedBy: "system",
-        role: "SYSTEM",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString(),
-        details: "Database connection timeout",
-        level: "ERROR",
-        ipAddress: "localhost",
-      },
-      {
-        id: "log-6",
-        action: "Project Created",
-        performedBy: "bob.johnson@example.com",
-        role: "MANAGER",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
-        details: "New project 'Community Health Initiative' created",
-        level: "INFO",
-        ipAddress: "192.168.1.104",
-      },
-    ]
-    setLogs(demoLogs)
-    const totalLogs = demoLogs.length
-    const infoLogs = demoLogs.filter((log) => log.level === "INFO").length
-    const warnLogs = demoLogs.filter((log) => log.level === "WARN").length
-    const errorLogs = demoLogs.filter((log) => log.level === "ERROR").length
-    setStats({ totalLogs, infoLogs, warnLogs, errorLogs })
-  }
+      if (activeTab === 'LOGIN_ATTEMPTS') {
+        endpoint = `${API_BASE_URL}/security/login-attempts?page=${currentPage}&size=${pageSize}&sort=attemptDate,desc`;
+      }
+      else if (activeTab === 'TIME_CHANGES') {
+        endpoint = logScope === 'PROJECT'
+          ? `${API_BASE_URL}/logs/ProjectTimeChange?page=${currentPage}&size=${pageSize}&sort=createdDate,desc`
+          : `${API_BASE_URL}/logs/TaskTimeChange?page=${currentPage}&size=${pageSize}&sort=createdDate,desc`;
+      }
+      else if (activeTab === 'STATUS_CHANGES') {
+        if (logScope === 'PROJECT') {
+          endpoint = `${API_BASE_URL}/logs/ProjectStatuses?page=${currentPage}&size=${pageSize}&sort=createdDate,desc`;
+        } else {
+          // If viewing Task scope, dynamically flip between your Status and Priority endpoints
+          endpoint = statusSubFilter === 'STATUS'
+            ? `${API_BASE_URL}/logs/TaskStatus?page=${currentPage}&size=${pageSize}&sort=createdDate,desc`
+            : `${API_BASE_URL}/logs/TaskPriority?page=${currentPage}&size=${pageSize}&sort=createdDate,desc`;
+        }
+      }
+
+      const response = await fetch(endpoint, {
+        credentials: 'include'
+      });
+      const data = await response.json();
+
+      if (activeTab === 'LOGIN_ATTEMPTS') {
+        setLoginLogs(data.loginAttempts || []);
+        setTotalElements(data.totalElements || 0);
+        setTotalPages(data.totalPages || 1);
+      } else if (activeTab === 'TIME_CHANGES') {
+        setTimeLogs(data.logs || []);
+        setTotalElements(data.totalElements || 0);
+        setTotalPages(data.totalPages || 1);
+      } else if (activeTab === 'STATUS_CHANGES') {
+        setSPLogs(data.logs || []);
+        setTotalElements(data.totalElements || 0);
+        setTotalPages(data.totalPages || 1);
+      }
+    } catch (error) {
+      console.error("Pipeline failure fetching upstream log array mappings:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    fetchLogs()
-  }, [fetchLogs])
+    fetchSystemLogs();
+  }, [activeTab, logScope, statusSubFilter, currentPage, pageSize]);
 
-  const filteredLogs = logs.filter((log) => {
-    const matchesSearch =
-      log.action.toLowerCase().includes(search.toLowerCase()) ||
-      log.performedBy.toLowerCase().includes(search.toLowerCase()) ||
-      (log.details && log.details.toLowerCase().includes(search.toLowerCase()))
-
-    const matchesLevel = levelFilter === "" || log.level === levelFilter
-    const matchesDate =
-      dateFilter === "" ||
-      new Date(log.timestamp).toDateString() === new Date(dateFilter).toDateString()
-
-    return matchesSearch && matchesLevel && matchesDate
-  })
-
-  const getLevelIcon = (level: LogEntry["level"]) => {
-    switch (level) {
-      case "ERROR":
-        return <AlertCircle className="h-4 w-4 text-red-500" />
-      case "WARN":
-        return <AlertCircle className="h-4 w-4 text-yellow-500" />
-      default:
-        return <CheckCircle className="h-4 w-4 text-green-500" />
-    }
-  }
-
-  const getLevelColor = (level: LogEntry["level"]) => {
-    switch (level) {
-      case "ERROR":
-        return "bg-red-50 text-red-800"
-      case "WARN":
-        return "bg-yellow-50 text-yellow-800"
-      default:
-        return "bg-green-50 text-green-800"
-    }
-  }
-
-  const exportLogs = () => {
-    const csvContent = [
-      ["Timestamp", "Level", "Action", "Performed By", "Role", "Details", "IP Address"],
-      ...filteredLogs.map(log => [
-        log.timestamp,
-        log.level,
-        log.action,
-        log.performedBy,
-        log.role,
-        log.details || "",
-        log.ipAddress || ""
-      ])
-    ].map(row => row.join(",")).join("\n")
-
-    const blob = new Blob([csvContent], { type: "text/csv" })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `system-logs-${new Date().toISOString().split("T")[0]}.csv`
-    a.click()
-    window.URL.revokeObjectURL(url)
-  }
+  // Reset pagination indexes on tab variations
+  const handleTabTransition = (tab: TabType) => {
+    setActiveTab(tab);
+    setCurrentPage(0);
+    setTotalElements(0);
+    setTotalPages(1);
+  };
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">System Logs</h1>
-          <p className="text-gray-600 mt-1">
-            Monitor system activity and audit trail
-          </p>
-        </div>
-        <div className="mt-4 sm:mt-0">
-          <p className="text-sm text-gray-500">
-            Last updated: {new Date().toLocaleDateString()}
-          </p>
-        </div>
+    <div className="bg-[#f8fafc] min-h-screen p-8 font-sans antialiased text-slate-600">
+
+      {/* Upper Module Typography Header Section */}
+      <div className="max-w-7xl mx-auto mb-8">
+        <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-widest block mb-1">
+          Enterprise Auditing
+        </span>
+        <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight mb-2">System Logs</h1>
+        <p className="text-sm text-slate-500 max-w-3xl leading-relaxed">
+          A complete, unfiltered master timeline overview displaying organizational project data streams,
+          baseline adjustments, security authorizations, and workflow changes.
+        </p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Total Logs</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">
-                {stats.totalLogs}
-              </p>
-            </div>
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <Settings className="h-6 w-6 text-blue-600" />
-            </div>
-          </div>
-        </div>
+      {/* Main Table Interface Workspace Card */}
+      <div className="max-w-7xl mx-auto bg-white rounded-sm shadow-xs border border-slate-100 overflow-hidden">
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Info Logs</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">
-                {stats.infoLogs}
-              </p>
-            </div>
-            <div className="bg-green-100 p-3 rounded-lg">
-              <CheckCircle className="h-6 w-6 text-green-600" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Warning Logs</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">
-                {stats.warnLogs}
-              </p>
-            </div>
-            <div className="bg-yellow-100 p-3 rounded-lg">
-              <AlertCircle className="h-6 w-6 text-yellow-600" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-600">Error Logs</p>
-              <p className="text-3xl font-bold text-gray-900 mt-1">
-                {stats.errorLogs}
-              </p>
-            </div>
-            <div className="bg-red-100 p-3 rounded-lg">
-              <AlertCircle className="h-6 w-6 text-red-600" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex-1 relative">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <input
-            type="text"
-            placeholder="Search by action, user, or details..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-800/20 focus:border-green-800 transition"
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <div>
-            <label htmlFor="level-filter" className="sr-only">Filter by Level</label>
-            <select
-              id="level-filter"
-              value={levelFilter}
-              onChange={(e) => setLevelFilter(e.target.value)}
-              className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-800/20 focus:border-green-800"
+        {/* Core Subsystem Tabs Navigation Header */}
+        <div className="px-6 pt-4 bg-white border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex gap-8">
+            <button
+              onClick={() => handleTabTransition('LOGIN_ATTEMPTS')}
+              className={`pb-4 text-sm font-semibold tracking-tight transition-all border-b-2 ${activeTab === 'LOGIN_ATTEMPTS' ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
             >
-              <option value="">All Levels</option>
-              <option value="INFO">Info</option>
-              <option value="WARN">Warning</option>
-              <option value="ERROR">Error</option>
-            </select>
+              Login Attempts
+            </button>
+            <button
+              onClick={() => handleTabTransition('TIME_CHANGES')}
+              className={`pb-4 text-sm font-semibold tracking-tight transition-all border-b-2 ${activeTab === 'TIME_CHANGES' ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
+            >
+              Time Changes
+            </button>
+            <button
+              onClick={() => handleTabTransition('STATUS_CHANGES')}
+              className={`pb-4 text-sm font-semibold tracking-tight transition-all border-b-2 ${activeTab === 'STATUS_CHANGES' ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-slate-400 hover:text-slate-600'
+                }`}
+            >
+              Status & Priority Changes
+            </button>
           </div>
 
-          <div>
-            <label htmlFor="date-filter" className="sr-only">Filter by Date</label>
-            <input
-              id="date-filter"
-              type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className="px-3 py-2.5 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-800/20 focus:border-green-800"
-            />
-          </div>
+          {/* Dynamic Global Target Filters Dropdown Matrix */}
+          {activeTab !== 'LOGIN_ATTEMPTS' && (
+            <div className="pb-3 flex items-center flex-wrap gap-3 text-xs">
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-medium">Log Type:</span>
+                <select
+                  value={logScope}
+                  onChange={(e) => { setLogScope(e.target.value as ScopeType); setCurrentPage(0); }}
+                  className="bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                >
+                  <option value="PROJECT">All Projects Logs</option>
+                  <option value="TASK">All Tasks Logs</option>
+                </select>
+              </div>
 
-          <button
-            type="button"
-            onClick={fetchLogs}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-          >
-            <RefreshCw size={14} />
-            Refresh
-          </button>
-
-          <button
-            type="button"
-            onClick={exportLogs}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
-          >
-            <Download size={14} />
-            Export
-          </button>
+              {/* Auxiliary Sub-Filter specifically context-routed for Task Log Variant Separation */}
+              {activeTab === 'STATUS_CHANGES' && logScope === 'TASK' && (
+                <div className="flex items-center gap-1.5 border-l border-slate-200 pl-3">
+                  <span className="text-slate-400 font-medium">Target Field:</span>
+                  <select
+                    value={statusSubFilter}
+                    onChange={(e) => { setStatusSubFilter(e.target.value as StatusSubFilter); setCurrentPage(0); }}
+                    className="bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                  >
+                    <option value="STATUS">Task Status</option>
+                    <option value="PRIORITY">Task Priority</option>
+                  </select>
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        {loading ? (
-          <div className="flex justify-center items-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-800" />
-          </div>
-        ) : filteredLogs.length === 0 ? (
-          <div className="text-center py-20 text-gray-400 text-sm">
-            No logs found matching your criteria
-          </div>
-        ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/60">
-                <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                  Level
-                </th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                  Action
-                </th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                  User
-                </th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                  Timestamp
-                </th>
-                <th className="text-left px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-widest">
-                  Details
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50">
-              {filteredLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-5 py-3.5">
-                    <div className="flex items-center gap-2">
-                      {getLevelIcon(log.level)}
-                      <span
-                        className={`text-xs font-semibold px-2 py-1 rounded-full ${getLevelColor(
-                          log.level
-                        )}`}
-                      >
-                        {log.level}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3.5 text-gray-800 font-medium">
-                    {log.action}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <div>
-                      <p className="text-gray-600 font-medium">{log.performedBy}</p>
-                      <p className="text-xs text-gray-400">{log.role}</p>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3.5 text-gray-400 text-xs">
-                    <div>
-                      <p>{new Date(log.timestamp).toLocaleDateString()}</p>
-                      <p className="text-gray-300">
-                        {new Date(log.timestamp).toLocaleTimeString()}
-                      </p>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3.5 text-gray-600 text-xs max-w-xs">
-                    <div className="truncate" title={log.details}>
-                      {log.details || "—"}
-                    </div>
-                    {log.ipAddress && (
-                      <p className="text-gray-400 mt-1">IP: {log.ipAddress}</p>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+        {/* Live Rendering Table Data Container Grid */}
+        <div className="overflow-x-auto relative min-h-[320px]">
+          {isLoading && (
+            <div className="absolute inset-0 bg-white/70 flex flex-col justify-center items-center gap-2 z-10">
+              <RefreshCw className="animate-spin text-emerald-800" size={24} />
+              <span className="text-xs font-semibold text-slate-400 tracking-wider uppercase">Syncing Active Records...</span>
+            </div>
+          )}
+
+          <table className="w-full text-left border-collapse">
+
+            {/* VIEW 1: LOGIN ATTEMPTS TRACE TIMELINE */}
+            {activeTab === 'LOGIN_ATTEMPTS' && (
+              <>
+                <thead>
+                  <tr className="text-[10px] uppercase font-bold text-slate-400 tracking-widest border-b border-slate-50 bg-slate-50/40">
+                    <th className="px-6 py-4">Username</th>
+                    <th className="px-6 py-4">IP Address</th>
+                    <th className="px-6 py-4">Status Mapping</th>
+                    <th className="px-6 py-4">Attempt Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50 text-[13px]">
+                  {loginLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="text-center py-12 text-xs text-slate-400 font-medium">No recorded authentication cycles located.</td>
+                    </tr>
+                  ) : (
+                    loginLogs.map((log, index) => (
+                      <tr key={index} className="hover:bg-slate-50/30 transition-colors">
+                        <td className="px-6 py-5 font-bold text-slate-800">{log.username}</td>
+                        <td className="px-6 py-5 font-mono text-slate-500 text-xs">{log.ipAddress}</td>
+                        <td className="px-6 py-5">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold leading-5 ${log.isSuccess ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'
+                            }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${log.isSuccess ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                            {log.isSuccess ? 'Success' : 'Failed'}
+                          </span>
+                        </td>
+                        <td className="px-6 py-5 text-slate-400 font-medium">{new Date(log.attemptDate).toLocaleString()}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </>
+            )}
+
+            {/* VIEW 2: TIME CHANGES AUDIT MASTER LEDGER */}
+            {activeTab === 'TIME_CHANGES' && (
+              <>
+                <thead>
+                  <tr className="text-[10px] uppercase font-bold text-slate-400 tracking-widest border-b border-slate-50 bg-slate-50/40">
+                    <th className="px-6 py-4">Entity Context Name</th>
+                    <th className="px-6 py-4">Delta Reason</th>
+                    <th className="px-6 py-4">Duration Vector</th>
+                    <th className="px-6 py-4">Shift Timeline Profile</th>
+                    <th className="px-6 py-4">Modified By</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50 text-[13px]">
+                  {timeLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="text-center py-12 text-xs text-slate-400 font-medium">No global project schedule duration baseline modifications logged.</td>
+                    </tr>
+                  ) : (
+                    timeLogs.map((log, index) => {
+                      const pName = extractNestedMeta(log.project, 'projectName');
+                      const tName = extractNestedMeta(log.task, 'taskName');
+                      const operator = extractNestedMeta(log.createdBy, 'username') || 'System Core';
+
+                      return (
+                        <tr key={index} className="hover:bg-slate-50/30 transition-colors">
+                          <td className="px-6 py-5">
+                            <div className="font-bold text-slate-800 leading-tight">
+                              {logScope === 'PROJECT' ? (pName || 'All System Projects') : (tName || 'Global Task Context')}
+                            </div>
+                            <div className="text-[10px] font-mono text-emerald-800 mt-0.5 uppercase tracking-wider font-semibold">
+                              {logScope}
+                            </div>
+                          </td>
+                          <td className="px-6 py-5 text-slate-600 max-w-xs truncate" title={log.reason}>
+                            {log.reason || <span className="text-slate-300 italic">No statement declared</span>}
+                          </td>
+                          <td className="px-6 py-5 text-slate-700 font-semibold">{log.timeChanged}</td>
+                          <td className="px-6 py-5 text-xs text-slate-500 font-medium">
+                            <div className="flex flex-col gap-0.5">
+                              <span>From: <strong className="text-slate-700">{new Date(log.changedFrom).toLocaleDateString()}</strong></span>
+                              <span>To: <strong className="text-slate-700">{new Date(log.changedTo).toLocaleDateString()}</strong></span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-5">
+                            <div className="font-bold text-slate-800">{operator}</div>
+                            <div className="text-[10px] text-slate-400 mt-0.5">{new Date(log.createDate).toLocaleString()}</div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </>
+            )}
+
+            {/* VIEW 3: PIPELINE WORKFLOW STATUS & PRIORITY CHANGES TRANSITION GRID */}
+            {activeTab === 'STATUS_CHANGES' && (
+              <>
+                <thead>
+                  <tr className="text-[10px] uppercase font-bold text-slate-400 tracking-widest border-b border-slate-50 bg-slate-50/40">
+                    <th className="px-6 py-4">Entity Context Name</th>
+                    <th className="px-6 py-4">Operational Reason</th>
+                    <th className="px-6 py-4">Historical State</th>
+                    <th className="px-6 py-4">Targeted State</th>
+                    <th className="px-6 py-4">Authorization Header</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50 text-[13px]">
+                  {statusLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="text-center py-12 text-xs text-slate-400 font-medium">No application workflow variations tracked on this stream space.</td>
+                    </tr>
+                  ) : (
+                    statusLogs.map((log, index) => {
+                      const pName = extractNestedMeta(log.project, 'projectName');
+                      const tName = extractNestedMeta(log.task, 'taskName');
+                      const operator = extractNestedMeta(log.createdBy, 'username') || 'System';
+
+                      return (
+                        <tr key={index} className="hover:bg-slate-50/30 transition-colors">
+                          <td className="px-6 py-5">
+                            <div className="font-bold text-slate-800 leading-tight">
+                              {logScope === 'PROJECT' ? (pName || 'All System Projects') : (tName || 'Global Task Context')}
+                            </div>
+                            <div className="text-[10px] font-mono text-emerald-800 mt-0.5 uppercase tracking-wider font-semibold">
+                              {logScope} • {logScope === 'TASK' ? statusSubFilter : 'STATUS'}
+                            </div>
+                          </td>
+                          <td className="px-6 py-5 text-slate-600 max-w-xs truncate" title={log.reason}>
+                            {log.reason || <span className="text-slate-300 italic">Unassigned trigger execution logic</span>}
+                          </td>
+                          <td className="px-6 py-5">
+                            <span className="px-2 py-1 bg-slate-100 text-slate-600 font-medium rounded text-xs border border-slate-200/60">
+                              {log.changedFrom || 'NULL'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-5">
+                            <span className="px-2 py-1 bg-emerald-50 text-emerald-800 font-bold rounded text-xs border border-emerald-100/80">
+                              {log.changedTo}
+                            </span>
+                          </td>
+                          <td className="px-6 py-5">
+                            <div className="font-bold text-slate-800">{operator}</div>
+                            <div className="text-[10px] text-slate-400 mt-0.5">{new Date(log.createDate).toLocaleString()}</div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </>
+            )}
+
           </table>
-        )}
+        </div>
+
+        {/* Standard Pagination Framework Footer Navigation segment */}
+        <div className="border-t border-slate-50 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white text-xs text-slate-500 font-medium">
+          <div className="flex items-center gap-4">
+            <span>Showing <strong className="text-slate-800">{totalElements === 0 ? 0 : (currentPage * pageSize) + 1}-{Math.min((currentPage + 1) * pageSize, totalElements)}</strong> of <strong className="text-slate-800">{totalElements}</strong> entries</span>
+            <div className="flex items-center gap-1.5">
+              <span>Rows per page:</span>
+              <select
+                value={pageSize}
+                onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(0); }}
+                className="bg-slate-50 border border-slate-200 rounded px-1.5 py-1 text-slate-700 font-semibold focus:outline-none"
+              >
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              disabled={currentPage === 0}
+              onClick={() => setCurrentPage(prev => prev - 1)}
+              className="p-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition-colors disabled:pointer-events-none"
+            >
+              <ChevronLeft size={14} />
+            </button>
+
+            {Array.from({ length: totalPages }).map((_, idx) => {
+              if (idx === 0 || idx === totalPages - 1 || (idx >= currentPage - 1 && idx <= currentPage + 1)) {
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => setCurrentPage(idx)}
+                    className={`px-3 py-1.5 rounded font-bold transition-colors ${currentPage === idx ? 'bg-emerald-800 text-white' : 'border border-transparent hover:bg-slate-50 text-slate-600'
+                      }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              }
+              if (idx === 1 || idx === totalPages - 2) {
+                return <span key={idx} className="px-1 text-slate-300">...</span>;
+              }
+              return null;
+            })}
+
+            <button
+              disabled={currentPage === totalPages - 1 || totalPages === 0}
+              onClick={() => setCurrentPage(prev => prev + 1)}
+              className="p-1.5 rounded border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition-colors disabled:pointer-events-none"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
-  )
+  );
 }
-
-export default SystemLogs
