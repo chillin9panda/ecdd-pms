@@ -77,7 +77,7 @@ public class ProjectController {
   }
 
   @GetMapping("/count/{status}")
-  public int getProjectCountByCompleted(boolean status) {
+  public int getProjectCountByCompleted(@PathVariable boolean status) {
     return projectService.getProjectCountByCompleted(status);
   }
 }
