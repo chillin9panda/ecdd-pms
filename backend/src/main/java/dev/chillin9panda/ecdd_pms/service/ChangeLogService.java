@@ -1,7 +1,8 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -10,12 +11,9 @@ import dev.chillin9panda.ecdd_pms.model.ChangeLog;
 import dev.chillin9panda.ecdd_pms.model.Project;
 import dev.chillin9panda.ecdd_pms.model.Task;
 import dev.chillin9panda.ecdd_pms.repository.ChangeLogRepository;
-import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
-import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
 import dev.chillin9panda.ecdd_pms.response.ChangeLogResponse;
 import dev.chillin9panda.ecdd_pms.util.SecurityUtil;
 import dev.chillin9panda.ecdd_pms.util.UserUtils;
-import jakarta.persistence.EntityNotFoundException;
 
 /**
  * ChangeLogService
@@ -24,20 +22,14 @@ import jakarta.persistence.EntityNotFoundException;
 public class ChangeLogService {
   private final ChangeLogRepository changeLogRepository;
   private final SecurityUtil securityUtil;
-  private final ProjectRepository projectRepository;
-  private final TaskRepository taskRepository;
   private final UserUtils userUtils;
 
   public ChangeLogService(
       ChangeLogRepository changeLogRepository,
       SecurityUtil securityUtil,
-      ProjectRepository projectRepository,
-      TaskRepository taskRepository,
       UserUtils userUtils) {
     this.changeLogRepository = changeLogRepository;
     this.securityUtil = securityUtil;
-    this.projectRepository = projectRepository;
-    this.taskRepository = taskRepository;
     this.userUtils = userUtils;
   }
 
@@ -77,14 +69,13 @@ public class ChangeLogService {
 
   }
 
-  public ChangeLogResponse.TimeChangeLogs getProjectTimeLog(UUID projectId, Pageable pageable) {
-    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found."));
-
-    var logs = changeLogRepository.findAllByProjectAndNewTimeIsNotNull(project, pageable)
+  public ChangeLogResponse.TimeChangeLogs getProjectTimeLog(Pageable pageable) {
+    var logs = changeLogRepository.findAllByProjectIsNotNullAndNewTimeIsNotNull(pageable)
         .map(l -> new ChangeLogResponse.TimeChangeLog(
             null,
-            projectId,
+            List.of(
+                Map.of("projectId", l.getProject().getId().toString()),
+                Map.of("projectName", l.getProject().getName())),
             l.getTimeChanged(),
             l.getReason(),
             l.getOldTime(),
@@ -98,13 +89,13 @@ public class ChangeLogService {
         logs.getTotalPages());
   }
 
-  public ChangeLogResponse.TimeChangeLogs getTaskTimeLog(UUID taskId, Pageable pageable) {
-    var task = taskRepository.findByIdAndIsDeleted(taskId, false)
-        .orElseThrow(() -> new EntityNotFoundException("Task not found."));
+  public ChangeLogResponse.TimeChangeLogs getTaskTimeLog(Pageable pageable) {
 
-    var logs = changeLogRepository.findAllByTaskAndNewTimeIsNotNull(task, pageable)
+    var logs = changeLogRepository.findAllByTaskIsNotNullAndNewTimeIsNotNull(pageable)
         .map(l -> new ChangeLogResponse.TimeChangeLog(
-            taskId,
+            List.of(
+                Map.of("taskId", l.getTask().getId().toString()),
+                Map.of("taskName", l.getTask().getName())),
             null,
             l.getTimeChanged(),
             l.getReason(),
@@ -119,13 +110,13 @@ public class ChangeLogService {
         logs.getTotalPages());
   }
 
-  public ChangeLogResponse.SPChangeLogs getTaskPriorityLog(UUID taskId, Pageable pageable) {
-    var task = taskRepository.findByIdAndIsDeleted(taskId, false)
-        .orElseThrow(() -> new EntityNotFoundException("Task not found."));
+  public ChangeLogResponse.SPChangeLogs getTaskPriorityLog(Pageable pageable) {
 
-    var logs = changeLogRepository.findAllByTaskAndNewPriorityIsNotNull(task, pageable)
+    var logs = changeLogRepository.findAllByTaskIsNotNullAndNewPriorityIsNotNull(pageable)
         .map(l -> new ChangeLogResponse.SPChangeLog(
-            taskId,
+            List.of(
+                Map.of("taskId", l.getTask().getId().toString()),
+                Map.of("taskName", l.getTask().getName())),
             null,
             l.getReason(),
             l.getOldPriority(),
@@ -139,13 +130,13 @@ public class ChangeLogService {
         logs.getTotalPages());
   }
 
-  public ChangeLogResponse.SPChangeLogs getTaskStatusLog(UUID taskId, Pageable pageable) {
-    var task = taskRepository.findByIdAndIsDeleted(taskId, false)
-        .orElseThrow(() -> new EntityNotFoundException("Task not found."));
+  public ChangeLogResponse.SPChangeLogs getTaskStatusLog(Pageable pageable) {
 
-    var logs = changeLogRepository.findAllByTaskAndNewStatusIsNotNull(task, pageable)
+    var logs = changeLogRepository.findAllByTaskIsNotNullAndNewStatusIsNotNull(pageable)
         .map(l -> new ChangeLogResponse.SPChangeLog(
-            taskId,
+            List.of(
+                Map.of("taskId", l.getTask().getId().toString()),
+                Map.of("taskName", l.getTask().getName())),
             null,
             l.getReason(),
             l.getOldStatus(),
@@ -159,14 +150,14 @@ public class ChangeLogService {
         logs.getTotalPages());
   }
 
-  public ChangeLogResponse.SPChangeLogs getProjectStatusLog(UUID projectId, Pageable pageable) {
-    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
-        .orElseThrow(() -> new EntityNotFoundException("Project not found."));
+  public ChangeLogResponse.SPChangeLogs getProjectStatusLog(Pageable pageable) {
 
-    var logs = changeLogRepository.findAllByProjectAndNewStatusIsNotNull(project, pageable)
+    var logs = changeLogRepository.findAllByProjectIsNotNullAndNewStatusIsNotNull(pageable)
         .map(l -> new ChangeLogResponse.SPChangeLog(
-            projectId,
             null,
+            List.of(
+                Map.of("projectId", l.getProject().getId().toString()),
+                Map.of("projectName", l.getProject().getName())),
             l.getReason(),
             l.getOldStatus(),
             l.getNewStatus(),

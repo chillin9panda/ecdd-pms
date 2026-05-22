@@ -12,4 +12,10 @@ public class LoginAttemptResponse {
 
   public record LoginAttempts(List<LoginAttempt> loginAttempts, long totalElements, int totalPages) {
   }
+
+  public record LoginAttemptLog(String username, String ipAddress, boolean isSuccess, LocalDateTime attemptDate) {
+  }
+
+  public record LoginAttemptLogs(List<LoginAttemptLog> loginAttempts, long totalElements, int totalPages) {
+  }
 }
