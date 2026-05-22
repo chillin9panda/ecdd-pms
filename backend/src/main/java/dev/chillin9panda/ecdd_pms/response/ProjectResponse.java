@@ -20,4 +20,10 @@ public class ProjectResponse {
 
   public record Projects(List<Project> projects, long totalElements, int totalPages) {
   }
+
+  public record ProjectMinimal(UUID id, String name) {
+  }
+
+  public record ProjectsMinimal(List<ProjectMinimal> projects) {
+  }
 }

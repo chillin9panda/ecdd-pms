@@ -203,4 +203,16 @@ public class Report {
   public void setDeletedBy(User deletedBy) {
     this.deletedBy = deletedBy;
   }
+
+  public Status getStatus() {
+    return status;
+  }
+
+  public void setStatus(Status status) {
+    this.status = status;
+  }
+
+  public void setCreatedDate(LocalDateTime createdDate) {
+    this.createdDate = createdDate;
+  }
 }
