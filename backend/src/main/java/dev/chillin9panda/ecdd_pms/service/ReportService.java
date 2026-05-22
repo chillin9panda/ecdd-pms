@@ -18,12 +18,16 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import dev.chillin9panda.ecdd_pms.enums.BudgetEntryType;
 import dev.chillin9panda.ecdd_pms.model.Report;
 import dev.chillin9panda.ecdd_pms.repository.AssignedTeamRepository;
 import dev.chillin9panda.ecdd_pms.repository.ProjectBeneficiaryRepository;
@@ -47,6 +51,7 @@ public class ReportService {
   private final ProjectBudgetEntryRepository projectBudgetEntryRepsitory;
   private final TaskRepository taskRepository;
   private final AssignedTeamRepository assignedTeamRepository;
+  private final ProjectBudgetEntryRepository projectBudgetEntryRepository;
 
   public ReportService(
       ReportRepository reportRepository,
@@ -55,7 +60,7 @@ public class ReportService {
       ProjectBeneficiaryRepository projectBeneficiaryRepository,
       ProjectBudgetEntryRepository projectBudgetEntryRepsitory,
       TaskRepository taskRepository,
-      AssignedTeamRepository assignedTeamRepository) {
+      AssignedTeamRepository assignedTeamRepository, ProjectBudgetEntryRepository projectBudgetEntryRepository) {
     this.reportRepository = reportRepository;
     this.chatModel = chatModel;
     this.projectRepository = projectRepository;
@@ -63,6 +68,7 @@ public class ReportService {
     this.projectBudgetEntryRepsitory = projectBudgetEntryRepsitory;
     this.taskRepository = taskRepository;
     this.assignedTeamRepository = assignedTeamRepository;
+    this.projectBudgetEntryRepository = projectBudgetEntryRepository;
   }
 
   public Map<String, Object> compileProjectReportPreview(UUID projectId, String format) {
@@ -164,7 +170,7 @@ public class ReportService {
 
     // Process binary buffers
     if ("PDF".equalsIgnoreCase(format)) {
-      fileBytes = generatePdfBinary(projectName, contentPreview);
+      fileBytes = generateProjectPdfBinary(projectName, contentPreview);
     } else {
       fileBytes = generateExcelBinary(contentPreview);
     }
@@ -191,7 +197,7 @@ public class ReportService {
     return fileBytes;
   }
 
-  private byte[] generatePdfBinary(String title, String text) throws IOException {
+  private byte[] generateProjectPdfBinary(String title, String text) throws IOException {
     try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
       Document document = new Document();
       PdfWriter.getInstance(document, baos);
@@ -220,6 +226,183 @@ public class ReportService {
             String cleanVal = cellValue.trim();
             if (!cleanVal.isEmpty()) {
               excelRow.createCell(colIndex++).setCellValue(cleanVal);
+            }
+          }
+        }
+      }
+      workbook.write(baos);
+      return baos.toByteArray();
+    }
+  }
+
+  public Map<String, Object> compileFinancialReportPreview(UUID projectId, String format) {
+    var project = projectRepository.findById(projectId)
+        .orElseThrow(() -> new RuntimeException("Project context instance not found."));
+
+    var budgetEntries = projectBudgetEntryRepository.findAllByProjectAndIsDeleted(project, false);
+
+    String financialJsonContext = "";
+    String allFinancialJsonContext = "";
+    try {
+      ObjectMapper mapper = new ObjectMapper();
+      mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+      mapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
+      // Defensive architectural flat mapping to isolate values from Hibernate cycles
+      Map<String, Object> accountingData = new HashMap<>();
+      accountingData.put("projectName", project.getName());
+
+      List<Map<String, Object>> entriesList = new ArrayList<>();
+      var totalAdditions = BigDecimal.ZERO;
+      var totalDeductions = BigDecimal.ZERO;
+      var totalReturned = BigDecimal.ZERO;
+
+      for (var entry : budgetEntries) {
+        if (entry == null)
+          continue;
+        Map<String, Object> em = new HashMap<>();
+        em.put("amount", entry.getAmount());
+        em.put("type", entry.getEntryType());
+        em.put("description", entry.getReason() != null ? entry.getReason() : "Unspecified Transaction");
+        em.put("date", entry.getCreatedDate() != null ? entry.getCreatedDate().toString() : LocalDate.now().toString());
+        entriesList.add(em);
+
+        if (entry.getEntryType().equals(BudgetEntryType.Addition)) {
+          totalAdditions.add(entry.getAmount());
+        } else if (entry.getEntryType().equals(BudgetEntryType.Deduction)) {
+          totalDeductions.add(entry.getAmount());
+        } else if (entry.getEntryType().equals(BudgetEntryType.RETURN_TO_ORIGIN)) {
+          totalReturned.add(entry.getAmount());
+        }
+      }
+
+      accountingData.put("transactions", entriesList);
+      accountingData.put("summaryMetrics", Map.of(
+          "totalFundingAllocated", totalAdditions,
+          "totalExpenditureToDate", totalDeductions,
+          "totalReturned", totalReturned,
+          "netLiquidBalance", (totalAdditions.subtract(totalDeductions.add(totalReturned)))));
+
+      financialJsonContext = mapper.writeValueAsString(accountingData);
+      allFinancialJsonContext = mapper.writeValueAsString(budgetEntries);
+    } catch (Exception e) {
+      e.printStackTrace();
+      financialJsonContext = "{\"error\": \"Financial mapping failure: " + e.getMessage() + "\"}";
+      allFinancialJsonContext = "{\"error\": \"over all Financial mapping failed: " + e.getMessage() + "\"}";
+    }
+
+    // --- SPECIFIC FINANCE MANAGER PROMPT ---
+    String prompt = "You are an expert Chief Financial Officer and NGO Auditor tracking fiduciary accounts.\n" +
+        "Analyze this project fiscal dataset snapshot:\n" +
+        "```json\n" +
+        financialJsonContext +
+        allFinancialJsonContext +
+        "\n```\n\n";
+
+    if ("PDF".equalsIgnoreCase(format)) {
+      prompt += "Task: Generate an Executive Fiscal Summary Narrative Report.\n" +
+          "CRITICAL INSTRUCTIONS:\n" +
+          "1. Output exactly 4 long, formal paragraphs: Paragraph 1: Fiscal Summary & Liquidity Position, Paragraph 2: Expense Distribution Breakdown by functional categories, Paragraph 3: Burn Rate and Run-rate Forecasting based on remaining allocations, Paragraph 4: Fiduciary Compliance & Internal Auditing Recommendations.\n"
+          +
+          "2. Avoid database column technical names. Rephrase strings into professional accounting prose.\n" +
+          "3. Do NOT include markdown bold layout tags (`**`), titles, headings, or lists. Provide plain narrative paragraphs.";
+    } else {
+      prompt += "Task: Generate a multi-sheet tracking table layout separated cleanly by markdown dividers.\n" +
+          "CRITICAL INSTRUCTIONS:\n" +
+          "1. Generate exactly two distinct markdown tables separated explicitly by the text delimiter '===NEXT_SHEET==='.\n"
+          +
+          "2. Table 1 (Sheet: Cash Flow Ledger): Must track transaction flow details. Headers: | Date | Description | Category | Transaction Type | Amount |\n"
+          +
+          "3. Table 2 (Sheet: Forecast Model): Must track categorical breakdown allocations and future burn projections. Headers: | Category | Total Allocated | Expended to Date | Current Balance | Variance Scaling | Forecast Flag |\n"
+          +
+          "4. Keep cell values on a single flat line. Do not use lines, asterisks, or nested formatting symbols inside rows.";
+    }
+
+    String aiResponse = chatModel.call(prompt);
+
+    Map<String, Object> responseMap = new HashMap<>();
+    responseMap.put("reportId", "FIN-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+    responseMap.put("projectName", project.getName());
+    responseMap.put("compiledAt", LocalDateTime.now().toString());
+    responseMap.put("exportFormat", format);
+    responseMap.put("contentPreview", aiResponse);
+
+    return responseMap;
+  }
+
+  public byte[] exportAndLogFinancialFile(String projectName, String contentPreview, String format) throws Exception {
+    byte[] fileBytes;
+    String extension = "PDF".equalsIgnoreCase(format) ? ".pdf" : ".xlsx";
+    String fileName = "FinancialReport_" + System.currentTimeMillis() + extension;
+
+    File directory = new File(storagePath);
+    if (!directory.exists())
+      directory.mkdirs();
+    String finalDestinationPath = storagePath + fileName;
+
+    if ("PDF".equalsIgnoreCase(format)) {
+      // Reuses your existing project PDF binary compilation engine
+      fileBytes = generateBudgetPdfBinary(projectName, contentPreview);
+    } else {
+      fileBytes = generateMultiSheetExcelBinary(contentPreview);
+    }
+
+    try (FileOutputStream fos = new FileOutputStream(finalDestinationPath)) {
+      fos.write(fileBytes);
+    }
+
+    // Persistent database indexing audit trail insertion
+    Report reportLog = new Report();
+    reportLog.setName(projectName + " Financial Statement");
+    reportLog.setRemark("AI Generated Financial breakdown model and burn rate forecasting tracker");
+    reportLog.setFromDate(LocalDate.now().minusMonths(1));
+    reportLog.setToDate(LocalDate.now());
+    reportLog.setReportType("FINANCIAL_" + format);
+    reportLog.setFilePath(finalDestinationPath);
+    reportLog.setStatus(Report.Status.Success);
+    reportLog.setApproved(false);
+
+    reportRepository.save(reportLog);
+    return fileBytes;
+  }
+
+  private byte[] generateBudgetPdfBinary(String title, String text) throws Exception {
+    try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+      com.lowagie.text.Document document = new com.lowagie.text.Document();
+      com.lowagie.text.pdf.PdfWriter.getInstance(document, baos);
+      document.open();
+      document.add(new com.lowagie.text.Paragraph("NGO FIDUCIARY COMPLIANCE REPORT: " + title.toUpperCase()));
+      document.add(new com.lowagie.text.Paragraph("Generated: " + LocalDateTime.now()));
+      document.add(new com.lowagie.text.Paragraph("\n"));
+      document.add(new com.lowagie.text.Paragraph(text));
+      document.close();
+      return baos.toByteArray();
+    }
+  }
+
+  private byte[] generateMultiSheetExcelBinary(String markdownSheetsData) throws IOException {
+    try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+      // Split incoming text content context based on our custom structural sheet
+      // delimiter
+      String[] sheetContexts = markdownSheetsData.split("===NEXT_SHEET===");
+
+      String[] sheetNames = { "Cash Flow Ledger", "Forecast Model" };
+
+      for (int s = 0; s < sheetContexts.length && s < sheetNames.length; s++) {
+        Sheet sheet = workbook.createSheet(sheetNames[s]);
+        String[] rows = sheetContexts[s].split("\n");
+        int rowIndex = 0;
+
+        for (String rowText : rows) {
+          if (rowText.contains("|") && !rowText.contains("---")) {
+            Row excelRow = sheet.createRow(rowIndex++);
+            String[] cells = rowText.split("\\|");
+            int colIndex = 0;
+            for (String cellValue : cells) {
+              String cleanVal = cellValue.trim();
+              if (!cleanVal.isEmpty() || cellValue.equals(" ")) {
+                excelRow.createCell(colIndex++).setCellValue(cleanVal);
+              }
             }
           }
         }

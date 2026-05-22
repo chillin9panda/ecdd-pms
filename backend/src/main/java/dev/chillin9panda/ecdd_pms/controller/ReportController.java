@@ -82,4 +82,62 @@ public class ReportController {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
     }
   }
+
+  /**
+   * STAGE 1 & 2: Process System Analysis & Generate Interactive Preview Screen
+   * POST /api/reports/financial/preview/{projectId}?format=PDF
+   */
+  @PostMapping("/budget/preview/{projectId}")
+  public ResponseEntity<?> previewFinancialReport(
+      @PathVariable UUID projectId,
+      @RequestParam String format) {
+    try {
+      Map<String, Object> previewData = reportService.compileFinancialReportPreview(projectId, format);
+      return ResponseEntity.ok(previewData);
+    } catch (Exception e) {
+      // Prints full trace log output to your terminal window during evaluation
+      // defense debugging loops
+      e.printStackTrace();
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body("Fiduciary analysis processing runtime exception: " + e.getMessage());
+    }
+  }
+
+  /**
+   * STAGE 3: Compile Document & Execute Binary File Download Stream
+   * POST /api/reports/financial/export
+   */
+  @PostMapping("/budget/export")
+  public ResponseEntity<?> exportAndLogFinancialReport(@RequestBody Map<String, String> requestBody) {
+    try {
+      String projectName = requestBody.get("projectName");
+      String contentPreview = requestBody.get("contentPreview");
+      String format = requestBody.get("format");
+
+      if (projectName == null || contentPreview == null || format == null) {
+        return ResponseEntity.badRequest().body("Missing required compilation parameter payload keys.");
+      }
+
+      byte[] fileBytes = reportService.exportAndLogFinancialFile(projectName, contentPreview, format);
+
+      // Dynamically apply Content-Type headers based on the requested binary target
+      // template layout
+      String contentType = "PDF".equalsIgnoreCase(format)
+          ? "application/pdf"
+          : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+      String cleanFileName = projectName.replaceAll("\\s+", "_") + "_Financial_Statement" +
+          ("PDF".equalsIgnoreCase(format) ? ".pdf" : ".xlsx");
+
+      return ResponseEntity.ok()
+          .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + cleanFileName + "\"")
+          .contentType(MediaType.parseMediaType(contentType))
+          .body(fileBytes);
+
+    } catch (Exception e) {
+      e.printStackTrace();
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body("Failed to compile target binary download file stream: " + e.getMessage());
+    }
+  }
 }
