@@ -78,7 +78,9 @@ public class IndividualDisabilityService {
     var inDisability = inDisabilityList.stream()
         .map(i -> new IndividualDisabilityResponse.GetDisability(
             i.getId(),
-            Map.of("name", i.getDisabilityType().getName()),
+            List.of(
+                Map.of("disabilityId", i.getDisabilityType().getId().toString()),
+                Map.of("name", i.getDisabilityType().getName())),
             i.getCreatedDate(),
             List.of(
                 Map.of("id", i.getCreatedBy().getId().toString()),
