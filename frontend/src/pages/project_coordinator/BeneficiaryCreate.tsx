@@ -36,7 +36,7 @@ const CreateBeneficiary: React.FC = () => {
   // Beneficiary Type States
   const [beneficiaryTypes, setBeneficiaryTypes] = useState<BeneficiaryType[]>([])
   const [selectedBeneficiaryTypeId, setSelectedBeneficiaryTypeId] = useState("")
-  const [loadingBeneficiaryTypes, setLoadingBeneficiaryTypes] = useState(false)
+  const [, setLoadingBeneficiaryTypes] = useState(false)
 
   // Modals & Saving States
   const [saving, setSaving] = useState(false)
