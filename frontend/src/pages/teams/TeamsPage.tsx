@@ -125,8 +125,8 @@ const TeamsPage = () => {
         <div className="p-6 border-b border-slate-50 flex justify-between items-center">
           <h2 className="text-lg font-bold">Active Squads</h2>
           <div className="flex items-center gap-4 text-slate-400">
-            <button className="hover:text-emerald-700 transition-colors"><SlidersHorizontal size={20} /></button>
-            <button className="hover:text-emerald-700 transition-colors"><Download size={20} /></button>
+            <button className="hover:text-emerald-700 transition-colors" title="Filter teams" aria-label="Filter teams"><SlidersHorizontal size={20} /></button>
+            <button className="hover:text-emerald-700 transition-colors" title="Download teams" aria-label="Download teams"><Download size={20} /></button>
           </div>
         </div>
 
@@ -217,6 +217,8 @@ const TeamsPage = () => {
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 transition-colors"
+                title="Close modal"
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>

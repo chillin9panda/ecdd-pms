@@ -56,7 +56,16 @@ const SideBar: React.FC<SideBarProps> = ({
   }
 
   // Use roleName prop directly instead of reading from localStorage
-  const rolePath = roleName.toLowerCase()
+  const rolePath = (() => {
+    const normalized = roleName.toLowerCase()
+    if (normalized.includes("admin")) return "admin"
+    if (normalized.includes("project coordinator")) return "project-coordinator"
+    if (normalized.includes("project officer")) return "project-officer"
+    if (normalized.includes("finance officer")) return "finance-officer"
+    if (normalized.includes("finance manager")) return "finance-manager"
+    if (normalized.includes("m&e officer") || normalized.includes("m&e")) return "m_e-officer"
+    return normalized.replace(/\s+/g, "-")
+  })()
 
   // Filter out the currently active role from the switcher list
   const otherRoles = roles.filter(

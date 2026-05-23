@@ -48,7 +48,7 @@ const LoginRow: React.FC<{ ip: string; date: string; status: string }> = ({ ip, 
       <span className={`text-[8px] font-bold px-3 py-1 rounded-full border ${status === 'SUCCESS'
         ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
         : 'bg-red-50 text-red-500 border-red-100'
-        }`}>
+      }`}>
         • {status}
       </span>
     </td>
