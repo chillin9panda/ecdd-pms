@@ -9,7 +9,23 @@ Requires:
 3. Install dependencies: `npm install`
 4. Run: `npm run dev`
 
-Backend:
+### Database:
+Requires:
+- Mariadb Server 12.2.2+
+
+1. Open a bash terminal
+2. go to /backend
+3. run `./db_setup.sh`
+
+Alternative:
+1. Open a terminal
+2. Run: `mariadb -u root -p`
+3. Enter password
+4. Create user `panda@localhost` with password `7529`
+5. Grant and full previlages to user
+
+
+### Backend:
 Requires: 
 - Jdk26+
 - maven 3.9.16+
