@@ -1,10 +1,10 @@
-import React, { useState } from "react"
+import { useState, type FC } from "react"
 import { useNavigate } from "react-router-dom"
 import { API_BASE_URL } from "../../config/api"
 import { Mail, ArrowLeft, ShieldAlert } from "lucide-react"
 import { toast } from "sonner"
 
-const ForgotPassword: React.FC = () => {
+const ForgotPassword: FC = () => {
   const [emailOrUsername, setEmailOrUsername] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [identifierError, setIdentifierError] = useState<string | null>(null)
@@ -110,9 +110,9 @@ const ForgotPassword: React.FC = () => {
                 onChange={(e) => setEmailOrUsername(e.target.value)}
                 placeholder="Email or username"
                 required
-                  aria-invalid={identifierError ? "true" : "false"}
-                  aria-describedby="identifier-error"
-                  className={`w-full bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500 ${identifierError ? 'ring-2 ring-rose-500/40' : ''}`}
+                aria-invalid={identifierError ? true : false}
+                aria-describedby="identifier-error"
+                className={`w-full bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500 ${identifierError ? 'ring-2 ring-rose-500/40' : ''}`}
               />
             </div>
               {identifierError ? (

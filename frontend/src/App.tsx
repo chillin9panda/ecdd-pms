@@ -8,6 +8,7 @@ import {
 import LoginPage from "./pages/auth/LoginPage"
 import ChangeDefaultPassword from "./pages/auth/ChangePassword"
 import { SelectRoleOnLogin } from "./pages/auth/SelectRole"
+import ForgotPassword from "./pages/auth/ForgotPassword"
 import Admin from "./pages/admin/Admin"
 import FinanceOfficer from "./pages/finance_officer/FinanceOfficer"
 import FinanceManager from "./pages/finance_manager/FinanceManager"
@@ -246,6 +247,8 @@ const App: React.FC = () => {
             )
           }
         />
+
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         <Route
           path="/reset-password"
