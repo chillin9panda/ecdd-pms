@@ -37,6 +37,12 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
       if (!response.ok) throw new Error(data.message || "Login Failed.");
 
+
+      if (!data.roles || data.roles.length === 0) {
+        toast.error("No active role found for user")
+        return
+      }
+
       localStorage.setItem("username", username)
       localStorage.setItem("roles", JSON.stringify(data.roles))
 
@@ -46,7 +52,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       const message =
         err instanceof Error && err.message
           ? err.message
-          : "Unable to reach backend. Make sure the server is running and CORS allows localhost:5174."
+          : "Unable to reach server."
       toast.error(message)
     } finally {
       setIsSubmitting(false)

@@ -44,7 +44,7 @@ const BudgetManager: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect
   ]
 
   useEffect(() => {
-    document.title = `${organizationName} | Budget-Manager`
+    document.title = `${organizationName} | Finance-Manager`
   }, [])
 
   return (
