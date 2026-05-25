@@ -209,7 +209,6 @@ export default function ProjectDetailPage() {
       });
       if (response.ok) {
         const data = await response.json();
-        console.log(data);
         setAvailableBudget(data);
       }
     } catch (err) {
@@ -660,15 +659,18 @@ export default function ProjectDetailPage() {
           <div className="col-span-12 md:col-span-9 bg-[#f1f4f1] p-8 rounded-sm flex flex-col gap-8 min-h-[220px]">
             <div className="flex justify-between items-start">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Resource Allocation</span>
-              <button
-                onClick={() => {
-                  fetchUnassignedTeamsList()
-                  setIsTeamModalOpen(true)
-                }}
-                className="text-[11px] font-bold text-emerald-900 border-b border-emerald-900 pb-0.5 tracking-wider hover:text-emerald-700 hover:border-emerald-700 transition-colors"
-              >
-                Manage Teams
-              </button>
+
+              {isAuthorizedToEdit &&
+                <button
+                  onClick={() => {
+                    fetchUnassignedTeamsList()
+                    setIsTeamModalOpen(true)
+                  }}
+                  className="text-[11px] font-bold text-emerald-900 border-b border-emerald-900 pb-0.5 tracking-wider hover:text-emerald-700 hover:border-emerald-700 transition-colors"
+                >
+                  Manage Teams
+                </button>
+              }
             </div>
 
             <div className="flex flex-col sm:flex-row gap-8 sm:gap-16">
@@ -703,12 +705,14 @@ export default function ProjectDetailPage() {
             <div>
               <div className="p-6 border-b border-slate-50 flex justify-between items-center">
                 <h3 className="text-lg font-bold text-slate-800 tracking-tight">Initiative Tasks</h3>
-                <button
-                  onClick={() => setIsTaskModalOpen(true)}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-[#064e3b] text-[11px] font-bold uppercase text-white rounded hover:bg-emerald-900 transition-colors shadow-xs"
-                >
-                  <PlusSquare size={14} /> Append
-                </button>
+                {isAuthorizedToEdit ?
+                  <button
+                    onClick={() => setIsTaskModalOpen(true)}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-[#064e3b] text-[11px] font-bold uppercase text-white rounded hover:bg-emerald-900 transition-colors shadow-xs"
+                  >
+                    <PlusSquare size={14} /> Append
+                  </button>
+                  : ""}
               </div>
 
               <div className="overflow-x-auto relative min-h-[180px]">
@@ -846,12 +850,16 @@ export default function ProjectDetailPage() {
           <div className="col-span-12 lg:col-span-5 bg-white rounded-sm shadow-sm border border-slate-100 overflow-hidden">
             <div className="p-6 border-b border-slate-50 flex justify-between items-center">
               <h3 className="text-lg font-bold text-slate-800 tracking-tight">Project Beneficiaries</h3>
-              <button
-                onClick={() => setIsBeneficiaryModalOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-200 text-[11px] font-bold uppercase text-slate-600 rounded bg-white hover:bg-slate-50 shadow-2xs transition-colors"
-              >
-                <Plus size={12} /> Add Allocation
-              </button>
+
+              {isAuthorizedToEdit ?
+                <button
+                  onClick={() => setIsBeneficiaryModalOpen(true)}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-200 text-[11px] font-bold uppercase text-slate-600 rounded bg-white hover:bg-slate-50 shadow-2xs transition-colors"
+                >
+                  <Plus size={12} /> Add Allocation
+                </button>
+                : ""
+              }
             </div>
 
             <div className="overflow-x-auto">
@@ -860,7 +868,10 @@ export default function ProjectDetailPage() {
                   <tr className="text-[10px] uppercase font-bold text-slate-400 tracking-widest border-b border-slate-50 bg-slate-50/40">
                     <th className="px-6 py-4 w-12">Seq</th>
                     <th className="px-6 py-4">Name</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+
+                    {isAuthorizedToEdit &&
+                      <th className="px-6 py-4 text-right">Actions</th>
+                    }
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 text-slate-700">
@@ -882,15 +893,18 @@ export default function ProjectDetailPage() {
                           <td className="px-6 py-6 font-bold text-slate-800 text-[13px] leading-tight">
                             <div>{name || "Unnamed Beneficiary"}</div>
                           </td>
-                          <td className="px-6 py-6 text-right">
-                            <button
-                              onClick={() => handleRemoveBeneficiary(b.id)}
-                              className="text-slate-300 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors inline-block"
-                              title="Remove assignment"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </td>
+
+                          {isAuthorizedToEdit &&
+                            <td className="px-6 py-6 text-right">
+                              <button
+                                onClick={() => handleRemoveBeneficiary(b.id)}
+                                className="text-slate-300 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors inline-block"
+                                title="Remove assignment"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </td>
+                          }
                         </tr>
                       );
                     })

@@ -34,4 +34,6 @@ public interface ProjectBeneficiaryRepository extends JpaRepository<ProjectBenef
   List<ProjectBeneficiary> findAllByProject(Project project);
 
   List<ProjectBeneficiary> findAllByProjectAndIsRemoved(Project project, boolean isRemoved);
+
+  int countByProject(Project project);
 }

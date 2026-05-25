@@ -104,13 +104,17 @@ const TeamsPage = () => {
           <h1 className="text-4xl font-bold tracking-tight mb-2">Teams</h1>
           <p className="text-slate-500 font-medium">Coordinate expertise across your projects.</p>
         </div>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 bg-[#065F46] hover:bg-[#064E3B] text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-sm"
-        >
-          <Plus size={20} strokeWidth={3} />
-          Create Team
-        </button>
+
+        {(rolePath === "project-coordinator") ?
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 bg-[#065F46] hover:bg-[#064E3B] text-white px-5 py-2.5 rounded-lg font-bold transition-all shadow-sm"
+          >
+            <Plus size={20} strokeWidth={3} />
+            Create Team
+          </button>
+          : ""
+        }
       </div>
 
       {/* Stats Cards */}

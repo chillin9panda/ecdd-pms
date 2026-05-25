@@ -1,24 +1,12 @@
 package dev.chillin9panda.ecdd_pms.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.lowagie.text.Document;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.pdf.PdfWriter;
-
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,6 +14,27 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.tika.Tika;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.lowagie.text.Document;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.pdf.PdfWriter;
 
 import dev.chillin9panda.ecdd_pms.enums.BudgetEntryType;
 import dev.chillin9panda.ecdd_pms.model.Report;
@@ -35,6 +44,7 @@ import dev.chillin9panda.ecdd_pms.repository.ProjectBudgetEntryRepository;
 import dev.chillin9panda.ecdd_pms.repository.ProjectRepository;
 import dev.chillin9panda.ecdd_pms.repository.ReportRepository;
 import dev.chillin9panda.ecdd_pms.repository.TaskRepository;
+import dev.chillin9panda.ecdd_pms.response.ReportResponse;
 
 /**
  * ReportService
@@ -410,5 +420,134 @@ public class ReportService {
       workbook.write(baos);
       return baos.toByteArray();
     }
+  }
+
+  public ReportResponse.Reports getPaginatedReports(int page, int size) {
+    Page<Report> reportPage = reportRepository.findAll(
+        PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id")) // Fallback to id or change to createdDate if
+                                                                       // available
+    );
+
+    List<ReportResponse.Report> mappedReports = reportPage.getContent()
+        .stream()
+        .map(r -> {
+          String baseName = "Untitled_Report";
+          String fileType = "UNKNOWN";
+
+          if (r.getFilePath() != null) {
+            String fileNameWithExt = Paths.get(r.getFilePath()).getFileName().toString();
+            int dotIdx = fileNameWithExt.lastIndexOf('.');
+            if (dotIdx > 0) {
+              baseName = fileNameWithExt.substring(0, dotIdx);
+              String ext = fileNameWithExt.substring(dotIdx + 1).toLowerCase();
+              fileType = ext.equals("pdf") ? "PDF" : "Spreadsheet";
+            } else {
+              baseName = fileNameWithExt;
+            }
+          }
+
+          // Mocking createdDate if your entity lacks it, otherwise use r.getCreatedDate()
+          LocalDateTime createdTime = LocalDateTime.now();
+
+          return new ReportResponse.Report(
+              r.getId(),
+              baseName,
+              createdTime,
+              r.isApproved() ? true : false,
+              fileType);
+        }).collect(Collectors.toList());
+
+    return new ReportResponse.Reports(mappedReports, reportPage.getTotalElements(), reportPage.getTotalPages());
+  }
+
+  public boolean approveReport(UUID reportId) {
+    var report = reportRepository.findById(reportId)
+        .orElseThrow(() -> new RuntimeException("Target report tracking instance not found."));
+    report.setApproved(true);
+    reportRepository.save(report);
+    return true;
+  }
+
+  public Map<String, Object> getReportPreviewContent(UUID reportId) throws Exception {
+    var report = reportRepository.findById(reportId)
+        .orElseThrow(() -> new RuntimeException("Target report tracking instance not found."));
+
+    String content = "Empty file context or unreadable format binary layout.";
+    String ext = "PDF";
+
+    if (report.getFilePath() != null) {
+      File file = new File(report.getFilePath());
+      int dotIdx = report.getFilePath().lastIndexOf('.');
+      ext = dotIdx > 0 ? report.getFilePath().substring(dotIdx + 1).toUpperCase() : "PDF";
+
+      if (!file.exists() || !file.canRead()) {
+        content = "ERROR: Physical report document file was not found at path: " + report.getFilePath();
+      } else {
+        // --- SCENARIO A: IT IS A REAL PHYSICAL PDF FILE ---
+        if ("PDF".equalsIgnoreCase(ext)) {
+          try {
+            Tika tika = new Tika();
+            // Dynamically extracts the actual text paragraphs straight out of the binary
+            // PDF disk file!
+            content = tika.parseToString(file);
+          } catch (Exception e) {
+            // Failover fallback straight to your database text backup remark if extraction
+            // hits an index block
+            content = (report.getRemark() != null) ? report.getRemark()
+                : "Failed extracting raw PDF string streams: " + e.getMessage();
+          }
+        }
+        // --- SCENARIO B: IT IS A REAL PHYSICAL EXCEL SPREADSHEET ---
+        else if ("XLSX".equalsIgnoreCase(ext) || "XLS".equalsIgnoreCase(ext)) {
+          try (FileInputStream fis = new FileInputStream(file);
+              Workbook workbook = WorkbookFactory.create(fis)) {
+
+            StringBuilder spreadsheetMarkdownBuilder = new StringBuilder();
+
+            // Loop through all sheets inside the physical file (e.g., Ledger, Forecasts)
+            for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
+              Sheet sheet = workbook.getSheetAt(i);
+              if (i > 0) {
+                // Inject our custom structural front-end delimiter to keep tabs working
+                // cleanly!
+                spreadsheetMarkdownBuilder.append("\n===NEXT_SHEET===\n");
+              }
+
+              for (Row row : sheet) {
+                spreadsheetMarkdownBuilder.append("|");
+                for (int c = 0; c < row.getLastCellNum(); c++) {
+                  Cell cell = row.getCell(c, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
+                  String cellValue = "";
+
+                  switch (cell.getCellType()) {
+                    case STRING -> cellValue = cell.getStringCellValue();
+                    case NUMERIC -> cellValue = String.valueOf(cell.getNumericCellValue());
+                    case BOOLEAN -> cellValue = String.valueOf(cell.getBooleanCellValue());
+                    case FORMULA -> cellValue = cell.getCellFormula();
+                    default -> cellValue = " ";
+                  }
+                  spreadsheetMarkdownBuilder.append(" ").append(cellValue.trim()).append(" |");
+                }
+                spreadsheetMarkdownBuilder.append("\n");
+              }
+            }
+            content = spreadsheetMarkdownBuilder.toString();
+          } catch (Exception e) {
+            content = (report.getRemark() != null) ? report.getRemark()
+                : "Failed parsing workbook spreadsheets context: " + e.getMessage();
+          }
+        }
+      }
+    }
+
+    Map<String, Object> previewMap = new HashMap<>();
+    previewMap.put("reportId", report.getId().toString().substring(0, 8).toUpperCase());
+    previewMap.put("projectName", report.getName());
+    previewMap.put("compiledAt", LocalDateTime.now().toString());
+    previewMap.put("exportFormat", "PDF".equalsIgnoreCase(ext) ? "PDF" : "Spreadsheet");
+    previewMap.put("contentPreview", content);
+    previewMap.put("isApproved", report.isApproved() ? true : false);
+
+    return previewMap;
   }
 }

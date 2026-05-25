@@ -1,7 +1,6 @@
 import React, { useEffect } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import ResponsiveLayout from "../../layout/ResponsiveLayout"
-import Dashboard from "./Dashboard"
 import UserManagement from "./UserManagement"
 import EmployeeManagement from "./EmployeeManagement"
 import CreateEmployee from "./CreateEmployee"
@@ -11,6 +10,7 @@ import { organizationName } from "../../config/Constants"
 import { History, LayoutDashboard, UserCog, Users } from "lucide-react"
 import EmployeeDetailPage from "./EmployeeDetailPage"
 import UserProfile from "../ProfilePage"
+import AdminDashboard from "./AdminDashboard"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -60,7 +60,7 @@ const Admin: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect }) => {
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="employees" element={<EmployeeManagement />} />
         <Route path="employees/create" element={<CreateEmployee />} />
         <Route path="employees/:employeeId" element={<EmployeeDetailPage />} />

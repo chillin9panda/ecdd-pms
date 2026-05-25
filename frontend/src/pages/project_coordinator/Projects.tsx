@@ -152,7 +152,7 @@ function ProjectDashboard() {
                 </span>
               </div>
               <div className="col-span-1 flex justify-end gap-3 ">
-                {rolePath === "finance-manager" ?
+                {rolePath === "finance-manager" || rolePath === "finance-officer" ?
                   <Link to={`/${rolePath}/budget/${project.id}`}>
                     <button className="text-slate-400 hover:text-slate-800">
                       <BanknoteArrowDown size={20} />

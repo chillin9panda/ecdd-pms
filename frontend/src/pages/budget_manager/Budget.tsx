@@ -175,13 +175,17 @@ export default function BudgetIncomeEntries() {
             Detailed oversight of the Emerald Bureau's revenue streams. Monitor fiscal health and reconcile botanical initiative funding in real-time.
           </p>
         </div>
-        <button
-          onClick={handleAddIncomeClick}
-          className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-5 py-2.5 rounded-lg shadow-sm transition-colors self-start md:self-center"
-        >
-          <Plus className="w-5 h-5" />
-          Add Income Entry
-        </button>
+
+        {rolePath === "finance-manager" ?
+          <button
+            onClick={handleAddIncomeClick}
+            className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-5 py-2.5 rounded-lg shadow-sm transition-colors self-start md:self-center"
+          >
+            <Plus className="w-5 h-5" />
+            Add Income Entry
+          </button>
+          : ""
+        }
       </div>
 
       {/* Analytics Dashboard Grid */}

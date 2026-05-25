@@ -140,4 +140,26 @@ public class ReportController {
           .body("Failed to compile target binary download file stream: " + e.getMessage());
     }
   }
+
+  @GetMapping("/list")
+  public ResponseEntity<?> listReportsPaginated(
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "10") int size) {
+    return ResponseEntity.ok(reportService.getPaginatedReports(page, size));
+  }
+
+  @PostMapping("/approve/{reportId}")
+  public ResponseEntity<?> approveProjectReport(@PathVariable UUID reportId) {
+    reportService.approveReport(reportId);
+    return ResponseEntity.ok(Map.of("success", true, "message", "Report status updated to approved."));
+  }
+
+  @GetMapping("/preview/{reportId}")
+  public ResponseEntity<?> getReportMetaPreview(@PathVariable UUID reportId) {
+    try {
+      return ResponseEntity.ok(reportService.getReportPreviewContent(reportId));
+    } catch (Exception e) {
+      return ResponseEntity.internalServerError().body("Failed to parse file text context: " + e.getMessage());
+    }
+  }
 }
