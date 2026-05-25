@@ -1,0 +1,10 @@
+Group Memebers          ID
+1. Duressa Markos     216127-15
+2. Malow Deng         742073-15
+3. Natnael Mamush     064439-14
+4. Ruon Keat          997264-15
+
+
+
+
+Instruction on how to run the applicationa and default credentionals are stored in README.md
