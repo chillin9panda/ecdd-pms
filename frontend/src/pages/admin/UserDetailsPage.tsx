@@ -235,8 +235,9 @@ const UserAdmin: React.FC = () => {
         method: 'POST',
         credentials: "include"
       });
-      if (res.ok) toast.success("Password reset notification sent");
-      else toast.error("Failed to reset password");
+      const data = await res.json()
+      if (res.ok) toast.success(data.message || "Password reset successfull");
+      else toast.error(data.message || "Failed to reset password");
     } catch {
       toast.error("Network error");
     } finally {

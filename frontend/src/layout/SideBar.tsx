@@ -27,6 +27,8 @@ const SideBar: React.FC<SideBarProps> = ({
   onRoleSelected,
 }) => {
   const location = useLocation()
+  const pathRole = location.pathname.split('/')[1];
+
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [isSwitchMenuOpen, setIsSwitchMenuOpen] = useState(false)
 
@@ -157,7 +159,7 @@ const SideBar: React.FC<SideBarProps> = ({
           )}
 
           <Link
-            to={`/${rolePath}/profile`}
+            to={`/${pathRole}/profile`}
             className="flex items-center gap-3 p-3 text-gray-600 hover:bg-white hover:shadow-sm rounded-lg transition-all"
           >
             <User size={18} className="text-gray-400" />

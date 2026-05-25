@@ -224,6 +224,17 @@ public class ProjectService {
         projects.getTotalPages());
   }
 
+  public ProjectResponse.ProjectsMinimal getProjects() {
+    var projects = projectRepository.findAllByIsDeleted(false)
+        .stream()
+        .map(p -> new ProjectResponse.ProjectMinimal(
+            p.getId(),
+            p.getName()))
+        .toList();
+
+    return new ProjectResponse.ProjectsMinimal(projects);
+  }
+
   public int getProjectCountByCompleted(boolean isCompleted) {
     return projectRepository.countByIsCompleteAndIsDeleted(isCompleted, false);
   }

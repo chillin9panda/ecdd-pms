@@ -2,9 +2,11 @@ package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 import dev.chillin9panda.ecdd_pms.enums.Gender;
 import dev.chillin9panda.ecdd_pms.model.Beneficiary;
 import dev.chillin9panda.ecdd_pms.model.DisabilityType;
+import dev.chillin9panda.ecdd_pms.model.IndividualDisability;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryRepository;
 import dev.chillin9panda.ecdd_pms.repository.BeneficiaryTypeRepository;
 import dev.chillin9panda.ecdd_pms.repository.DisabilityTypeRepository;
@@ -200,6 +203,7 @@ public class BeneficiaryService {
         individualDisabilityService.getDisabilities(null, beneficiary));
   }
 
+  @Transactional
   public Map<String, String> updateBeneficiary(BeneficiaryRequest.Update request) {
     var beneficiary = beneficiaryRepository.findByIdAndIsDeleted(request.id(), false)
         .orElseThrow(() -> new EntityNotFoundException("Beneficiary not found"));
@@ -223,6 +227,42 @@ public class BeneficiaryService {
     }
 
     beneficiaryRepository.save(beneficiary);
+
+    var existingDisabilities = individualDisabilityRepository.findAllByBeneficiaryAndIsDeleted(
+        beneficiary,
+        false);
+
+    var requestedIds = new HashSet<>(request.disabilityTypeIds());
+
+    var existingIds = existingDisabilities.stream()
+        .map(d -> d.getDisabilityType().getId())
+        .collect(Collectors.toSet());
+
+    var updatedDisabilities = existingDisabilities.stream()
+        .filter(d -> !requestedIds.contains(d.getDisabilityType().getId()))
+        .collect(Collectors.toCollection(ArrayList::new));
+
+    for (var d : updatedDisabilities) {
+      d.setDeleted(true);
+    }
+
+    var idsToAdd = requestedIds.stream()
+        .filter(id -> !existingIds.contains(id))
+        .toList();
+
+    var disabilities = disabilityTypeRepository.findAllByIdInAndIsDeleted(idsToAdd, false);
+
+    var user = securityUtil.getLoggedInUser();
+
+    for (var d : disabilities) {
+      updatedDisabilities.add(new IndividualDisability(
+          d,
+          null,
+          beneficiary,
+          user));
+    }
+
+    individualDisabilityRepository.saveAll(updatedDisabilities);
 
     return Map.of("message", "Beneficairy info updated.");
   }

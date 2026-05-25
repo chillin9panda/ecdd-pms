@@ -19,7 +19,7 @@ import {
 // Types matching your exact backend record structures
 interface GetDisability {
   id: string
-  disabilityType: Record<string, string> // e.g., { name: "Visual Impairment" } or similar metadata pairs
+  disabilityType: Array<Record<string, string>>
   createdDate: string
   createdBy: Array<Record<string, string>>
 }
@@ -145,10 +145,10 @@ const BeneficiaryDetailPage: React.FC = () => {
 
         <div className="flex gap-2 self-start sm:self-auto">
           <button
-            onClick={() => navigate(`/${rolePath}/beneficiaries/edit/${beneficiary.id}`)}
+            onClick={() => navigate(`/${rolePath}/beneficiary/edit/${beneficiary.id}`)}
             className="px-4 py-2 text-sm font-medium text-white bg-green-800 rounded-lg hover:bg-green-900 transition shadow-sm"
           >
-            Modify Profile
+            Edit Profile
           </button>
         </div>
       </div>
@@ -161,7 +161,7 @@ const BeneficiaryDetailPage: React.FC = () => {
           {/* Section 1: Demographics Grid Data */}
           <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-4">
             <h3 className="text-base font-bold text-gray-900 pb-3 border-b border-gray-100 flex items-center gap-2">
-              <User size={18} className="text-gray-400" /> Personal Dossier Details
+              <User size={18} className="text-gray-400" /> Personal Details
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6 text-sm">
@@ -243,11 +243,11 @@ const BeneficiaryDetailPage: React.FC = () => {
                   {beneficiary.disabilities.disabilities.map((item) => (
                     <div key={item.id} className="p-3 border border-gray-100 rounded-xl bg-gray-50/50 space-y-1.5">
                       <div className="font-semibold text-gray-800 text-sm">
-                        {item.disabilityType?.name || Object.values(item.disabilityType)[0] || "Unknown Category"}
+                        {getMetadataValue(item.disabilityType, "name")}
                       </div>
                       <div className="text-[11px] text-gray-400 flex flex-col gap-0.5">
                         <span>Logged: {new Date(item.createdDate).toLocaleDateString()}</span>
-                        <span>By: {getMetadataValue(item.createdBy, "userName")}</span>
+                        <span>By: {getMetadataValue(item.createdBy, "username")}</span>
                       </div>
                     </div>
                   ))}

@@ -27,4 +27,6 @@ public interface ProjectBudgetEntryRepository extends JpaRepository<ProjectBudge
 
   Page<ProjectBudgetEntry> findAllByProjectAndIsDeleted(
       Project project, boolean isDeleted, Pageable pageable);
+
+  List<ProjectBudgetEntry> findAllByProjectAndIsDeleted(Project project, boolean isDeleted);
 }
