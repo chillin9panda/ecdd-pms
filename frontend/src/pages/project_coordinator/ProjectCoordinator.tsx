@@ -1,7 +1,7 @@
 import React, { useEffect } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import ResponsiveLayout from "../../layout/ResponsiveLayout"
-import Dashboard from "../admin/Dashboard"
+import Dashboard from "../Dashboard"
 import { organizationName } from "../../config/Constants"
 import { FolderCog, HeartHandshake, LayoutDashboard, SquareKanban, Users } from "lucide-react"
 import TeamsPage from "../teams/TeamsPage"

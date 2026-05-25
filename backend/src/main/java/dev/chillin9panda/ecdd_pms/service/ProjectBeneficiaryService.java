@@ -182,4 +182,10 @@ public class ProjectBeneficiaryService {
                 b.getBeneficiary().getPhoneNumber()))
             .toList());
   }
+
+  public int getCountByProject(UUID projectId) {
+    var project = projectRepository.findByIdAndIsDeleted(projectId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+    return projectBeneficiaryRepository.countByProject(project);
+  }
 }

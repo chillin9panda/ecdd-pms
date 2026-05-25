@@ -16,4 +16,7 @@ public class ProjectBudgetEntryResponse {
 
   public record Entries(List<Entry> entries, long totalElements, int totalPages) {
   }
+
+  public record Expenditure(String projectName, BigDecimal amount, LocalDateTime createdDate) {
+  }
 }

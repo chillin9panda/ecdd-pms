@@ -1,7 +1,7 @@
 import React, { useEffect } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import ResponsiveLayout from "../../layout/ResponsiveLayout"
-import Dashboard from "../admin/Dashboard"
+import Dashboard from "../Dashboard"
 import { organizationName } from "../../config/Constants"
 import { FolderCog, LayoutDashboard, SquareKanban, Wallet } from "lucide-react"
 import ProjectDashboard from "../project_coordinator/Projects"
@@ -11,6 +11,7 @@ import ProjectBudget from "./ProjectBudget"
 import ProjectDetailPage from "../project_coordinator/ProjectDetail"
 import UserProfile from "../ProfilePage"
 import FinancialReport from "./Report"
+import BeneficiaryManagement from "../project_coordinator/BeneficiaryPage"
 
 interface AdminProps {
   hasManyRoles: boolean
@@ -67,6 +68,7 @@ const BudgetManager: React.FC<AdminProps> = ({ hasManyRoles, roles, onRoleSelect
         <Route path="budgets/" element={<BudgetIncomeEntries />} />
         <Route path="budget/create" element={<CreateBudgetIncome />} />
         <Route path="reports" element={<FinancialReport />} />
+        <Route path="beneficiaries" element={<BeneficiaryManagement />} />
 
         <Route path="profile" element={<UserProfile />} />
       </Route>

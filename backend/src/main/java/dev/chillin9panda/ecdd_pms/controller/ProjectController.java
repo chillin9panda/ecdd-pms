@@ -80,4 +80,15 @@ public class ProjectController {
   public int getProjectCountByCompleted(@PathVariable boolean status) {
     return projectService.getProjectCountByCompleted(status);
   }
+
+  @GetMapping("/counts/{status}")
+  public int getProjectCountByStatus(@PathVariable("status") String status) {
+    return projectService.getProjectCountByStatus(status);
+  }
+
+  @GetMapping("/recent")
+  public ProjectResponse.RecentProjects getRecentProjects(
+      @PageableDefault(page = 0, size = 3, sort = "createdDate") Pageable pageable) {
+    return projectService.getRecentProjects(pageable);
+  }
 }
