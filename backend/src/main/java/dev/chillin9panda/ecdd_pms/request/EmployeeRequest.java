@@ -38,7 +38,9 @@ public class EmployeeRequest {
       String phoneNumber,
       String email,
       String address,
-      boolean isDisabled) {
+      boolean isDisabled,
+      List<UUID> disabilityTypeIds,
+      boolean isUser) {
   }
 
 }

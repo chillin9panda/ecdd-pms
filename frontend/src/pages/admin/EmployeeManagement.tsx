@@ -43,7 +43,7 @@ const EmployeeManagement: React.FC = () => {
 
   const fetchStats = useCallback(async () => {
     try {
-      const [totalRes, activeRes, inactiveRes] = await Promise.all([
+      const [totalRes, inactiveRes, activeRes] = await Promise.all([
         fetch(`${API_BASE_URL}/employee/total-count`, { credentials: "include" }),
         fetch(`${API_BASE_URL}/employee/count/true`, { credentials: "include" }),
         fetch(`${API_BASE_URL}/employee/count/false`, { credentials: "include" })

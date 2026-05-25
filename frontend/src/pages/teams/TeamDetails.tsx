@@ -315,10 +315,49 @@ const TeamDetails = () => {
             </div>
           </div>
 
-          <button className="bg-[#064E3B] text-white px-8 py-3 rounded-md font-bold flex items-center justify-center gap-3 hover:bg-[#043d2e] transition-colors shadow-lg">
+          <button
+            onClick={async () => {
+              try {
+
+                const response = await fetch(
+                  `${API_BASE_URL}/team/export-activity/${teamId}`,
+                  {
+                    method: 'GET',
+                    credentials: 'include'
+                  }
+                )
+
+                if (!response.ok) {
+                  throw new Error('Failed to export report')
+                }
+
+                const blob = await response.blob()
+
+                const url = window.URL.createObjectURL(blob)
+
+                const link = document.createElement('a')
+                link.href = url
+                link.download = 'team-activity-report.xlsx'
+
+                document.body.appendChild(link)
+                link.click()
+
+                link.remove()
+                window.URL.revokeObjectURL(url)
+
+                toast.success('Report exported successfully')
+
+              } catch (err) {
+                console.error(err)
+                toast.error('Failed to export report')
+              }
+            }}
+            className="bg-[#064E3B] text-white px-8 py-3 rounded-md font-bold flex items-center justify-center gap-3 hover:bg-[#043d2e] transition-colors shadow-lg"
+          >
             <Download size={18} />
             Export Report
           </button>
+
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

@@ -2,9 +2,11 @@ package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Service;
 import dev.chillin9panda.ecdd_pms.enums.Gender;
 import dev.chillin9panda.ecdd_pms.model.DisabilityType;
 import dev.chillin9panda.ecdd_pms.model.Employee;
+import dev.chillin9panda.ecdd_pms.model.IndividualDisability;
 import dev.chillin9panda.ecdd_pms.repository.DisabilityTypeRepository;
 import dev.chillin9panda.ecdd_pms.repository.EmployeeRepository;
 import dev.chillin9panda.ecdd_pms.repository.IndividualDisabilityRepository;
@@ -202,6 +205,44 @@ public class EmployeeService {
     employee.setEmail(request.email());
     employee.setAddress(request.address());
     employee.setDisabled(request.isDisabled());
+
+    employeeRepository.save(employee);
+
+    var existingDisabilities = individualDisabilityRepository.findAllByEmployeeAndIsDeleted(
+        employee,
+        false);
+
+    var requestedIds = new HashSet<>(request.disabilityTypeIds());
+
+    var existingIds = existingDisabilities.stream()
+        .map(d -> d.getDisabilityType().getId())
+        .collect(Collectors.toSet());
+
+    var updatedDisabilities = existingDisabilities.stream()
+        .filter(d -> !requestedIds.contains(d.getDisabilityType().getId()))
+        .collect(Collectors.toCollection(ArrayList::new));
+
+    for (var d : updatedDisabilities) {
+      d.setDeleted(true);
+    }
+
+    var idsToAdd = requestedIds.stream()
+        .filter(id -> !existingIds.contains(id))
+        .toList();
+
+    var disabilities = disabilityTypeRepository.findAllByIdInAndIsDeleted(idsToAdd, false);
+
+    var user = securityUtil.getLoggedInUser();
+
+    for (var d : disabilities) {
+      updatedDisabilities.add(new IndividualDisability(
+          d,
+          employee,
+          null,
+          user));
+    }
+
+    individualDisabilityRepository.saveAll(updatedDisabilities);
 
     return Map.of("message", "Employee update successfull");
   }
