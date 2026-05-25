@@ -233,7 +233,6 @@ const App: React.FC = () => {
           }
         />
 
-
         <Route
           path="/select-role"
           element={
@@ -247,8 +246,6 @@ const App: React.FC = () => {
             )
           }
         />
-
-        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         <Route
           path="/reset-password"
