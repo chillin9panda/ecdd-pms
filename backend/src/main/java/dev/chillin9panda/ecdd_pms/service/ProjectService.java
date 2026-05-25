@@ -1,6 +1,7 @@
 package dev.chillin9panda.ecdd_pms.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -28,18 +29,24 @@ public class ProjectService {
   private final UserUtils userUtils;
   private final TaskRepository taskRepository;
   private final ChangeLogService changeLogService;
+  private final ProjectBeneficiaryService projectBeneficiaryService;
+  private final ProjectBudgetEntryService projectBudgetEntryService;
 
   public ProjectService(
       ProjectRepository projectRepository,
       SecurityUtil securityUtil,
       UserUtils userUtils,
       TaskRepository taskRepository,
-      ChangeLogService changeLogService) {
+      ChangeLogService changeLogService,
+      ProjectBeneficiaryService projectBeneficiaryService,
+      ProjectBudgetEntryService projectBudgetEntryService) {
     this.projectRepository = projectRepository;
     this.securityUtil = securityUtil;
     this.userUtils = userUtils;
     this.taskRepository = taskRepository;
     this.changeLogService = changeLogService;
+    this.projectBeneficiaryService = projectBeneficiaryService;
+    this.projectBudgetEntryService = projectBudgetEntryService;
   }
 
   @Transactional
@@ -224,7 +231,42 @@ public class ProjectService {
         projects.getTotalPages());
   }
 
+  public ProjectResponse.ProjectsMinimal getProjects() {
+    var projects = projectRepository.findAllByIsDeleted(false)
+        .stream()
+        .map(p -> new ProjectResponse.ProjectMinimal(
+            p.getId(),
+            p.getName()))
+        .toList();
+
+    return new ProjectResponse.ProjectsMinimal(projects);
+  }
+
   public int getProjectCountByCompleted(boolean isCompleted) {
     return projectRepository.countByIsCompleteAndIsDeleted(isCompleted, false);
+  }
+
+  public int getProjectCountByStatus(String status) {
+    var statuses = List.of("Active", "Planned");
+    if (!statuses.contains(status)) {
+      throw new IllegalArgumentException("Invalid status provided");
+    }
+    return projectRepository.countByStatusAndIsDeleted(status, false);
+  }
+
+  public ProjectResponse.RecentProjects getRecentProjects(Pageable pageable) {
+    var projects = projectRepository.findAllByIsDeletedOrderByCreatedDateDesc(false, pageable)
+        .map(p -> new ProjectResponse.RecentProject(
+            p.getId(),
+            p.getName(),
+            projectBeneficiaryService.getCountByProject(p.getId()),
+            p.getStatus(),
+            projectBudgetEntryService.getAvailableProjectBudget(p.getId()),
+            p.getDeadline()));
+
+    return new ProjectResponse.RecentProjects(
+        projects.getContent(),
+        projects.getTotalElements(),
+        projects.getTotalPages());
   }
 }

@@ -13,6 +13,9 @@ import { API_BASE_URL } from "./config/api"
 import "./App.css"
 import ProjectCoordinator from "./pages/project_coordinator/ProjectCoordinator"
 import BudgetManager from "./pages/budget_manager/BudgetManager"
+import ProjectOfficer from "./pages/project_officer/ProjectOfficer"
+import FinanceOfficer from "./pages/finance_officer/FinanceOfficer"
+import MEOfficer from "./pages/m-e_officer/MEOfficer"
 
 interface AuthState {
   isAuthenticated: boolean
@@ -91,7 +94,7 @@ const App: React.FC = () => {
       case "Finance Manager".toUpperCase():
         return "/finance-manager/dashboard"
       case "M&E Officer".toUpperCase():
-        return "/m_e-officer/dashboard"
+        return "/m-e-officer/dashboard"
       case "Project Coordinator".toUpperCase():
         return "/project-coordinator/dashboard"
       case "Project Officer".toUpperCase():
@@ -215,6 +218,59 @@ const App: React.FC = () => {
           }
         />
 
+        {/* Project officer routes */}
+        <Route
+          path="/project-officer/*"
+          element={
+            auth.isAuthenticated &&
+              (auth.activeRole
+                || auth.roles[0])?.toUpperCase() === "Project Officer".toUpperCase() ? (
+              <ProjectOfficer
+                hasManyRoles={hasManyRoles}
+                roles={auth.roles}
+                onRoleSelect={handleRoleSelect}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* Finance officer routes */}
+        <Route
+          path="/finance-officer/*"
+          element={
+            auth.isAuthenticated &&
+              (auth.activeRole
+                || auth.roles[0])?.toUpperCase() === "Finance Officer".toUpperCase() ? (
+              <FinanceOfficer
+                hasManyRoles={hasManyRoles}
+                roles={auth.roles}
+                onRoleSelect={handleRoleSelect}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
+
+        {/* M&E officer routes */}
+        <Route
+          path="/m-e-officer/*"
+          element={
+            auth.isAuthenticated &&
+              (auth.activeRole
+                || auth.roles[0])?.toUpperCase() === "M&E Officer".toUpperCase() ? (
+              <MEOfficer
+                hasManyRoles={hasManyRoles}
+                roles={auth.roles}
+                onRoleSelect={handleRoleSelect}
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
 
         <Route
           path="/select-role"

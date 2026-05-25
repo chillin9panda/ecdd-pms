@@ -85,7 +85,7 @@ const EmployeeManagement: React.FC = () => {
   useEffect(() => {
     fetchEmployees(0)
     fetchStats()
-  }, [fetchEmployees, fetchStats])
+  }, [])
 
   const filteredEmployees = employees.filter((e) => {
     return (
@@ -265,7 +265,7 @@ const EmployeeManagement: React.FC = () => {
                         <button
                           onClick={() => handleDeleteEmployee(emp.id)}
                           className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                          title="Delete Record"
+                          title="Remove Record"
                         >
                           <Trash2 size={16} />
                         </button>

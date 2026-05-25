@@ -71,8 +71,24 @@ public class ProjectController {
     return projectService.getProjects(pageable);
   }
 
+  @GetMapping("/get-minimal")
+  public ProjectResponse.ProjectsMinimal getProjects() {
+    return projectService.getProjects();
+  }
+
   @GetMapping("/count/{status}")
-  public int getProjectCountByCompleted(boolean status) {
+  public int getProjectCountByCompleted(@PathVariable boolean status) {
     return projectService.getProjectCountByCompleted(status);
+  }
+
+  @GetMapping("/counts/{status}")
+  public int getProjectCountByStatus(@PathVariable("status") String status) {
+    return projectService.getProjectCountByStatus(status);
+  }
+
+  @GetMapping("/recent")
+  public ProjectResponse.RecentProjects getRecentProjects(
+      @PageableDefault(page = 0, size = 3, sort = "createdDate") Pageable pageable) {
+    return projectService.getRecentProjects(pageable);
   }
 }

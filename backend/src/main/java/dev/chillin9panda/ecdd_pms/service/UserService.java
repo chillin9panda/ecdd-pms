@@ -223,6 +223,10 @@ public class UserService {
     return Map.of("message", "Password reseted to default.");
   }
 
+  public UserResponse.Detail getLoggedInUserDetails() {
+    return getUserDetails(securityUtil.getLoggedInUser().getId());
+  }
+
   public UserResponse.Detail getUserDetails(UUID userId) {
     var user = userRepository.findByIdAndIsDeleted(userId, false)
         .orElseThrow(() -> new EntityNotFoundException("User not found"));

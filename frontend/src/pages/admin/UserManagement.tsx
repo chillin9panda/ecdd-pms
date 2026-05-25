@@ -2,9 +2,8 @@ import React, { useEffect, useState, useCallback, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { organizationName } from "../../config/Constants"
 import { API_BASE_URL } from "../../config/api"
-import { Search, UserPlus, RefreshCw, Trash2, UserCheck, UserX, Info } from "lucide-react"
+import { Search, UserPlus, RefreshCw, UserCheck, UserX, Info } from "lucide-react"
 import { toast } from "sonner"
-import { ConfirmationModal } from "../../components/common/ConfirmationModal"
 
 interface User {
   id: string
@@ -29,14 +28,6 @@ const UserManagement: React.FC = () => {
   const [employees, setEmployees] = useState<{ id: string, name: string }[]>([])
   const [employeeSearch, setEmployeeSearch] = useState("")
   const [showDropdown, setShowDropdown] = useState(false)
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [targetUserId, setTargetUserId] = useState<string | null>(null);
-
-  const openDeleteModal = (userId: string) => {
-    setTargetUserId(userId);
-    setIsModalOpen(true);
-  };
-
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -120,31 +111,6 @@ const UserManagement: React.FC = () => {
   useEffect(() => {
     if (isAddUserOpen) fetchEmployees()
   }, [isAddUserOpen, fetchEmployees])
-
-  const confirmDeletion = () => {
-    if (targetUserId) {
-      handleDeleteUser(targetUserId);
-    }
-  };
-
-  const handleDeleteUser = async (userId: string) => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/user/delete/${userId}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-      });
-
-      if (res.ok) {
-        toast.success("User access removed successfully");
-        fetchUsers();
-      } else {
-        toast.error("Failed to delete user");
-      }
-    } catch (err) {
-      toast.error("Network error");
-    }
-  };
 
   const handleAddUser = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -431,13 +397,6 @@ const UserManagement: React.FC = () => {
                       >
                         {!user.isBlocked ? <UserX size={16} /> : <UserCheck size={16} />}
                       </button>
-                      <button
-                        onClick={() => openDeleteModal(user.id)}
-                        className="p-1 text-gray-400 hover:text-red-600 transition-colors"
-                        title="Delete User"
-                      >
-                        <Trash2 size={16} />
-                      </button>
                     </div>
                   </td>
                 </tr>
@@ -446,16 +405,6 @@ const UserManagement: React.FC = () => {
           </table>
         )}
       </div>
-
-      <>
-        <ConfirmationModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onConfirm={confirmDeletion}
-          title="Revoke Access?"
-          message="This action will mark the user as deleted. They will no longer be able to log into the PMS."
-        />
-      </>
 
     </div>
   )

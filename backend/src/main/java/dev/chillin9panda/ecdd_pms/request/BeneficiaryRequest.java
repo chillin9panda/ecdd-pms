@@ -40,7 +40,8 @@ public class BeneficiaryRequest {
       String address,
       LocalDateTime dateOfBirth,
       boolean isDisabled,
-      UUID beneficiaryTypeId) {
+      UUID beneficiaryTypeId,
+      List<UUID> disabilityTypeIds) {
   }
 
 }

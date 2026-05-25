@@ -248,7 +248,6 @@ const TeamDetails = () => {
   };
 
   const handleRemoveLeader = async (teamMemberId: string, employeeName: string) => {
-    console.log(teamMemberId);
     try {
       const response = await fetch(`${API_BASE_URL}/TeamMember/remove/leader/${teamMemberId}`, {
         method: 'DELETE',

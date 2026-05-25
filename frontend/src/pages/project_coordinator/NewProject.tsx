@@ -14,7 +14,7 @@ interface StatusOption {
 
 const statusOptions: StatusOption[] = [
   { value: 'Active', label: 'Active' },
-  { value: 'On Hold', label: 'On Hold' },
+  // { value: 'On Hold', label: 'On Hold' },
   { value: 'Planned', label: 'Planned' },
   // { value: 'Completed', label: 'Completed' }
 ]

@@ -23,4 +23,6 @@ public interface DisabilityTypeRepository extends JpaRepository<DisabilityType, 
   Page<DisabilityType> findAllByIsDeleted(boolean isDeleted, Pageable pageable);
 
   List<DisabilityType> findAllByIsDeleted(boolean isDeleted);
+
+  List<DisabilityType> findAllByIdInAndIsDeleted(List<UUID> ids, boolean isDeleted);
 }

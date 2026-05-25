@@ -73,6 +73,11 @@ public class UserController {
     return userService.getUserDetails(userId);
   }
 
+  @GetMapping("/logged-in-detail")
+  public UserResponse.Detail getLoggedInUserDetail() {
+    return userService.getLoggedInUserDetails();
+  }
+
   @GetMapping("/users")
   public UserResponse.GetUsers getUsers(
       @PageableDefault(page = 0, size = 25, sort = "createdDate") Pageable pageable) {

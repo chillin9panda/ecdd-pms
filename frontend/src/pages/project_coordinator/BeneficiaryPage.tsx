@@ -198,14 +198,15 @@ const BeneficiaryManagement: React.FC = () => {
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             Refresh
           </button>
-
-          <button
-            onClick={() => navigate(`/${rolePath}/beneficiary/create`)}
-            className="flex items-center gap-2 px-4 py-2.5 text-sm text-white bg-green-800 rounded-lg hover:bg-green-900 transition-colors shadow-sm"
-          >
-            <UserPlus size={14} />
-            Add Beneficiary
-          </button>
+          {(rolePath === "project-coordinator" || rolePath === "project-officer") && (
+            < button
+              onClick={() => navigate(`/${rolePath}/beneficiary/create`)}
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-white bg-green-800 rounded-lg hover:bg-green-900 transition-colors shadow-sm"
+            >
+              <UserPlus size={14} />
+              Add Beneficiary
+            </button>
+          )}
         </div>
       </div>
 
@@ -260,13 +261,16 @@ const BeneficiaryManagement: React.FC = () => {
                         >
                           <Info size={16} />
                         </button>
-                        <button
-                          onClick={() => handleDeleteBeneficiary(ben.id)}
-                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
-                          title="Delete Record"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+
+                        {(rolePath === "project-coordinator" || rolePath === "project-officer") && (
+                          <button
+                            onClick={() => handleDeleteBeneficiary(ben.id)}
+                            className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                            title="Delete Record"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -304,7 +308,7 @@ const BeneficiaryManagement: React.FC = () => {
           </>
         )}
       </div>
-    </div>
+    </div >
   )
 }
 

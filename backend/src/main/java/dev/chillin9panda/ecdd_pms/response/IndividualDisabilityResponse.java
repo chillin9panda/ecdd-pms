@@ -9,7 +9,7 @@ import java.util.UUID;
  * IndividualDisabilityResponse
  */
 public class IndividualDisabilityResponse {
-  public record GetDisability(UUID id, Map<String, String> disabilityType, LocalDateTime createdDate,
+  public record GetDisability(UUID id, List<Map<String, String>> disabilityType, LocalDateTime createdDate,
       List<Map<String, String>> createdBy) {
   }
 

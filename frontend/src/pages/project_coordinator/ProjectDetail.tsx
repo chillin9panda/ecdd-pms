@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { API_BASE_URL } from '../../config/api'
 import {
   Calendar,
@@ -13,7 +13,12 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
-  Users
+  Users,
+  MoreVertical,
+  CheckSquare,
+  Activity,
+  Loader2,
+  CheckCircle
 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -120,6 +125,27 @@ export default function ProjectDetailPage() {
   const [newTaskDeadline, setNewTaskDeadline] = useState<string>('')
   const [newTaskStartDate, setNewTaskStartDate] = useState<string>('')
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const location = useLocation();
+  const currentRolePath = location.pathname.split('/')[1];
+  const isAuthorizedToEdit = currentRolePath === "project-coordinator" || currentRolePath === "project-officer";
+
+  const [activeMenuTaskId, setActiveMenuTaskId] = useState<string | null>(null);
+
+  // --- Action Modal Toggles ---
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [activeModal, setActiveModal] = useState<"STATUS" | "DEADLINE" | null>(null);
+
+  // --- Modal Form Values ---
+  const [modalReason, setModalReason] = useState("");
+  const [newStatus, setNewStatus] = useState("In Progress");
+  const [newDeadlineDate, setNewDeadlineDate] = useState("");
+
+  const triggerRefresh = () => {
+    fetchPaginatedTasks(0);
+    fetchAllTasksForProgress();
+  };
 
   // --- Fetch Operations ---
   const extractMeta = (mapList: Array<Record<string, string>> | undefined, targetKey: string): string => {
@@ -183,7 +209,6 @@ export default function ProjectDetailPage() {
       });
       if (response.ok) {
         const data = await response.json();
-        console.log(data);
         setAvailableBudget(data);
       }
     } catch (err) {
@@ -426,7 +451,7 @@ export default function ProjectDetailPage() {
     return match ? match[key] : ''
   }
 
-  const formatUIDate = (isoStr: string) => {
+  const formatUIDatea = (isoStr: string) => {
     if (!isoStr) return 'N/A'
     return new Date(isoStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   }
@@ -435,6 +460,133 @@ export default function ProjectDetailPage() {
   const filteredUnassignedBeneficiaries = unassignedBeneficiaries.filter(b =>
     b.name?.toLowerCase().includes(beneficiarySearchTerm.toLowerCase())
   )
+
+  const formatUIDate = (dateStr: string | null | undefined): string => {
+    if (!dateStr) return "No Deadline Set";
+    return new Date(dateStr).toLocaleDateString(undefined, {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+  };
+
+  const handleCompleteTask = async (taskId: string) => {
+    setActiveMenuTaskId(null);
+    try {
+      const response = await fetch(`${API_BASE_URL}/task/complete/${taskId}`, {
+        method: "POST",
+        credentials: "include"
+      });
+      const data = await response.json();
+      if (response.ok) {
+        toast.success(data.message || "Task flagged completed successfully");
+        triggerRefresh();
+      } else {
+        toast.error(data.message || "Failed to mark task complete");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Network interface pipeline dropped processing request.");
+    }
+  };
+
+  const handleChangeStatusSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedTask || !modalReason.trim()) {
+      toast.error("An execution audit reason description is strictly required");
+      return;
+    }
+
+    setIsSubmitting(true);
+    const payload = {
+      taskId: selectedTask.id,
+      reason: modalReason,
+      newStatus: newStatus
+    };
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/task/change/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "include"
+      });
+      if (response.ok) {
+        toast.success("Workflow processing state altered successfully");
+        setActiveModal(null);
+        setModalReason("");
+        triggerRefresh();
+      } else {
+        toast.error("State command rejected by upstream business controls");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleChangeDeadlineSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedTask || !modalReason.trim() || !newDeadlineDate) {
+      toast.error("All parameters are required to append dynamic milestone dates");
+      return;
+    }
+
+    setIsSubmitting(true);
+    const payload = {
+      taskId: selectedTask.id,
+      reason: modalReason,
+      newTime: new Date(newDeadlineDate).toISOString()
+    };
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/task/change/deadline`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "include"
+      });
+      if (response.ok) {
+        toast.success("Milestone execution deadline shifted");
+        setActiveModal(null);
+        setModalReason("");
+        setNewDeadlineDate("");
+        triggerRefresh();
+      } else {
+        toast.error("Failed updating execution timeframe window");
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCompleteProject = async () => {
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/project/complete/${projectId}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include"
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast.success(data.message || "Project architecture finalized and locked successfully.");
+        fetchProjectDetail()
+      } else {
+        toast.error(data.message || "Upstream server rejected project finalization sequence.");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Network interface dropped while updating project status pipeline.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#f8faf8] p-12 font-sans text-slate-800">
@@ -468,6 +620,21 @@ export default function ProjectDetailPage() {
                 style={{ width: `${completionPercentage}%` }}
               ></div>
             </div>
+            {completionPercentage >= 100 && project?.isComplete !== true && (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={handleCompleteProject}
+                className="w-64 mb-3 flex items-center justify-center gap-2 px-4 py-2 bg-emerald-800 hover:bg-emerald-950 text-white font-bold text-xs uppercase tracking-wider rounded-sm shadow-md transition-all duration-200 ease-in-out transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:pointer-events-none animate-fadeIn"
+              >
+                {isSubmitting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <CheckCircle size={14} />
+                )}
+                <span>Finalize Project</span>
+              </button>
+            )}
             <span className="text-5xl font-bold text-slate-900">{completionPercentage}%</span>
           </div>
         </div>
@@ -482,7 +649,7 @@ export default function ProjectDetailPage() {
             </div>
             <div>
               <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Target Deadline</div>
-              <div className="text-2xl font-bold text-slate-900">{formatUIDate(project?.deadline || '')}</div>
+              <div className="text-2xl font-bold text-slate-900">{formatUIDatea(project?.deadline || '')}</div>
               <div className="text-xs text-emerald-700 font-medium mt-1">{daysRemaining}</div>
             </div>
           </div>
@@ -492,15 +659,18 @@ export default function ProjectDetailPage() {
           <div className="col-span-12 md:col-span-9 bg-[#f1f4f1] p-8 rounded-sm flex flex-col gap-8 min-h-[220px]">
             <div className="flex justify-between items-start">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Resource Allocation</span>
-              <button
-                onClick={() => {
-                  fetchUnassignedTeamsList()
-                  setIsTeamModalOpen(true)
-                }}
-                className="text-[11px] font-bold text-emerald-900 border-b border-emerald-900 pb-0.5 tracking-wider hover:text-emerald-700 hover:border-emerald-700 transition-colors"
-              >
-                Manage Teams
-              </button>
+
+              {isAuthorizedToEdit &&
+                <button
+                  onClick={() => {
+                    fetchUnassignedTeamsList()
+                    setIsTeamModalOpen(true)
+                  }}
+                  className="text-[11px] font-bold text-emerald-900 border-b border-emerald-900 pb-0.5 tracking-wider hover:text-emerald-700 hover:border-emerald-700 transition-colors"
+                >
+                  Manage Teams
+                </button>
+              }
             </div>
 
             <div className="flex flex-col sm:flex-row gap-8 sm:gap-16">
@@ -526,76 +696,135 @@ export default function ProjectDetailPage() {
           </div>
         </div>
 
+
         {/* Main Double Dashboard Table Configuration Display Area Grid layout */}
         <div className="grid grid-cols-12 gap-8 items-start">
 
           {/* Left Table Data Ledger Frame Component: Core Workspace Workflows */}
-          <div className="col-span-12 lg:col-span-7 bg-white rounded-sm shadow-sm border border-slate-100 overflow-hidden">
-            <div className="p-6 border-b border-slate-50 flex justify-between items-center">
-              <h3 className="text-lg font-bold text-slate-800 tracking-tight">Initiative Tasks</h3>
-              <button
-                onClick={() => setIsTaskModalOpen(true)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-[#064e3b] text-[11px] font-bold uppercase text-white rounded hover:bg-emerald-900 transition-colors shadow-xs"
-              >
-                <PlusSquare size={14} /> Append
-              </button>
-            </div>
+          <div className="col-span-12 lg:col-span-7 bg-white rounded-sm shadow-sm border border-slate-100 overflow-hidden flex flex-col justify-between">
+            <div>
+              <div className="p-6 border-b border-slate-50 flex justify-between items-center">
+                <h3 className="text-lg font-bold text-slate-800 tracking-tight">Initiative Tasks</h3>
+                {isAuthorizedToEdit ?
+                  <button
+                    onClick={() => setIsTaskModalOpen(true)}
+                    className="flex items-center gap-2 px-3 py-1.5 bg-[#064e3b] text-[11px] font-bold uppercase text-white rounded hover:bg-emerald-900 transition-colors shadow-xs"
+                  >
+                    <PlusSquare size={14} /> Append
+                  </button>
+                  : ""}
+              </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="text-[10px] uppercase font-bold text-slate-400 tracking-widest border-b border-slate-50 bg-slate-50/40">
-                    <th className="px-6 py-4">Task Detail</th>
-                    <th className="px-6 py-4">Status</th>
-                    <th className="px-6 py-4">Deadline</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {tasks.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="text-center py-8 text-xs font-medium text-slate-400">
-                        No internal workflow items found inside current database node slice.
-                      </td>
+              <div className="overflow-x-auto relative min-h-[180px]">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="text-[10px] uppercase font-bold text-slate-400 tracking-widest border-b border-slate-50 bg-slate-50/40">
+                      <th className="px-6 py-4">Task Detail</th>
+                      <th className="px-6 py-4">Status</th>
+                      <th className="px-6 py-4">Deadline</th>
+                      {isAuthorizedToEdit && <th className="px-6 py-4 text-right w-16">Actions</th>}
                     </tr>
-                  ) : (
-                    tasks.map((task) => (
-                      <tr key={task.id} className="hover:bg-slate-50/30 transition-colors">
-                        <td className="px-6 py-5">
-                          <div className="font-bold text-slate-800 text-[13px] leading-tight">{task.name}</div>
-                        </td>
-                        <td className="px-6 py-5">
-                          <div className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
-                            {task.isComplete ? (
-                              <>
-                                <CheckCircle2 size={14} className="text-emerald-700" />
-                                <span>Completed</span>
-                              </>
-                            ) : task.status === 'In Progress' ? (
-                              <>
-                                <RotateCcw size={14} className="text-emerald-700 animate-spin" style={{ animationDuration: '3s' }} />
-                                <span>{task.status}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Clock size={14} className="text-slate-400" />
-                                <span>{task.status || 'Pending'}</span>
-                              </>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-6 py-5 text-slate-500 font-medium text-xs">
-                          {formatUIDate(task.deadline)}
+                  </thead>
+                  <tbody className="divide-y divide-slate-50">
+                    {tasks.length === 0 ? (
+                      <tr>
+                        <td colSpan={isAuthorizedToEdit ? 4 : 3} className="text-center py-8 text-xs font-medium text-slate-400">
+                          No internal workflow items found inside current database node slice.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      tasks.map((task) => (
+                        <tr key={task.id} className="hover:bg-slate-50/30 transition-colors relative group">
+                          <td className="px-6 py-5">
+                            <div className="font-bold text-slate-800 text-[13px] leading-tight">{task.name}</div>
+                          </td>
+                          <td className="px-6 py-5">
+                            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-600">
+                              {task.isComplete ? (
+                                <>
+                                  <CheckCircle2 size={14} className="text-emerald-700" />
+                                  <span>Completed</span>
+                                </>
+                              ) : task.status === 'In Progress' ? (
+                                <>
+                                  <RotateCcw size={14} className="text-emerald-700 animate-spin" style={{ animationDuration: '3s' }} />
+                                  <span>{task.status}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Clock size={14} className="text-slate-400" />
+                                  <span>{task.status || 'Pending'}</span>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-6 py-5 text-slate-500 font-medium text-xs">
+                            {formatUIDate(task.deadline)}
+                          </td>
+
+                          {/* Secure Column Render for Authorized Roles */}
+                          {isAuthorizedToEdit && (
+                            <td className="px-6 py-5 text-right relative">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setActiveMenuTaskId(activeMenuTaskId === task.id ? null : task.id);
+                                }}
+                                className="p-1 text-slate-400 hover:text-slate-700 rounded-md hover:bg-slate-100 transition"
+                              >
+                                <MoreVertical size={16} />
+                              </button>
+
+                              {/* Inline Float Dropdown Context Frame Menu */}
+                              {activeMenuTaskId === task.id && (
+                                <>
+                                  <div className="fixed inset-0 z-30" onClick={() => setActiveMenuTaskId(null)} />
+                                  <div className="absolute right-6 top-12 bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 w-44 text-left z-40 text-xs font-semibold text-slate-600 divide-y divide-slate-100 animate-fadeIn">
+                                    {!task.isComplete && (
+                                      <button
+                                        onClick={() => handleCompleteTask(task.id)}
+                                        className="w-full px-3.5 py-2 hover:bg-slate-50 text-emerald-800 flex items-center gap-2"
+                                      >
+                                        <CheckSquare size={13} /> Complete Task
+                                      </button>
+                                    )}
+                                    <button
+                                      onClick={() => {
+                                        setSelectedTask(task);
+                                        setNewStatus(task.status || "In Progress");
+                                        setActiveModal("STATUS");
+                                        setActiveMenuTaskId(null);
+                                      }}
+                                      className="w-full px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2"
+                                    >
+                                      <Activity size={13} /> Change Status
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        setSelectedTask(task);
+                                        setActiveModal("DEADLINE");
+                                        setActiveMenuTaskId(null);
+                                      }}
+                                      className="w-full px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2"
+                                    >
+                                      <Calendar size={13} /> Shift Deadline
+                                    </button>
+                                  </div>
+                                </>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
-            {/* Tasks Pagination Control Node Matrix footer frame wrapper row component */}
+            {/* Tasks Pagination Control Node Matrix footer component (Cleanly locked inside left column block) */}
             {taskPagination.totalPages > 1 && (
-              <div className="border-t border-slate-50 px-6 py-3 flex items-center justify-between bg-slate-50/20 text-xs text-slate-500 font-medium">
+              <div className="border-t border-slate-50 px-6 py-4 flex items-center justify-between bg-slate-50/20 text-xs text-slate-500 font-medium">
                 <span>Showing page {taskPagination.current + 1} of {taskPagination.totalPages}</span>
                 <div className="flex items-center gap-1">
                   <button
@@ -621,12 +850,16 @@ export default function ProjectDetailPage() {
           <div className="col-span-12 lg:col-span-5 bg-white rounded-sm shadow-sm border border-slate-100 overflow-hidden">
             <div className="p-6 border-b border-slate-50 flex justify-between items-center">
               <h3 className="text-lg font-bold text-slate-800 tracking-tight">Project Beneficiaries</h3>
-              <button
-                onClick={() => setIsBeneficiaryModalOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-200 text-[11px] font-bold uppercase text-slate-600 rounded bg-white hover:bg-slate-50 shadow-2xs transition-colors"
-              >
-                <Plus size={12} /> Add Allocation
-              </button>
+
+              {isAuthorizedToEdit ?
+                <button
+                  onClick={() => setIsBeneficiaryModalOpen(true)}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-200 text-[11px] font-bold uppercase text-slate-600 rounded bg-white hover:bg-slate-50 shadow-2xs transition-colors"
+                >
+                  <Plus size={12} /> Add Allocation
+                </button>
+                : ""
+              }
             </div>
 
             <div className="overflow-x-auto">
@@ -635,7 +868,10 @@ export default function ProjectDetailPage() {
                   <tr className="text-[10px] uppercase font-bold text-slate-400 tracking-widest border-b border-slate-50 bg-slate-50/40">
                     <th className="px-6 py-4 w-12">Seq</th>
                     <th className="px-6 py-4">Name</th>
-                    <th className="px-6 py-4 text-right">Actions</th>
+
+                    {isAuthorizedToEdit &&
+                      <th className="px-6 py-4 text-right">Actions</th>
+                    }
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 text-slate-700">
@@ -647,8 +883,7 @@ export default function ProjectDetailPage() {
                     </tr>
                   ) : (
                     beneficiaries.map((b, idx) => {
-                      // Extract properties from the embedded List<Map<String, String>> data block safely
-                      const name = extractMeta(b.beneficiary, "name")
+                      const name = extractMeta(b.beneficiary, "name");
 
                       return (
                         <tr key={b.id || idx} className="hover:bg-slate-50/30 transition-colors">
@@ -657,284 +892,398 @@ export default function ProjectDetailPage() {
                           </td>
                           <td className="px-6 py-6 font-bold text-slate-800 text-[13px] leading-tight">
                             <div>{name || "Unnamed Beneficiary"}</div>
+                          </td>
 
-                          </td>
-                          <td className="px-6 py-6 text-right">
-                            <button
-                              onClick={() => handleRemoveBeneficiary(b.id)}
-                              className="text-slate-300 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors inline-block"
-                              title="Remove assignment"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </td>
+                          {isAuthorizedToEdit &&
+                            <td className="px-6 py-6 text-right">
+                              <button
+                                onClick={() => handleRemoveBeneficiary(b.id)}
+                                className="text-slate-300 hover:text-red-600 p-1 rounded hover:bg-red-50 transition-colors inline-block"
+                                title="Remove assignment"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </td>
+                          }
                         </tr>
-                      )
+                      );
                     })
                   )}
                 </tbody>
               </table>
             </div>
           </div>
+
         </div>
-      </div>
 
-      {/* ========================================================================= */}
-      {/* --- MODULE POPUP CONTAINER VIEW COMPONENT BLOCKS: POPUP LAYOUT MANAGEMENT --- */}
-      {/* ========================================================================= */}
 
-      {/* Modal Block 1: Operation Team Cluster Registry Allocation Manager Dashboard overlay window */}
-      {isTeamModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded shadow-xl w-full max-w-xl border border-slate-100 flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/60">
-              <h4 className="font-bold text-slate-800 text-base flex items-center gap-2">
-                <Users size={18} className="text-emerald-800" /> Manage Team Deployments
-              </h4>
-              <button onClick={() => setIsTeamModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
+        {/* ========================================================================= */}
+        {/* --- MODULE POPUP CONTAINER VIEW COMPONENT BLOCKS: POPUP LAYOUT MANAGEMENT --- */}
+        {/* ========================================================================= */}
+
+        {/* Modal Block 1: Operation Team Cluster Registry Allocation Manager Dashboard overlay window */}
+        {
+          isTeamModalOpen && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded shadow-xl w-full max-w-xl border border-slate-100 flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-150">
+                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/60">
+                  <h4 className="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <Users size={18} className="text-emerald-800" /> Manage Team Deployments
+                  </h4>
+                  <button onClick={() => setIsTeamModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
+                </div>
+
+                <div className="p-6 overflow-y-auto space-y-6 flex-1">
+                  {/* Assign Unallocated Operational Team Elements Grid Row Form UI element */}
+                  <div>
+                    <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Deploy Available Cross-Functional Clusters</span>
+                    {unassignedTeams.length === 0 ? (
+                      <p className="text-xs text-slate-400 italic bg-slate-50 p-3 rounded text-center border border-dashed border-slate-200">
+                        All existing company team units are presently allocated to this workflow environment blueprint.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border border-slate-200 p-2 rounded">
+                          {unassignedTeams.map((ut) => (
+                            <label
+                              key={ut.teamId}
+                              className={`flex items-center gap-2 p-2 rounded border cursor-pointer select-none text-xs font-semibold transition-colors ${selectedTeamIds.includes(ut.teamId) ? 'bg-emerald-50/60 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                                }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={selectedTeamIds.includes(ut.teamId)}
+                                onChange={() => toggleTeamSelection(ut.teamId)}
+                                className="rounded text-emerald-700 focus:ring-emerald-600"
+                              />
+                              <span className="truncate">{ut.teamName}</span>
+                            </label>
+                          ))}
+                        </div>
+                        <button
+                          onClick={handleAssignTeams}
+                          disabled={selectedTeamIds.length === 0}
+                          className="w-full bg-[#064e3b] text-white font-bold text-xs uppercase py-2 rounded shadow-xs tracking-wider hover:bg-emerald-900 disabled:opacity-40 transition-colors"
+                        >
+                          Commit Clusters Execution Deployment
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Present Assigned Working Matrices Tracking Table List Section Component Block */}
+                  <div>
+                    <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Presently Active Resources Assignments ({activeTeams.length})</span>
+                    <div className="border border-slate-100 rounded overflow-hidden">
+                      <table className="w-full text-left text-xs border-collapse">
+                        <thead>
+                          <tr className="bg-slate-50 text-[10px] font-bold uppercase text-slate-400 border-b border-slate-100 tracking-wider">
+                            <th className="p-3">Team Namespace</th>
+                            <th className="p-3 text-right">Remove</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                          {activeTeams.length === 0 ? (
+                            <tr>
+                              <td colSpan={2} className="text-center py-6 text-slate-400 italic">No clusters attached.</td>
+                            </tr>
+                          ) : (
+                            activeTeams.map((at) => (
+                              <tr key={at.id} className="hover:bg-slate-50/50 transition-colors">
+                                <td className="p-3 font-bold text-slate-800">
+                                  {extractTeamMetadata(at.team, 'teamName')}
+                                </td>
+                                <td className="p-3 text-right">
+                                  <button
+                                    onClick={() => handleRemoveTeam(at.id)}
+                                    className="text-slate-400 hover:text-red-600 transition-colors"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+          )
+        }
 
-            <div className="p-6 overflow-y-auto space-y-6 flex-1">
-              {/* Assign Unallocated Operational Team Elements Grid Row Form UI element */}
-              <div>
-                <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Deploy Available Cross-Functional Clusters</span>
-                {unassignedTeams.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic bg-slate-50 p-3 rounded text-center border border-dashed border-slate-200">
-                    All existing company team units are presently allocated to this workflow environment blueprint.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border border-slate-200 p-2 rounded">
-                      {unassignedTeams.map((ut) => (
-                        <label
-                          key={ut.teamId}
-                          className={`flex items-center gap-2 p-2 rounded border cursor-pointer select-none text-xs font-semibold transition-colors ${selectedTeamIds.includes(ut.teamId) ? 'bg-emerald-50/60 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+        {/* Modal Block 2: Comprehensive Form Component Workflow node for creation of Task element rows */}
+        {
+          isTaskModalOpen && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded shadow-xl w-full max-w-lg border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/60">
+                  <h4 className="font-bold text-slate-800 text-base">Append Initiative Task Structure</h4>
+                  <button onClick={() => setIsTaskModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
+                </div>
+
+                <form onSubmit={handleCreateTask} className="p-6 space-y-4 text-sm text-slate-700">
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Task Namespace Title</label>
+                    <input
+                      type="text" required placeholder="Provide task operational header name..."
+                      value={newTaskName} onChange={(e) => setNewTaskName(e.target.value)}
+                      className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Execution Allocation Priority</label>
+                      <select
+                        value={newTaskPriority} onChange={(e) => setNewTaskPriority(e.target.value)}
+                        className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-semibold"
+                      >
+                        <option value="Routine">Routine</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Start Timeline Buffer</label>
+                      <input
+                        type="date" value={newTaskStartDate} onChange={(e) => setNewTaskStartDate(e.target.value)}
+                        className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Target Disposal Timeline Deadline</label>
+                    <input
+                      type="date" value={newTaskDeadline} onChange={(e) => setNewTaskDeadline(e.target.value)}
+                      className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Operational Workspace Scope Parameters</label>
+                    <input
+                      type="text" required placeholder="Specify coordinating boards or parameters metrics..."
+                      value={newTaskScope} onChange={(e) => setNewTaskScope(e.target.value)}
+                      className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Descriptive Specification Statement Documentation</label>
+                    <textarea
+                      rows={3} required placeholder="State actionable objectives and processing workflows guidelines..."
+                      value={newTaskDesc} onChange={(e) => setNewTaskDesc(e.target.value)}
+                      className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors resize-none font-medium"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
+                    <button
+                      type="button" onClick={() => setIsTaskModalOpen(false)}
+                      className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold text-xs uppercase tracking-wider rounded"
+                    >
+                      Abandons Entries
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2 bg-[#064e3b] text-white font-bold text-xs uppercase tracking-wider rounded hover:bg-emerald-900 transition-colors shadow-sm"
+                    >
+                      Commit Entry Object
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )
+        }
+
+        {
+          activeModal === "STATUS" && selectedTask && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fadeIn">
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/80">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-800">Modify Workflow Status</h4>
+                    <p className="text-[11px] font-medium text-slate-400 mt-0.5 truncate max-w-[300px]">{selectedTask.name}</p>
+                  </div>
+                  <button onClick={() => setActiveModal(null)} className="p-1 hover:bg-slate-200 rounded-md transition text-slate-400 hover:text-slate-600">
+                    <X size={16} />
+                  </button>
+                </div>
+                <form onSubmit={handleChangeStatusSubmit} className="p-5 space-y-4 text-xs font-semibold">
+                  <div className="space-y-1.5">
+                    <label className="block text-slate-500 uppercase tracking-wide text-[10px]">Select Target Parameter Step</label>
+                    <select
+                      value={newStatus}
+                      onChange={(e) => setNewStatus(e.target.value)}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 font-bold focus:outline-none focus:border-emerald-800"
+                    >
+                      <option value="In Progress">In Progress</option>
+                      <option value="Deferred">Deferred</option>
+                      <option value="Under Review">Under Review</option>
+                      <option value="Pending">Pending</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-slate-500 uppercase tracking-wide text-[10px]">Operational Alteration Reason</label>
+                    <textarea
+                      value={modalReason}
+                      onChange={(e) => setModalReason(e.target.value)}
+                      placeholder="Provide precise justification logs for auditing metrics..."
+                      rows={3}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 font-normal focus:outline-none focus:border-emerald-800"
+                      required
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button type="button" onClick={() => setActiveModal(null)} className="px-4 py-2 bg-slate-100 text-slate-600 rounded-md hover:bg-slate-200 transition">
+                      Cancel
+                    </button>
+                    <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-[#064e3b] text-white rounded-md hover:bg-emerald-900 transition flex items-center gap-1.5 shadow-sm disabled:opacity-50">
+                      {isSubmitting && <Loader2 size={12} className="animate-spin" />}
+                      Save Modification
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )
+        }
+
+        {/* 2. MILESTONE TIME DEADLINE MANAGEMENT WINDOW */}
+        {
+          activeModal === "DEADLINE" && selectedTask && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fadeIn">
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+                <div className="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/80">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-800">Shift Milestone Timeframe</h4>
+                    <p className="text-[11px] font-medium text-slate-400 mt-0.5 truncate max-w-[300px]">{selectedTask.name}</p>
+                  </div>
+                  <button onClick={() => setActiveModal(null)} className="p-1 hover:bg-slate-200 rounded-md transition text-slate-400 hover:text-slate-600">
+                    <X size={16} />
+                  </button>
+                </div>
+                <form onSubmit={handleChangeDeadlineSubmit} className="p-5 space-y-4 text-xs font-semibold">
+                  <div className="space-y-1.5">
+                    <label className="block text-slate-500 uppercase tracking-wide text-[10px]">New Targets Execution Timeframe</label>
+                    <input
+                      type="datetime-local"
+                      value={newDeadlineDate}
+                      onChange={(e) => setNewDeadlineDate(e.target.value)}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 font-bold focus:outline-none focus:border-emerald-800"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="block text-slate-500 uppercase tracking-wide text-[10px]">Extension Adjustments Reasoning</label>
+                    <textarea
+                      value={modalReason}
+                      onChange={(e) => setModalReason(e.target.value)}
+                      placeholder="Why is this workspace target deadline window shifting?"
+                      rows={3}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-md text-slate-700 font-normal focus:outline-none focus:border-emerald-800"
+                      required
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button type="button" onClick={() => setActiveModal(null)} className="px-4 py-2 bg-slate-100 text-slate-600 rounded-md hover:bg-slate-200 transition">
+                      Cancel
+                    </button>
+                    <button type="submit" disabled={isSubmitting} className="px-4 py-2 bg-[#064e3b] text-white rounded-md hover:bg-emerald-900 transition flex items-center gap-1.5 shadow-sm disabled:opacity-50">
+                      {isSubmitting && <Loader2 size={12} className="animate-spin" />}
+                      Re-schedule Pipeline
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )
+        }
+
+        {/* Modal Block 3: Searchable multiple-selection setup for allocating Project Target Consumers/Beneficiaries */}
+        {
+          isBeneficiaryModalOpen && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded shadow-xl w-full max-w-md border border-slate-100 flex flex-col max-h-[80vh] animate-in fade-in zoom-in-95 duration-150">
+                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/60">
+                  <h4 className="font-bold text-slate-800 text-base">Allocate Target Stakeholder Vectors</h4>
+                  <button onClick={() => setIsBeneficiaryModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
+                </div>
+
+                <div className="p-5 bg-slate-50/50 border-b border-slate-100">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-3 text-slate-400" size={16} />
+                    <input
+                      type="text"
+                      placeholder="Filter records lookup list by namespace name key..."
+                      value={beneficiarySearchTerm}
+                      onChange={(e) => setBeneficiarySearchTerm(e.target.value)}
+                      className="w-full bg-white border border-slate-200 rounded pl-9 pr-4 py-2 text-xs font-semibold outline-hidden text-slate-700 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-6 overflow-y-auto flex-1">
+                  <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Selectable Unallocated Stakeholders ({filteredUnassignedBeneficiaries.length})</span>
+
+                  {filteredUnassignedBeneficiaries.length === 0 ? (
+                    <p className="text-xs text-slate-400 italic text-center py-8 border border-dashed border-slate-200 rounded bg-slate-50/50">
+                      No matching unallocated client registers found.
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                      {filteredUnassignedBeneficiaries.map((b) => (
+                        <div
+                          key={b.beneficiaryId}
+                          onClick={() => toggleBeneficiarySelection(b.beneficiaryId)}
+                          className={`flex items-start gap-3 p-3 rounded border cursor-pointer select-none transition-colors ${selectedBeneficiaryIds.includes(b.beneficiaryId)
+                            ? 'bg-emerald-50/60 border-emerald-300 text-emerald-950'
+                            : 'bg-white border-slate-150 text-slate-700 hover:bg-slate-50/70'
                             }`}
                         >
                           <input
                             type="checkbox"
-                            checked={selectedTeamIds.includes(ut.teamId)}
-                            onChange={() => toggleTeamSelection(ut.teamId)}
-                            className="rounded text-emerald-700 focus:ring-emerald-600"
+                            checked={selectedBeneficiaryIds.includes(b.beneficiaryId)}
+                            onChange={() => { }} // Controlled via parent row container click handler interface structure wrapper
+                            className="rounded text-emerald-700 focus:ring-emerald-600 mt-0.5 pointer-events-none"
                           />
-                          <span className="truncate">{ut.teamName}</span>
-                        </label>
+                          <div className="text-xs">
+                            <div className="font-bold tracking-tight">{b.name}</div>
+                            {b.phoneNumber && <span className="text-[10px] text-slate-400 font-medium block mt-0.5">{b.phoneNumber}</span>}
+                          </div>
+                        </div>
                       ))}
                     </div>
-                    <button
-                      onClick={handleAssignTeams}
-                      disabled={selectedTeamIds.length === 0}
-                      className="w-full bg-[#064e3b] text-white font-bold text-xs uppercase py-2 rounded shadow-xs tracking-wider hover:bg-emerald-900 disabled:opacity-40 transition-colors"
-                    >
-                      Commit Clusters Execution Deployment
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Present Assigned Working Matrices Tracking Table List Section Component Block */}
-              <div>
-                <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">Presently Active Resources Assignments ({activeTeams.length})</span>
-                <div className="border border-slate-100 rounded overflow-hidden">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 text-[10px] font-bold uppercase text-slate-400 border-b border-slate-100 tracking-wider">
-                        <th className="p-3">Team Namespace</th>
-                        <th className="p-3 text-right">Remove</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                      {activeTeams.length === 0 ? (
-                        <tr>
-                          <td colSpan={2} className="text-center py-6 text-slate-400 italic">No clusters attached.</td>
-                        </tr>
-                      ) : (
-                        activeTeams.map((at) => (
-                          <tr key={at.id} className="hover:bg-slate-50/50 transition-colors">
-                            <td className="p-3 font-bold text-slate-800">
-                              {extractTeamMetadata(at.team, 'teamName')}
-                            </td>
-                            <td className="p-3 text-right">
-                              <button
-                                onClick={() => handleRemoveTeam(at.id)}
-                                className="text-slate-400 hover:text-red-600 transition-colors"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
+                  )}
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* Modal Block 2: Comprehensive Form Component Workflow node for creation of Task element rows */}
-      {isTaskModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded shadow-xl w-full max-w-lg border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/60">
-              <h4 className="font-bold text-slate-800 text-base">Append Initiative Task Structure</h4>
-              <button onClick={() => setIsTaskModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
-            </div>
-
-            <form onSubmit={handleCreateTask} className="p-6 space-y-4 text-sm text-slate-700">
-              <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Task Namespace Title</label>
-                <input
-                  type="text" required placeholder="Provide task operational header name..."
-                  value={newTaskName} onChange={(e) => setNewTaskName(e.target.value)}
-                  className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Execution Allocation Priority</label>
-                  <select
-                    value={newTaskPriority} onChange={(e) => setNewTaskPriority(e.target.value)}
-                    className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-semibold"
+                <div className="p-6 border-t border-slate-100 flex justify-end gap-2 bg-slate-50/40">
+                  <button
+                    type="button" onClick={() => setIsBeneficiaryModalOpen(false)}
+                    className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold text-xs uppercase tracking-wider rounded"
                   >
-                    <option value="Routine">Routine</option>
-                    <option value="High">High</option>
-                    <option value="Critical">Critical</option>
-                  </select>
+                    Abort
+                  </button>
+                  <button
+                    type="button"
+                    disabled={selectedBeneficiaryIds.length === 0}
+                    onClick={handleAssignBeneficiaries}
+                    className="px-5 py-2 bg-[#064e3b] text-white font-bold text-xs uppercase tracking-wider rounded hover:bg-emerald-900 transition-colors disabled:opacity-40"
+                  >
+                    Link Target Nodes ({selectedBeneficiaryIds.length})
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Start Timeline Buffer</label>
-                  <input
-                    type="date" value={newTaskStartDate} onChange={(e) => setNewTaskStartDate(e.target.value)}
-                    className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Target Disposal Timeline Deadline</label>
-                <input
-                  type="date" value={newTaskDeadline} onChange={(e) => setNewTaskDeadline(e.target.value)}
-                  className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Operational Workspace Scope Parameters</label>
-                <input
-                  type="text" required placeholder="Specify coordinating boards or parameters metrics..."
-                  value={newTaskScope} onChange={(e) => setNewTaskScope(e.target.value)}
-                  className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors font-medium"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Descriptive Specification Statement Documentation</label>
-                <textarea
-                  rows={3} required placeholder="State actionable objectives and processing workflows guidelines..."
-                  value={newTaskDesc} onChange={(e) => setNewTaskDesc(e.target.value)}
-                  className="w-full bg-slate-50/80 border border-slate-200 rounded p-2.5 outline-hidden text-slate-800 focus:bg-white focus:border-emerald-700 transition-colors resize-none font-medium"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
-                <button
-                  type="button" onClick={() => setIsTaskModalOpen(false)}
-                  className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold text-xs uppercase tracking-wider rounded"
-                >
-                  Abandons Entries
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-[#064e3b] text-white font-bold text-xs uppercase tracking-wider rounded hover:bg-emerald-900 transition-colors shadow-sm"
-                >
-                  Commit Entry Object
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Modal Block 3: Searchable multiple-selection setup for allocating Project Target Consumers/Beneficiaries */}
-      {isBeneficiaryModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded shadow-xl w-full max-w-md border border-slate-100 flex flex-col max-h-[80vh] animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/60">
-              <h4 className="font-bold text-slate-800 text-base">Allocate Target Stakeholder Vectors</h4>
-              <button onClick={() => setIsBeneficiaryModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
-            </div>
-
-            <div className="p-5 bg-slate-50/50 border-b border-slate-100">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 text-slate-400" size={16} />
-                <input
-                  type="text"
-                  placeholder="Filter records lookup list by namespace name key..."
-                  value={beneficiarySearchTerm}
-                  onChange={(e) => setBeneficiarySearchTerm(e.target.value)}
-                  className="w-full bg-white border border-slate-200 rounded pl-9 pr-4 py-2 text-xs font-semibold outline-hidden text-slate-700 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700"
-                />
               </div>
             </div>
+          )
+        }
 
-            <div className="p-6 overflow-y-auto flex-1">
-              <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Selectable Unallocated Stakeholders ({filteredUnassignedBeneficiaries.length})</span>
-
-              {filteredUnassignedBeneficiaries.length === 0 ? (
-                <p className="text-xs text-slate-400 italic text-center py-8 border border-dashed border-slate-200 rounded bg-slate-50/50">
-                  No matching unallocated client registers found.
-                </p>
-              ) : (
-                <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
-                  {filteredUnassignedBeneficiaries.map((b) => (
-                    <div
-                      key={b.beneficiaryId}
-                      onClick={() => toggleBeneficiarySelection(b.beneficiaryId)}
-                      className={`flex items-start gap-3 p-3 rounded border cursor-pointer select-none transition-colors ${selectedBeneficiaryIds.includes(b.beneficiaryId)
-                        ? 'bg-emerald-50/60 border-emerald-300 text-emerald-950'
-                        : 'bg-white border-slate-150 text-slate-700 hover:bg-slate-50/70'
-                        }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={selectedBeneficiaryIds.includes(b.beneficiaryId)}
-                        onChange={() => { }} // Controlled via parent row container click handler interface structure wrapper
-                        className="rounded text-emerald-700 focus:ring-emerald-600 mt-0.5 pointer-events-none"
-                      />
-                      <div className="text-xs">
-                        <div className="font-bold tracking-tight">{b.name}</div>
-                        {b.phoneNumber && <span className="text-[10px] text-slate-400 font-medium block mt-0.5">{b.phoneNumber}</span>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="p-6 border-t border-slate-100 flex justify-end gap-2 bg-slate-50/40">
-              <button
-                type="button" onClick={() => setIsBeneficiaryModalOpen(false)}
-                className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-500 font-bold text-xs uppercase tracking-wider rounded"
-              >
-                Abort
-              </button>
-              <button
-                type="button"
-                disabled={selectedBeneficiaryIds.length === 0}
-                onClick={handleAssignBeneficiaries}
-                className="px-5 py-2 bg-[#064e3b] text-white font-bold text-xs uppercase tracking-wider rounded hover:bg-emerald-900 transition-colors disabled:opacity-40"
-              >
-                Link Target Nodes ({selectedBeneficiaryIds.length})
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-    </div>
+      </div >
+    </div >
   )
 }
