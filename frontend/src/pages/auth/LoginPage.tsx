@@ -1,7 +1,6 @@
 import React, { useState } from "react"
-import { useNavigate } from "react-router-dom"
 import { API_BASE_URL } from "../../config/api"
-import { Eye, EyeOff, User, Lock, LogIn, ShieldCheck } from "lucide-react"
+import { Eye, EyeOff, Loader2, Lock, User } from "lucide-react"
 import { toast } from "sonner"
 
 interface LoginPageProps {
@@ -17,7 +16,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const [showPassword, setShowPassword] = useState(false)
   const [usernameError, setUsernameError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
-  const navigate = useNavigate()
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -86,125 +84,104 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="mx-auto flex min-h-screen max-w-7xl flex-col md:flex-row">
-        <section className="relative flex-1 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-800 px-8 py-12 md:px-16 md:py-16">
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-emerald-600/20 blur-3xl" />
-            <div className="absolute -right-20 bottom-16 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
-          </div>
+    <div className="min-h-screen w-full bg-white flex items-center justify-center p-6 sm:p-12 antialiased font-sans">
+      <div className="w-full max-w-md space-y-8 flex flex-col justify-center rounded-none">
 
-          <div className="relative z-10 flex h-full flex-col justify-center text-center md:text-left">
-            <div className="mx-auto w-full max-w-lg md:mx-0">
-              <div className="mb-8 inline-flex h-20 w-20 items-center justify-center rounded-3xl bg-white/10 text-emerald-300 shadow-2xl shadow-slate-950/30">
-                <ShieldCheck className="h-10 w-10" />
-              </div>
-              <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                ECDD Project Management
-              </h1>
-              <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-                One place to manage projects, teams, budgets, and roles. Sign in to access your personalized dashboard.
-              </p>
-              <div className="mt-10 grid gap-6 sm:grid-cols-2">
-                <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
-                  <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Secure</p>
-                  <p className="mt-3 font-semibold text-white">Encrypted sessions</p>
-                </div>
-                <div className="rounded-3xl border border-white/10 bg-white/5 p-5">
-                  <p className="text-xs uppercase tracking-[0.3em] text-slate-400">Responsive</p>
-                  <p className="mt-3 font-semibold text-white">Works on desktop and mobile</p>
-                </div>
-              </div>
+        {/* Header Block Section */}
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 rounded-none">
+            Welcome Back
+          </h1>
+          <p className="text-sm text-slate-500">
+            Please enter your credentials to sign in
+          </p>
+        </div>
+
+        {/* Input Interactive Form Area */}
+        <form onSubmit={handleSubmit} className="space-y-5 rounded-none">
+
+          {/* Input Field: Username */}
+          <div className="space-y-1.5 rounded-none">
+            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block" htmlFor="username">
+              Username
+            </label>
+            <div className={`flex items-center gap-3 bg-slate-100/70 border px-3 py-2.5 focus-within:bg-white focus-within:border-emerald-600 focus-within:ring-1 focus-within:ring-emerald-600 rounded-none ${usernameError ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/80'
+              }`}>
+              <User size={16} className={usernameError ? 'text-rose-500' : 'text-slate-400'} />
+              <input
+                id="username"
+                name="username"
+                type="text"
+                required
+                placeholder="username"
+                aria-invalid={usernameError ? "true" : "false"}
+                aria-describedby={usernameError ? "username-error" : undefined}
+                className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium rounded-none"
+              />
             </div>
-          </div>
-        </section>
-
-        <section className="flex-1 bg-slate-50 px-6 py-10 text-slate-900 sm:px-10 sm:py-16">
-          <div className="mx-auto max-w-md rounded-[2rem] border border-slate-200 bg-white p-8 shadow-2xl shadow-slate-900/10">
-            <div className="mb-8 text-center">
-              <p className="text-sm uppercase tracking-[0.35em] text-emerald-700">Welcome back</p>
-              <h2 className="mt-4 text-3xl font-bold">Sign in to your account</h2>
-              <p className="mt-3 text-sm text-slate-500">
-                Enter your credentials to continue. If you forgot your password, we can help you recover access.
+            {usernameError && (
+              <p id="username-error" className="text-xs text-rose-600 font-medium mt-1" role="alert">
+                {usernameError}
               </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 transition focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-100">
-                <label className="sr-only" htmlFor="username">Username</label>
-                <div className="flex items-center gap-3 text-slate-400">
-                  <User size={18} />
-                  <input
-                    id="username"
-                    name="username"
-                    type="text"
-                    placeholder="Username"
-                    required
-                    aria-invalid={usernameError ? "true" : "false"}
-                    aria-describedby="username-error"
-                    className={`w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400 ${usernameError ? 'ring-2 ring-rose-500/40' : ''}`}
-                  />
-                </div>
-                {usernameError ? (
-                  <p id="username-error" className="mt-1 text-xs text-rose-400" role="alert">
-                    {usernameError}
-                  </p>
-                ) : (
-                  <div className="h-4" />
-                )}
-              </div>
-
-              <div className="rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 transition focus-within:border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-100">
-                <label className="sr-only" htmlFor="password">Password</label>
-                <div className="flex items-center gap-3 text-slate-400">
-                  <Lock size={18} />
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Password"
-                    required
-                    aria-invalid={passwordError ? "true" : "false"}
-                    aria-describedby="password-error"
-                    className={`w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400 ${passwordError ? 'ring-2 ring-rose-500/40' : ''}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-slate-500"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {passwordError ? (
-                  <p id="password-error" className="mt-1 text-xs text-rose-400" role="alert">
-                    {passwordError}
-                  </p>
-                ) : (
-                  <div className="h-4" />
-                )}
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-3xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
-                >
-                  <LogIn size={18} /> {isSubmitting ? "Signing in..." : "Login"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate("/forgot-password")}
-                  className="text-sm font-medium text-slate-600 hover:text-emerald-700"
-                >
-                  Forgot password?
-                </button>
-              </div>
-            </form>
+            )}
           </div>
-        </section>
+
+          {/* Input Field: Password */}
+          <div className="space-y-1.5 rounded-none">
+            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block" htmlFor="password">
+              Password
+            </label>
+            <div className={`flex items-center gap-3 bg-slate-100/70 border px-3 py-2.5 focus-within:bg-white focus-within:border-emerald-600 focus-within:ring-1 focus-within:ring-emerald-600 rounded-none ${passwordError ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/80'
+              }`}>
+              <Lock size={16} className={passwordError ? 'text-rose-500' : 'text-slate-400'} />
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="••••••••"
+                aria-invalid={passwordError ? "true" : "false"}
+                aria-describedby={passwordError ? "password-error" : undefined}
+                className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-300 font-mono tracking-widest rounded-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="text-slate-400 hover:text-slate-600 transition-colors p-0.5 rounded-none"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+            {passwordError && (
+              <p id="password-error" className="text-xs text-rose-600 font-medium mt-1" role="alert">
+                {passwordError}
+              </p>
+            )}
+          </div>
+
+          {/* Action Button Section */}
+          <div className="pt-2 rounded-none">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm p-3.5 shadow-sm transition-all duration-150 disabled:opacity-50 rounded-none"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span>Logging In...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In</span>
+                  <span className="inline-block">→</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+
       </div>
     </div>
   )

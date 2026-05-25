@@ -83,7 +83,7 @@ public class BudgetUtil {
   public BigDecimal calculateAvailableProjectFund(Project project) {
     return calculateBudgetEntryByProject(project, BudgetEntryType.Addition)
         .subtract(calculateBudgetEntryByProject(project, BudgetEntryType.Deduction))
-        .add(calculateBudgetEntryByProject(project, BudgetEntryType.RETURN_TO_ORIGIN));
+        .subtract(calculateBudgetEntryByProject(project, BudgetEntryType.RETURN_TO_ORIGIN));
   }
 
   private BigDecimal calculateTaskBudget(List<TaskBudgetEntry> budgetEntries) {
