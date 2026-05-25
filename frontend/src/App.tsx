@@ -8,7 +8,10 @@ import {
 import LoginPage from "./pages/auth/LoginPage"
 import ChangeDefaultPassword from "./pages/auth/ChangePassword"
 import { SelectRoleOnLogin } from "./pages/auth/SelectRole"
+import ForgotPassword from "./pages/auth/ForgotPassword"
 import Admin from "./pages/admin/Admin"
+import FinanceOfficer from "./pages/finance_officer/FinanceOfficer"
+import FinanceManager from "./pages/finance_manager/FinanceManager"
 import { API_BASE_URL } from "./config/api"
 import "./App.css"
 import ProjectCoordinator from "./pages/project_coordinator/ProjectCoordinator"
@@ -134,8 +137,8 @@ const App: React.FC = () => {
           {/* Progress Dots */}
           <div className="flex justify-center space-x-2">
             <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"></div>
-            <div className="w-2 h-2 bg-green-600 rounded-full animate-bounce" style={{ animationDelay: '0.15s' }}></div>
-            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce" style={{ animationDelay: '0.3s' }}></div>
+            <div className="w-2 h-2 bg-green-600 rounded-full animate-bounce delay-150"></div>
+            <div className="w-2 h-2 bg-blue-600 rounded-full animate-bounce delay-300"></div>
           </div>
 
           {/* Organization Name */}
@@ -200,13 +203,12 @@ const App: React.FC = () => {
           }
         />
 
-        {/* Budget Manager routes */}
+        {/* Finance Manager routes */}
         <Route
           path="/finance-manager/*"
           element={
             auth.isAuthenticated &&
-              (auth.activeRole
-                || auth.roles[0])?.toUpperCase() === "Finance Manager".toUpperCase() ? (
+              (auth.activeRole || auth.roles[0])?.toUpperCase() === "Finance Manager".toUpperCase() ? (
               <BudgetManager
                 hasManyRoles={hasManyRoles}
                 roles={auth.roles}
