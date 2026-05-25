@@ -335,6 +335,8 @@ const TeamDetails = () => {
                 </div>
                 <button
                   onClick={handleOpenLeaderModal}
+                  title="Add team leader"
+                  aria-label="Add team leader"
                   className="text-[#2E7D32] hover:text-[#1B5E20] transition-colors"
                 >
                   <UserPlus size={16} strokeWidth={3} />
@@ -510,6 +512,8 @@ const TeamDetails = () => {
                         <button
                           onClick={goToPrevPage}
                           disabled={currentPage === 0}
+                          title="Previous page"
+                          aria-label="Previous page"
                           className="..."
                         >
                           <ChevronLeft size={16} />
@@ -517,6 +521,8 @@ const TeamDetails = () => {
                         <button
                           onClick={goToNextPage}
                           disabled={currentPage >= totalPages - 1}
+                          title="Next page"
+                          aria-label="Next page"
                           className="..."
                         >
                           <ChevronRight size={16} />
@@ -554,6 +560,8 @@ const TeamDetails = () => {
               <button
                 onClick={() => setIsLeaderModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600">
+                title="Close leader modal"
+                aria-label="Close leader modal"
                 <X size={20} />
               </button>
             </div>
@@ -634,6 +642,8 @@ const TeamDetails = () => {
                   <p className="text-xs text-slate-400 font-medium">Select personnel to join the architecture</p>
                 </div>
                 <button onClick={() => setIsMemberModalOpen(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                  title="Close member modal"
+                  aria-label="Close member modal"
                   <X size={20} />
                 </button>
               </div>

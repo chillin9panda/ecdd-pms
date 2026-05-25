@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import { API_BASE_URL } from "../../config/api"
-import { Eye, EyeOff, User, Lock, LogIn } from "lucide-react"
+import { Eye, EyeOff, Loader2, Lock, User } from "lucide-react"
 import { toast } from "sonner"
 
 interface LoginPageProps {
@@ -14,15 +14,33 @@ interface LoginPageProps {
 const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [usernameError, setUsernameError] = useState<string | null>(null)
+  const [passwordError, setPasswordError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setIsSubmitting(true)
+
+    setUsernameError(null)
+    setPasswordError(null)
 
     const formData = new FormData(e.currentTarget)
-    const username = formData.get("username")?.toString() || ""
+    const username = formData.get("username")?.toString().trim() || ""
     const password = formData.get("password")?.toString() || ""
 
+    // Client-side validation
+    let hasError = false
+    if (username.length < 3) {
+      setUsernameError("Username must be at least 3 characters")
+      hasError = true
+    }
+    if (password.length < 6) {
+      setPasswordError("Password must be at least 6 characters")
+      hasError = true
+    }
+
+    if (hasError) return
+
+    setIsSubmitting(true)
     try {
       const response = await fetch(`${API_BASE_URL}/login`, {
         method: "POST",
@@ -33,9 +51,15 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         body: new URLSearchParams({ username, password }),
       })
 
-      const data = await response.json()
+      const data = await response.json().catch(() => ({}))
 
-      if (!response.ok) throw new Error(data.message || "Login Failed.");
+      if (!response.ok) {
+        // provide more detailed feedback when available
+        const msg = (data && (data.message || data.error)) || "Login failed. Check username/password."
+        toast.error(msg)
+        setIsSubmitting(false)
+        return
+      }
 
 
       if (!data.roles || data.roles.length === 0) {
@@ -44,9 +68,9 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       }
 
       localStorage.setItem("username", username)
-      localStorage.setItem("roles", JSON.stringify(data.roles))
+      localStorage.setItem("roles", JSON.stringify(data.roles || []))
 
-      onLoginSuccess(data.roles, data.success, data.isDefaultPassword)
+      onLoginSuccess(data.roles || [], data.success ?? true, data.isDefaultPassword ?? false)
     } catch (err) {
       console.error(err)
       const message =
@@ -60,53 +84,104 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   }
 
   return (
-    <div className="min-h-screen flex font-[Times_New_Roman]">
-      <div className="w-1/2 bg-[#003333] flex items-center justify-center"></div>
+    <div className="min-h-screen w-full bg-white flex items-center justify-center p-6 sm:p-12 antialiased font-sans">
+      <div className="w-full max-w-md space-y-8 flex flex-col justify-center rounded-none">
 
-      <div className="w-1/2 bg-white flex items-center justify-center">
-        <div className="w-96">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6 text-lg">
-            {/* Username field */}
-            <div className="relative flex items-center border-b border-gray-400 focus-within:border-green-800">
-              <User className="absolute left-0 ml-2 text-gray-500" size={20} />
+        {/* Header Block Section */}
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 rounded-none">
+            Welcome Back
+          </h1>
+          <p className="text-sm text-slate-500">
+            Please enter your credentials to sign in
+          </p>
+        </div>
+
+        {/* Input Interactive Form Area */}
+        <form onSubmit={handleSubmit} className="space-y-5 rounded-none">
+
+          {/* Input Field: Username */}
+          <div className="space-y-1.5 rounded-none">
+            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block" htmlFor="username">
+              Username
+            </label>
+            <div className={`flex items-center gap-3 bg-slate-100/70 border px-3 py-2.5 focus-within:bg-white focus-within:border-emerald-600 focus-within:ring-1 focus-within:ring-emerald-600 rounded-none ${usernameError ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/80'
+              }`}>
+              <User size={16} className={usernameError ? 'text-rose-500' : 'text-slate-400'} />
               <input
+                id="username"
                 name="username"
                 type="text"
-                placeholder="Enter username"
                 required
-                className="pl-10 pb-1 pt-1 w-full outline-none border-none text-gray-800 text-lg tracking-wide"
+                placeholder="username"
+                aria-invalid={usernameError ? "true" : "false"}
+                aria-describedby={usernameError ? "username-error" : undefined}
+                className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium rounded-none"
               />
             </div>
+            {usernameError && (
+              <p id="username-error" className="text-xs text-rose-600 font-medium mt-1" role="alert">
+                {usernameError}
+              </p>
+            )}
+          </div>
 
-            {/* Password field */}
-            <div className="relative flex items-center border-b border-gray-400 focus-within:border-green-800">
-              <Lock className="absolute left-0 ml-2 text-gray-500" size={20} />
+          {/* Input Field: Password */}
+          <div className="space-y-1.5 rounded-none">
+            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block" htmlFor="password">
+              Password
+            </label>
+            <div className={`flex items-center gap-3 bg-slate-100/70 border px-3 py-2.5 focus-within:bg-white focus-within:border-emerald-600 focus-within:ring-1 focus-within:ring-emerald-600 rounded-none ${passwordError ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200/80'
+              }`}>
+              <Lock size={16} className={passwordError ? 'text-rose-500' : 'text-slate-400'} />
               <input
+                id="password"
                 name="password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter password"
                 required
-                className="pl-10 pb-1 pt-1 w-full outline-none border-none text-gray-800 text-lg tracking-wide"
+                placeholder="••••••••"
+                aria-invalid={passwordError ? "true" : "false"}
+                aria-describedby={passwordError ? "password-error" : undefined}
+                className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-300 font-mono tracking-widest rounded-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-0 mr-2 text-gray-500"
+                className="text-slate-400 hover:text-slate-600 transition-colors p-0.5 rounded-none"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
+            {passwordError && (
+              <p id="password-error" className="text-xs text-rose-600 font-medium mt-1" role="alert">
+                {passwordError}
+              </p>
+            )}
+          </div>
 
-            {/* Submit button */}
+          {/* Action Button Section */}
+          <div className="pt-2 rounded-none">
             <button
               type="submit"
-              className="bg-green-800 hover:bg-green-700 transition-colors text-white p-3 rounded flex items-center justify-center gap-2 mt-4"
               disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm p-3.5 shadow-sm transition-all duration-150 disabled:opacity-50 rounded-none"
             >
-              <LogIn size={18} /> {isSubmitting ? "Logging In..." : "Login"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  <span>Logging In...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In</span>
+                  <span className="inline-block">→</span>
+                </>
+              )}
             </button>
-          </form>
-        </div>
+          </div>
+        </form>
+
       </div>
     </div>
   )

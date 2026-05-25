@@ -57,6 +57,9 @@ const SideBar: React.FC<SideBarProps> = ({
     await handleLogout()
   }
 
+  // Use roleName prop directly instead of reading from localStorage
+  const rolePath = roleName.toLowerCase()
+  
   // Filter out the currently active role from the switcher list
   const otherRoles = roles.filter(
     (r) => r.toLowerCase() !== roleName.toLowerCase()

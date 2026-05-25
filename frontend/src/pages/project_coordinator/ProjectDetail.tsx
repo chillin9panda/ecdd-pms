@@ -142,6 +142,11 @@ export default function ProjectDetailPage() {
   const [newStatus, setNewStatus] = useState("In Progress");
   const [newDeadlineDate, setNewDeadlineDate] = useState("");
 
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
+  const [selectedNewStatus, setSelectedNewStatus] = useState("");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [statusChangeReason, setStatusChangeReason] = useState("");
+
   const triggerRefresh = () => {
     fetchPaginatedTasks(0);
     fetchAllTasksForProgress();
@@ -596,9 +601,27 @@ export default function ProjectDetailPage() {
         <div className="flex flex-col md:flex-row justify-between items-start mb-12 gap-6">
           <div className="max-w-2xl">
             <div className="flex items-center gap-4 mb-4">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-800">
-                {project?.projectStatus || 'Active Initiative'}
-              </span>
+
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-800">
+                  {project?.projectStatus || 'Active Initiative'}
+                </span>
+
+                {/* Conditional Change Status Link */}
+                {(project?.projectStatus === 'Planned' || project?.projectStatus === 'Active') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedNewStatus(project.projectStatus === 'Planned' ? 'Active' : 'Planned');
+                      setIsStatusModalOpen(true);
+                    }}
+                    className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-emerald-700 underline underline-offset-2 transition"
+                  >
+                    (Change)
+                  </button>
+                )}
+              </div>
+
               <div className="w-12 h-[1px] bg-slate-300"></div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
                 ID: {projectId?.substring(0, 8).toUpperCase() || 'LOADING...'}
@@ -733,7 +756,7 @@ export default function ProjectDetailPage() {
                         </td>
                       </tr>
                     ) : (
-                      tasks.map((task) => (
+                      tasks.map((task, index) => (
                         <tr key={task.id} className="hover:bg-slate-50/30 transition-colors relative group">
                           <td className="px-6 py-5">
                             <div className="font-bold text-slate-800 text-[13px] leading-tight">{task.name}</div>
@@ -779,7 +802,12 @@ export default function ProjectDetailPage() {
                               {activeMenuTaskId === task.id && (
                                 <>
                                   <div className="fixed inset-0 z-30" onClick={() => setActiveMenuTaskId(null)} />
-                                  <div className="absolute right-6 top-12 bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 w-44 text-left z-40 text-xs font-semibold text-slate-600 divide-y divide-slate-100 animate-fadeIn">
+                                  <div className={`absolute right-6 bg-white border border-slate-200 rounded-lg shadow-xl py-1.5 w-44 text-left z-40 text-xs font-semibold text-slate-600 divide-y divide-slate-100 animate-fadeIn ${
+                                    // If it is the last or second-to-last item, flip it upwards
+                                    index >= tasks.length - 2 && tasks.length > 2
+                                      ? "bottom-12"
+                                      : "top-12"
+                                    }`}>
                                     {!task.isComplete && (
                                       <button
                                         onClick={() => handleCompleteTask(task.id)}
@@ -1284,6 +1312,116 @@ export default function ProjectDetailPage() {
         }
 
       </div >
+      {/* Project Status Mutation Modal Panel */}
+      {isStatusModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center antialiased">
+          {/* Dark Backdrop Mask */}
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
+            onClick={() => !isUpdatingStatus && setIsStatusModalOpen(false)}
+          />
+
+          {/* Core Modal Sheet Container */}
+          <div className="bg-white border border-slate-200 shadow-xl w-full max-w-md p-6 relative z-10 rounded-none space-y-5">
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-slate-900">Update Project Status</h3>
+              <p className="text-xs text-slate-500">Modify the active operational phase parameter for this record profile.</p>
+            </div>
+
+            <div className="space-y-4">
+              {/* Row Element: Current Context */}
+              <div className="space-y-1.5 rounded-none">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Current Status</label>
+                <input
+                  type="text"
+                  disabled
+                  value={project?.projectStatus || ""}
+                  className="w-full bg-slate-100 border border-slate-200 text-slate-500 text-xs font-semibold uppercase tracking-wider p-3 select-none rounded-none cursor-not-allowed"
+                />
+              </div>
+
+              {/* Row Element: Interactive Selection Target */}
+              <div className="space-y-1.5 rounded-none">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Target Phase Status</label>
+                <select
+                  value={selectedNewStatus}
+                  onChange={(e) => setSelectedNewStatus(e.target.value)}
+                  className="w-full bg-white border border-slate-200 text-slate-800 text-xs font-semibold p-3 outline-none focus:border-emerald-800 rounded-none cursor-pointer"
+                >
+                  {project?.projectStatus === 'Planned' && <option value="Active">Active</option>}
+                  {project?.projectStatus === 'Active' && <option value="Planned">Planned</option>}
+                </select>
+              </div>
+
+              {/* New Input Row Element: Reason field required by Spring Backend Record */}
+              <div className="space-y-1.5 rounded-none">
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Reason for Change</label>
+                <textarea
+                  required
+                  rows={3}
+                  placeholder="Provide brief justification statement context..."
+                  value={statusChangeReason}
+                  onChange={(e) => setStatusChangeReason(e.target.value)}
+                  className="w-full bg-white border border-slate-200 text-slate-800 text-xs font-medium p-3 outline-none focus:border-emerald-800 rounded-none resize-none placeholder:text-slate-400"
+                />
+              </div>
+            </div>
+
+            {/* Trigger CTA Control Strip */}
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                disabled={isUpdatingStatus}
+                onClick={() => {
+                  setIsStatusModalOpen(false);
+                  setStatusChangeReason(""); // Clear buffer string
+                }}
+                className="px-4 py-2.5 border border-slate-200 text-slate-600 hover:text-slate-800 font-semibold text-xs transition disabled:opacity-50 rounded-none"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isUpdatingStatus || !statusChangeReason.trim()}
+                onClick={async () => {
+                  if (!projectId) return;
+                  setIsUpdatingStatus(true);
+                  try {
+                    // Matches your API map endpoint: /change-status
+                    const response = await fetch(`${API_BASE_URL}/project/change-status`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify({
+                        projectId,
+                        newStatus: selectedNewStatus,
+                        reason: statusChangeReason.trim() // Maps smoothly to updateStatus.reason
+                      })
+                    });
+
+                    if (response.ok) {
+                      toast.success("Project status successfully updated");
+                      if (project) project.projectStatus = selectedNewStatus;
+                      setIsStatusModalOpen(false);
+                      setStatusChangeReason(""); // Clear state reference on successful execution
+                    } else {
+                      toast.error("Failed to commit modified status payload context");
+                    }
+                  } catch (err) {
+                    console.error(err);
+                    toast.error("Network error saving new tracking tier value");
+                  } finally {
+                    setIsUpdatingStatus(false);
+                  }
+                }}
+                className="px-4 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-xs transition disabled:opacity-50 rounded-none disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
+              >
+                {isUpdatingStatus ? "Saving..." : "Apply Status Changes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div >
   )
 }

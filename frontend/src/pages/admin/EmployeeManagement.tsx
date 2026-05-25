@@ -234,8 +234,7 @@ const EmployeeManagement: React.FC = () => {
                     Created Date
                   </th>
                   <th
-                    className=
-                    "px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-widest text-right">
+                    className="px-5 py-3 text-xs font-semibold text-gray-400 uppercase tracking-widest text-right">
                     Actions
                   </th>
                 </tr>
@@ -286,6 +285,7 @@ const EmployeeManagement: React.FC = () => {
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 0 || loading}
                   className="p-2 border border-gray-200 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  aria-label="Previous page"
                 >
                   <ChevronLeft size={16} className="text-gray-600" />
                 </button>
@@ -298,6 +298,7 @@ const EmployeeManagement: React.FC = () => {
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage + 1 >= totalPages || loading}
                   className="p-2 border border-gray-200 rounded-lg hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  aria-label="Next page"
                 >
                   <ChevronRight size={16} className="text-gray-600" />
                 </button>

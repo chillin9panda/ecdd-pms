@@ -14,9 +14,7 @@ interface StatusOption {
 
 const statusOptions: StatusOption[] = [
   { value: 'Active', label: 'Active' },
-  // { value: 'On Hold', label: 'On Hold' },
   { value: 'Planned', label: 'Planned' },
-  // { value: 'Completed', label: 'Completed' }
 ]
 
 interface ProjectFormData {
@@ -67,6 +65,8 @@ function NewProject() {
     })
   }
 
+  const [dateErrors, setDateErrors] = useState<{ startDate?: string; deadline?: string }>({})
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     setFormData(prev => ({ ...prev, [name]: value }))
@@ -75,6 +75,43 @@ function NewProject() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+
+    // Clear previous tracking states
+    setDateErrors({})
+    let hasDateError = false
+    const errors: { startDate?: string; deadline?: string } = {}
+
+    const now = new Date()
+    const start = formData.startDate ? new Date(formData.startDate) : null
+    const limit = formData.deadline ? new Date(formData.deadline) : null
+
+    // 1. Project start date cannot be before today
+    if (start && start < now) {
+      errors.startDate = "Start date cannot set chronologically behind current time."
+      hasDateError = true
+
+      setLoading(false)
+    }
+
+    // 2. Deadline cannot be before today
+    if (limit && limit < now) {
+      errors.deadline = "Target timeline deadline cannot expire before today."
+      hasDateError = true
+      setLoading(false)
+    }
+
+    // 3. Start date cannot be after deadline
+    if (start && limit && start > limit) {
+      errors.startDate = "Start sequence cannot be initialized after scheduled deadline."
+      hasDateError = true
+      setLoading(false)
+    }
+
+    if (hasDateError) {
+      setDateErrors(errors)
+      setLoading(false)
+      return // Halt form tracking gateway submission
+    }
 
     try {
       const response = await fetch(`${API_BASE_URL}/project/create`, {
@@ -104,6 +141,9 @@ function NewProject() {
       setLoading(false)
     }
   }
+  const currentDateTimeString = new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
 
   return (
     <div className="min-h-screen bg-[#f3f5f3] p-12 font-sans text-slate-800">
@@ -184,28 +224,47 @@ function NewProject() {
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-3">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Start Date</label>
-                <div className="relative bg-[#ecedec] rounded flex items-center text-slate-500 text-sm">
-                  <Calendar size={18} className="absolute left-3.5 text-emerald-800 pointer-events-none" />
-                  <input
-                    type="datetime-local"
-                    name="startDate"
-                    value={formData.startDate}
-                    onChange={handleChange}
-                    className="w-full bg-transparent p-3.5 pl-12 outline-none appearance-none cursor-pointer"
-                  />
+                <div className={`relative bg-[#ecedec] flex items-center text-slate-700 text-sm border rounded-none ${dateErrors.startDate ? 'border-rose-300 bg-rose-50/30' : 'border-transparent'
+                  }`}>
+                  <div className="relative bg-[#ecedec] rounded flex items-center text-slate-500 text-sm">
+                    <Calendar size={18} className="absolute left-3.5 text-emerald-800 pointer-events-none" />
+                    <input
+                      id="startDate"
+                      type="datetime-local"
+                      name="startDate"
+                      value={formData.startDate}
+                      min={currentDateTimeString}
+                      onChange={handleChange}
+                      className="w-full bg-transparent p-3.5 pl-12 outline-none appearance-none cursor-pointer"
+                    />
+                  </div>
+                  {dateErrors.startDate && (
+                    <p className="text-xs text-rose-600 font-medium ml-1 mt-1" role="alert">
+                      {dateErrors.startDate}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="space-y-3">
                 <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Deadline</label>
-                <div className="relative bg-[#ecedec] rounded flex items-center text-slate-500 text-sm">
-                  <Calendar size={18} className="absolute left-3.5 text-red-700 pointer-events-none" />
-                  <input
-                    type="datetime-local"
-                    name="deadline"
-                    value={formData.deadline}
-                    onChange={handleChange}
-                    className="w-full bg-transparent p-3.5 pl-12 outline-none appearance-none cursor-pointer"
-                  />
+                <div className={`relative bg-[#ecedec] flex items-center text-slate-700 text-sm border rounded-none ${dateErrors.deadline ? 'border-rose-300 bg-rose-50/30' : 'border-transparent'
+                  }`}>
+                  <div className="relative bg-[#ecedec] rounded flex items-center text-slate-500 text-sm">
+                    <Calendar size={18} className="absolute left-3.5 text-red-700 pointer-events-none" />
+                    <input
+                      type="datetime-local"
+                      name="deadline"
+                      value={formData.deadline}
+                      min={currentDateTimeString}
+                      onChange={handleChange}
+                      className="w-full bg-transparent p-3.5 pl-12 outline-none appearance-none cursor-pointer"
+                    />
+                  </div>
+                  {dateErrors.deadline && (
+                    <p className="text-xs text-rose-600 font-medium ml-1 mt-1" role="alert">
+                      {dateErrors.deadline}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
