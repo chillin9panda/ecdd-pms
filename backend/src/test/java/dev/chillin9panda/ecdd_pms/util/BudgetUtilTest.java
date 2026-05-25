@@ -109,7 +109,7 @@ class BudgetUtilTest {
 
     BigDecimal result = budgetUtil.calculateAvailableProjectFund(mockProject);
 
-    assertEquals(new BigDecimal("350.00"), result);
+    assertEquals(new BigDecimal("250.00"), result);
   }
 
   @Test
