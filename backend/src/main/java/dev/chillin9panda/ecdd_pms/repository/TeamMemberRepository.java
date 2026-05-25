@@ -26,6 +26,8 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, UUID> {
 
   List<TeamMember> findAllByTeamAndIsRemoved(Team team, boolean isRemoved);
 
+  List<TeamMember> findAllByTeam(Team team);
+
   boolean existsByTeamAndEmployeeAndIsRemoved(Team team, Employee employee, boolean isRemoved);
 
   Optional<TeamMember> findByIdAndIsRemoved(UUID id, boolean isRemoved);

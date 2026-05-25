@@ -1,10 +1,14 @@
 package dev.chillin9panda.ecdd_pms.controller;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,5 +67,21 @@ public class TeamController {
   @GetMapping("/count/{status}")
   public long getTeamCountByIsActive(@PathVariable boolean status) {
     return teamService.getTeamCountByIsActive(status);
+  }
+
+  @GetMapping("/export-activity/{teamId}")
+  public ResponseEntity<byte[]> exportTeamActivity(
+      @PathVariable UUID teamId) throws IOException {
+
+    byte[] report = teamService.exportTeamActivity(teamId);
+
+    return ResponseEntity.ok()
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            "attachment; filename=team-activity-report.xlsx")
+        .contentType(
+            MediaType.parseMediaType(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+        .body(report);
   }
 }

@@ -1,10 +1,16 @@
 package dev.chillin9panda.ecdd_pms.service;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -123,4 +129,65 @@ public class TeamService {
   public long getTeamCountByIsActive(boolean isActive) {
     return teamRepository.countByIsActive(isActive);
   }
+
+  public byte[] exportTeamActivity(UUID teamId) throws IOException {
+
+    var team = teamRepository.findByIdAndIsDeleted(teamId, false)
+        .orElseThrow(() -> new EntityNotFoundException("Team not found"));
+
+    var teamMembers = teamMemberRepository
+        .findAllByTeam(team);
+
+    Workbook workbook = new XSSFWorkbook();
+
+    Sheet sheet = workbook.createSheet("Team Activity");
+
+    Row header = sheet.createRow(0);
+
+    header.createCell(0).setCellValue("Member Name");
+    header.createCell(1).setCellValue("Active From");
+    header.createCell(2).setCellValue("Is Leader");
+    header.createCell(3).setCellValue("Is Removed");
+    header.createCell(4).setCellValue("Joined Date");
+
+    int rowNum = 1;
+
+    for (var member : teamMembers) {
+
+      Row row = sheet.createRow(rowNum++);
+
+      String fullName = member.getEmployee().getFirstName()
+          + " "
+          + member.getEmployee().getLastName();
+
+      row.createCell(0).setCellValue(fullName);
+
+      row.createCell(1).setCellValue(
+          member.getJoinedDate() != null
+              ? member.getJoinedDate().toString()
+              : "");
+
+      row.createCell(2).setCellValue(member.isLeader() ? "Yes" : "No");
+
+      row.createCell(3).setCellValue(member.isRemoved() ? "Yes" : "No");
+
+      row.createCell(4).setCellValue(
+          member.getJoinedDate() != null
+              ? member.getJoinedDate().toString()
+              : "");
+    }
+
+    for (int i = 0; i < 5; i++) {
+      sheet.autoSizeColumn(i);
+    }
+
+    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+    workbook.write(outputStream);
+
+    workbook.close();
+
+    return outputStream.toByteArray();
+  }
+
 }

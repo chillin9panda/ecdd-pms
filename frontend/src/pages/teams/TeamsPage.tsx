@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
   Plus,
-  SlidersHorizontal,
-  Download,
   Leaf,
   X,
   Info
@@ -128,10 +126,7 @@ const TeamsPage = () => {
       <div className="max-w-7xl mx-auto bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="p-6 border-b border-slate-50 flex justify-between items-center">
           <h2 className="text-lg font-bold">Active Squads</h2>
-          <div className="flex items-center gap-4 text-slate-400">
-            <button className="hover:text-emerald-700 transition-colors"><SlidersHorizontal size={20} /></button>
-            <button className="hover:text-emerald-700 transition-colors"><Download size={20} /></button>
-          </div>
+
         </div>
 
         <table className="w-full text-left border-collapse">
@@ -221,6 +216,8 @@ const TeamsPage = () => {
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 transition-colors"
+                title="Close modal"
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>

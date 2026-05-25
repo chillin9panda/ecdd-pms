@@ -19,7 +19,7 @@ import {
 // ============================================================================
 interface GetDisability {
   id: string
-  disabilityType: Record<string, string>
+  disabilityType: Array<Record<string, string>>
   createdDate: string
   createdBy: Array<Record<string, string>>
 }
@@ -258,46 +258,35 @@ const EmployeeDetailPage: React.FC = () => {
               </span>
             </div>
 
+
             {employee.isDisabled && employee.disabilities?.disabilities ? (
               <div className="space-y-3">
-                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Workplace Accommodations Ledger</p>
+                <p className="text-xs text-gray-400 font-medium uppercase tracking-wider">Registered Conditions List</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {employee.disabilities.disabilities.map((item) => {
-                    const typeName = item.disabilityType?.name || Object.values(item.disabilityType)[0] || "Accommodation Entry"
-                    const creatorName = getMetadataValue(item.createdBy, "userName")
-
-                    return (
-                      <div key={item.id} className="p-3.5 border border-slate-100 rounded-xl bg-slate-50/50 space-y-2">
-                        <div className="font-bold text-slate-800 text-[13px] leading-tight">
-                          {typeName}
-                        </div>
-                        <div className="text-[10px] text-slate-400 space-y-0.5 font-medium">
-                          <div className="flex justify-between">
-                            <span>Logged Date:</span>
-                            <span className="text-slate-600">{new Date(item.createdDate).toLocaleDateString()}</span>
-                          </div>
-                          <div className="flex justify-between gap-2">
-                            <span>Authorized By:</span>
-                            <span className="text-slate-600 truncate max-w-[120px]" title={creatorName}>{creatorName}</span>
-                          </div>
-                        </div>
+                  {employee.disabilities.disabilities.map((item) => (
+                    <div key={item.id} className="p-3 border border-gray-100 rounded-xl bg-gray-50/50 space-y-1.5">
+                      <div className="font-semibold text-gray-800 text-sm">
+                        {getMetadataValue(item.disabilityType, "name")}
                       </div>
-                    )
-                  })}
+                      <div className="text-[11px] text-gray-400 flex flex-col gap-0.5">
+                        <span>Logged: {new Date(item.createdDate).toLocaleDateString()}</span>
+                        <span>By: {getMetadataValue(item.createdBy, "username")}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
                 {employee.disabilities.disabilities.length === 0 && (
-                  <p className="text-xs text-slate-400 font-medium italic py-1">
-                    Disability parameters are active but no contextual classification rows have been appended.
-                  </p>
+                  <p className="text-sm text-gray-400 italic">Flagged true, but no specific disability categories are bound yet.</p>
                 )}
               </div>
             ) : (
-              <p className="text-sm text-slate-400 italic py-2">
-                This worker record profile is not flagged under current physical accessibility metrics or customized configuration adjustments.
+              <p className="text-sm text-gray-400 italic py-2">
+                This account is currently registered without specialized structural accessibility requirements.
               </p>
             )}
           </div>
         </div>
+
 
         {/* Right Side: Log Tracking Custody Data */}
         <div className="space-y-6">

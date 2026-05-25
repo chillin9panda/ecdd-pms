@@ -79,7 +79,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ data, page, setPage 
           {data.content.map((item, index) => (
             <tr key={index}>
               <td>Login</td>
-              <td>{item}</td>
+              <td>{typeof item === "string" ? item : JSON.stringify(item)}</td>
             </tr>
           ))}
         </tbody>
